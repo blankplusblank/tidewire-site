@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes Anywhere: session notes from your voice</title>
-<meta name="description" content="Notes Anywhere turns a therapist's one-minute voice note into a finished session note, written to your spa's standard.">
+<meta name="description" content="Notes Anywhere turns a therapist's 20-second voice note into a finished session note, written to your spa's standard.">
 <meta name="theme-color" content="#2b2119">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -140,12 +140,13 @@ main{overflow-x:clip}
 
 /* steps */
 .steps-sec{position:relative;isolation:isolate}
-.steps-sec::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/steps-bg.webp) center 40%/cover no-repeat;opacity:.2;
+.steps-sec::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/steps-bg.webp) center 40%/cover no-repeat;opacity:.3;
   -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;list-style:none;padding:0;margin:64px 0 0}
 .steps h3{font-size:30px;line-height:1.1;margin-top:26px;display:flex;align-items:baseline;gap:.35em}
 .steps .n{color:var(--ember)}
 .steps p{color:var(--muted);margin-top:10px;max-width:22em}
+.steps-sec h2,.steps h3,.steps p{text-shadow:0 0 10px rgba(245,241,234,.95),0 0 3px rgba(245,241,234,.9)}
 .chk{display:inline-grid;place-items:center;width:.72em;height:.72em;border-radius:50%;background:var(--ember);color:#fff;align-self:center;transform:scale(0)}
 .chk svg{width:62%;height:62%}
 .in .chk{animation:chk .5s cubic-bezier(.3,1.7,.5,1) both}
@@ -199,7 +200,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
   <img class="hero-img" src="assets/spa-room.webp" width="1840" height="1072" alt="A quiet treatment room with two massage tables and a lit fireplace">
   <div class="wrap">
     <h1><span>Hold.</span><span>Talk.</span><span>Let go.</span></h1>
-    <p>A one-minute voice note becomes a finished session note, written to your spa's standard.</p>
+    <p>A 20-second voice note becomes a finished session note, written to your spa's standard.</p>
     <a class="btn light" href="#talk">Book a 20-minute call</a>
   </div>
 </section>
