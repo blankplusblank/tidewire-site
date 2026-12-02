@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bio-Merge sign-up</title>
+<link rel="canonical" href="https://tidewire.ai/games/bio-merge/">
+<meta property="og:title" content="Bio-Merge: sign up">
+<meta property="og:description" content="A cozy, creepy cyberpunk merge game. Get news, or play early builds.">
+<meta property="og:image" content="https://tidewire.ai/assets/games/bio-merge.webp">
+<meta name="description" content="Get news about Bio-Merge, a cozy, creepy cyberpunk merge game, and volunteer to playtest early builds.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the game's own: a back-alley clinic at night, warm but a little wrong.
+   IDEA: the clinic's intake sheet, pinned under a neon sign.
+   PICTURE: Bio's key art, large, glowing; the form sits on it like a lit panel.
+   COLOUR and TYPE: the game's night violet, magenta and clinic green; Chakra Petch titles, Inter body.
+   LAYOUT: art left and form right on wide screens; on a phone the art crops to a banner and the form follows. */
+:root{color-scheme:dark;--bg:#0B0820;--panel:#151030;--panel2:#1C1640;--line:#3A2F70;--ink:#EEE9FF;--mute:#B3A9D6;--a:#FF5FD2;--b:#7CFF8A;--cy:#5BC8FF;--bad:#FF8A8A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{min-height:100dvh;background:radial-gradient(120% 80% at 20% 10%,#2A1660 0%,transparent 60%),radial-gradient(90% 70% at 90% 100%,#3B0D45 0%,transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,48px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;min-height:calc(100dvh - 58px)}
+.art{position:relative;border-radius:22px;overflow:hidden;aspect-ratio:2/3;max-height:88dvh;justify-self:center;width:100%;max-width:560px;box-shadow:0 0 0 1px rgba(255,95,210,.35),0 0 60px rgba(199,125,255,.35),0 30px 80px rgba(0,0,0,.6)}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(11,8,32,.55));pointer-events:none}
+.panel{background:linear-gradient(180deg,rgba(28,22,64,.92),rgba(21,16,48,.94));border:1px solid var(--line);border-radius:20px;padding:clamp(22px,3.4vw,40px);box-shadow:0 0 40px rgba(124,255,138,.08),inset 0 1px 0 rgba(255,255,255,.05)}
+h1{font:700 clamp(32px,4.6vw,48px)/1.05 "Chakra Petch",sans-serif;margin:0 0 12px;text-wrap:balance}
+h1 span{color:var(--a);text-shadow:0 0 18px rgba(255,95,210,.55)}
+.lede{color:var(--mute);margin:0 0 24px;max-width:46ch}
+form{display:grid;gap:16px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.opt{color:var(--mute);font-weight:400}
+input[type=email],input[type=text]{width:100%;font:16px Inter,sans-serif;color:var(--ink);background:#0E0A26;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;transition:border-color .15s}
+input:focus-visible,button:focus-visible,.seg input:focus-visible+span,.tick input:focus-visible+span{outline:2px solid var(--cy);outline-offset:2px}
+input[aria-invalid=true]{border-color:var(--bad)}
+.tick{display:flex;gap:12px;align-items:flex-start;cursor:pointer;background:rgba(124,255,138,.06);border:1px solid rgba(124,255,138,.28);border-radius:14px;padding:14px}
+.tick input{position:absolute;opacity:0;width:1px;height:1px}
+.tick span.box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--b);display:grid;place-items:center;margin-top:1px}
+.tick input:checked+span.box{background:var(--b)}
+.tick input:checked+span.box::after{content:"";width:11px;height:6px;border:solid #0B0820;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+.tick b{display:block;font-size:15px}.tick small{color:var(--mute);font-size:14px}
+.more{display:grid;gap:16px;border-left:2px solid rgba(124,255,138,.35);padding-left:14px}
+.more[hidden]{display:none}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{margin:0;font-weight:500;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#0E0A26;color:var(--mute)}
+.seg input:checked+span{border-color:var(--b);color:var(--ink);background:rgba(124,255,138,.12)}
+.top{max-width:1180px;margin:0 auto;padding:14px clamp(16px,4vw,48px) 0;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.top a{display:inline-flex;align-items:center;gap:10px;color:var(--mute);text-decoration:none;min-height:44px}
+.top a:hover{color:var(--ink)}
+.top img{height:22px;width:auto}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+button.go{font:600 17px Inter,sans-serif;min-height:52px;border:0;border-radius:14px;cursor:pointer;color:#0B0820;background:var(--b);box-shadow:0 0 24px rgba(124,255,138,.35)}
+button.go:disabled{opacity:.6;cursor:default}
+.fine{color:var(--mute);font-size:13px;margin:0}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0}
+.msg{border-radius:14px;padding:14px 16px;font-size:15px}
+.msg.bad{background:rgba(255,138,138,.1);border:1px solid rgba(255,138,138,.4)}
+.msg.note{margin-bottom:16px;background:rgba(91,200,255,.08);border:1px solid rgba(91,200,255,.35);color:var(--mute)}
+.done{text-align:left}
+.done h2{font:700 30px/1.1 "Chakra Petch",sans-serif;margin:0 0 10px;color:var(--b);text-shadow:0 0 16px rgba(124,255,138,.45)}
+.done p{margin:0 0 10px;color:var(--mute)}
+@media(max-width:820px){
+  .wrap{grid-template-columns:minmax(0,1fr);min-height:0;align-items:start;padding-top:4px}
+  .art{aspect-ratio:4/3;max-height:none;max-width:none}
+  .art img{object-position:50% 8%}
+  .panel{margin-top:-64px;position:relative}
+}
+@media(prefers-reduced-motion:no-preference){.panel{animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Tidewire"><a href="/games/"><img src="/assets/tidewire-wordmark.webp" alt="tidewire" width="720" height="172"><span>&larr; All games</span></a></nav>
+<main class="wrap">
+  <div class="art"><img src="key-art.webp" alt="Bio, a patched-up android with half a chrome face, holding a glowing syringe under the Bio-Merge neon sign"></div>
+
+  <section class="panel" aria-labelledby="h">
+    <div id="formView">
+      <h1 id="h">Wake up with <span>Bio</span>.</h1>
+      <p class="lede">Bio-Merge is a cozy, creepy merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix. Leave your email for news, and tick the box if you want to play early builds.</p>
+
+      <div id="setupNote" class="msg note" hidden>Preview only: this copy of the page is not connected to the sign-up list yet, so nothing you enter is saved.</div>
+
+      <form id="f" novalidate>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="emailErr">
+          <p class="err" id="emailErr" hidden>Enter a full email address, like name@example.com.</p>
+        </div>
+
+        <label class="tick" for="tester">
+          <input type="checkbox" id="tester" name="tester">
+          <span class="box" aria-hidden="true"></span>
+          <span><b>I want to playtest early builds</b><small>You get a link to each test build, and a quick way to tell us what worked and what didn't.</small></span>
+        </label>
+
+        <div class="more" id="more" hidden>
+          <div>
+            <label for="name">Name <span class="opt">(optional)</span></label>
+            <input id="name" name="name" type="text" autocomplete="given-name" maxlength="80">
+          </div>
+          <fieldset>
+            <legend>Your phone</legend>
+            <div class="seg">
+              <label><input type="radio" name="phone" value="android"><span>Android</span></label>
+              <label><input type="radio" name="phone" value="iphone"><span>iPhone</span></label>
+              <label><input type="radio" name="phone" value="both"><span>Both</span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>How often do you play phone games?</legend>
+            <div class="seg">
+              <label><input type="radio" name="plays" value="daily"><span>Most days</span></label>
+              <label><input type="radio" name="plays" value="weekly"><span>Now and then</span></label>
+              <label><input type="radio" name="plays" value="rarely"><span>Hardly ever</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="hp" aria-hidden="true"><label for="site">Leave this empty</label><input id="site" name="site" type="text" tabindex="-1" autocomplete="off"></div>
+
+        <div id="sendErr" class="msg bad" hidden role="alert"></div>
+        <button class="go" id="go" type="submit">Sign me up</button>
+        <p class="fine">We only email you about Bio-Merge, and every email has a link to stop them.</p>
+      </form>
+    </div>
+
+    <div id="doneView" class="done" hidden aria-live="polite">
+      <h2 id="doneTitle">You're on the list.</h2>
+      <p id="doneText">We'll email you when there's news about Bio-Merge.</p>
+      <p>Meewa says nothing, which is as close as she gets to approval.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+  // Where sign-ups go: a Supabase table that anyone may add a row to and nobody can read from the page.
+  const SB_URL='https://adfrldqvhhejicwkracd.supabase.co', SB_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j';   // a publishable key: made to sit in public pages
+  const live=!!(SB_URL&&SB_KEY);
+
+  const $=id=>document.getElementById(id);
+  const f=$('f'),email=$('email'),tester=$('tester'),more=$('more'),go=$('go'),sendErr=$('sendErr');
+  if(!live)$('setupNote').hidden=false;
+
+  tester.addEventListener('change',()=>{more.hidden=!tester.checked});
+  const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  email.addEventListener('input',()=>{if(email.getAttribute('aria-invalid')==='true'&&okEmail(email.value.trim())){email.removeAttribute('aria-invalid');$('emailErr').hidden=true}});
+
+  const pick=n=>{const r=f.querySelector(`input[name="${n}"]:checked`);return r?r.value:null};
+  const src=new URLSearchParams(location.search).get('from')||null;   // where the link was posted, e.g. ?from=instagram
+
+  function done(again){
+    $('formView').hidden=true;$('doneView').hidden=false;
+    if(again){$('doneTitle').textContent="You're already on the list.";$('doneText').textContent='That email signed up before, so there is nothing more to do.'}
+    else if(tester.checked){$('doneText').textContent="We'll email you your own link to the next test build when it's ready, plus news about the game."}
+    $('doneView').setAttribute('tabindex','-1');$('doneView').focus();
+  }
+
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();sendErr.hidden=true;
+    const v=email.value.trim().toLowerCase();
+    if(!okEmail(v)){email.setAttribute('aria-invalid','true');$('emailErr').hidden=false;email.focus();return}
+    if($('site').value){done(false);return}                             // a bot filled the hidden field: pretend it worked
+    if(!live){sendErr.textContent='This preview is not connected to the sign-up list, so nothing was saved.';sendErr.hidden=false;return}
+    const row={email:v,tester:tester.checked,name:tester.checked&&$('name').value.trim()||null,
+      phone:tester.checked?pick('phone'):null,plays:tester.checked?pick('plays'):null,source:src};
+    go.disabled=true;go.textContent='Sending...';
+    try{
+      const r=await fetch(SB_URL+'/rest/v1/signups',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+      if(r.ok)done(false);
+      else if(r.status===409)done(true);
+      else throw new Error('status '+r.status);
+    }catch(err){
+      sendErr.textContent="That didn't go through. Check your connection and try again.";sendErr.hidden=false;
+    }finally{go.disabled=false;go.textContent='Sign me up'}
+  });
+}
+</script>
+</body>
+</html>
