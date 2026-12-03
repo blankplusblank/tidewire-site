@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe from Bio-Merge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0820;--panel:#151030;--line:#3A2F70;--ink:#EEE9FF;--mute:#B3A9D6;--a:#FF5FD2;--b:#7CFF8A;--cy:#5BC8FF;--bad:#FF8A8A}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 20% 10%,#2A1660 0%,transparent 60%),radial-gradient(90% 70% at 90% 100%,#3B0D45 0%,transparent 60%),var(--bg)}
+main{width:100%;max-width:460px;text-align:center}
+.logo{display:block;width:min(300px,80%);height:auto;margin:0 auto 22px}
+.panel{background:linear-gradient(180deg,rgba(28,22,64,.92),rgba(21,16,48,.94));border:1px solid var(--line);border-radius:20px;padding:30px 26px;text-align:left}
+h1{font:700 28px/1.1 "Chakra Petch",sans-serif;margin:0 0 12px}
+p{margin:0 0 18px;color:var(--mute)}
+button{width:100%;font:600 17px Inter,sans-serif;min-height:52px;border:0;border-radius:14px;cursor:pointer;color:#0B0820;background:var(--b);box-shadow:0 0 24px rgba(124,255,138,.35)}
+button:disabled{opacity:.6;cursor:default}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.bad{color:var(--bad)}
+a{color:var(--mute)}
+.back{display:inline-block;margin-top:18px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+  <a href="/games/bio-merge/"><img class="logo" src="/assets/games/bio-merge-logo.png" alt="Bio-Merge" width="584" height="182"></a>
+  <div class="panel" id="panel" aria-live="polite">
+    <h1 id="h">Stop the emails?</h1>
+    <p id="p">You won't get any more Bio-Merge email from Tidewire, including playtest invites.</p>
+    <button id="go" type="button">Unsubscribe</button>
+  </div>
+  <a class="back" href="/games/bio-merge/">Back to Bio-Merge</a>
+</main>
+<script>
+(()=>{
+  const SB_URL='https://adfrldqvhhejicwkracd.supabase.co', SB_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j';   // a publishable key: made to sit in public pages
+  const t=new URLSearchParams(location.search).get('t')||'', ok=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t);
+  const h=document.getElementById('h'), p=document.getElementById('p'), go=document.getElementById('go');
+  const say=(a,b,bad)=>{h.textContent=a;p.textContent=b;p.className=bad?'bad':'';};
+  if(!ok){say('This link is incomplete.','Open the Unsubscribe link from your email again, or reply to the email and ask to be taken off.',true);go.remove();return}
+  go.addEventListener('click',async()=>{
+    go.disabled=true;go.textContent='Working…';
+    try{
+      const r=await fetch(SB_URL+'/rest/v1/rpc/unsubscribe',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({t})});
+      const done=r.ok&&(await r.json())===true;
+      if(done){say('You’re unsubscribed.','No more Bio-Merge email. If you change your mind, sign up again on the Bio-Merge page.');go.remove()}
+      else{say('That link didn’t work.','Reply to the email and ask to be taken off, and it will be done by hand.',true);go.remove()}
+    }catch(e){go.disabled=false;go.textContent='Try again';say('Couldn’t reach the server.','Check your connection and try again.',true)}
+  });
+})();
+</script>
+</body>
+</html>
