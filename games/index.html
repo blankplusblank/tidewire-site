@@ -13,7 +13,7 @@
 <link rel="canonical" href="https://tidewire.ai/games/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter+Tight:wght@400;500&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* Laid out like blankplusblank.com: a moving hero with a featured and a latest pick, mono "||" meta rows,
    status pills, then a three-column grid. Colours stay Tidewire's: near-black, white, cyan, blue (no magenta). */
@@ -38,8 +38,8 @@ img{display:block;max-width:100%}
 .nav__links a:hover{color:var(--blue)}
 .nav__links a[aria-current]{color:var(--white)}
 .nav__meta{font:11px var(--mono);letter-spacing:.12em;color:var(--fg-muted);white-space:nowrap}
-.nav__cta{margin-left:16px;font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--black);background:var(--cyan);border:1px solid var(--cyan);border-radius:2px;padding:6px 10px;white-space:nowrap;transition:all .12s var(--ease)}
-.nav__cta:hover{background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 1px rgba(129,166,253,.35),0 0 24px rgba(129,166,253,.35)}
+.nav__cta{margin-left:16px;display:inline-flex;align-items:center;min-height:36px;padding:0 18px;border-radius:12px;background:#7CFF8A;color:#0B0820;font:600 14px var(--sans);white-space:nowrap;box-shadow:0 0 20px rgba(124,255,138,.35);transition:box-shadow .15s,filter .15s}
+.nav__cta:hover{filter:brightness(1.08);box-shadow:0 0 28px rgba(124,255,138,.55)}
 
 /* hero */
 .hero{position:relative;min-height:520px;border-bottom:1px solid var(--border);overflow:hidden}
@@ -70,8 +70,8 @@ img{display:block;max-width:100%}
 .secondary .sub{margin-left:auto}
 .meta{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .secondary .meta{justify-content:flex-end}
-.go{font:13px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);transition:color .12s var(--ease)}
-.go:hover{color:var(--blue)}
+.go{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:14px;background:#7CFF8A;color:#0B0820;font:600 15px var(--sans);text-decoration:none;box-shadow:0 0 24px rgba(124,255,138,.35);transition:box-shadow .15s,filter .15s}
+.go:hover{filter:brightness(1.08);box-shadow:0 0 32px rgba(124,255,138,.55)}
 
 /* status pills */
 .tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font:700 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--steel);color:var(--fg)}
@@ -122,8 +122,8 @@ img{display:block;max-width:100%}
 .pt .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .pt .err{color:#ff8a8a;font-size:14px;margin:4px 0 0}
 .pt .bad{border:1px solid rgba(255,138,138,.4);background:rgba(255,138,138,.08);padding:12px 14px;font-size:14px;border-radius:2px}
-.pt button.btn{margin-top:4px;cursor:pointer;justify-self:center;color:#fff;background:#ff2bd6;border-color:#ff2bd6;text-shadow:0 2px 4px rgba(0,0,0,.55)}
-.pt button.btn:hover{background:#ff5fe0;border-color:#ff5fe0;box-shadow:0 0 16px rgba(255,43,214,.5)}
+.pt button.btn{margin-top:4px;cursor:pointer;justify-self:center;min-height:52px;padding:0 28px;border:0;border-radius:14px;background:#7CFF8A;color:#0B0820;font:600 17px var(--sans);letter-spacing:0;text-transform:none;box-shadow:0 0 24px rgba(124,255,138,.35)}
+.pt button.btn:hover{background:#7CFF8A;filter:brightness(1.08);box-shadow:0 0 32px rgba(124,255,138,.55)}
 .pt button.btn:disabled{opacity:.6;cursor:default}
 .pt .fine{font:13px var(--sans);color:var(--fg-dim);margin:0}
 .thanks h3{font:600 22px var(--display);color:var(--white);margin:22px 0 0}
