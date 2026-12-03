@@ -47,7 +47,7 @@ a{color:var(--mute)}
     try{
       const r=await fetch(SB_URL+'/rest/v1/rpc/unsubscribe',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({t})});
       const done=r.ok&&(await r.json())===true;
-      if(done){say('You’re unsubscribed.','No more Bio-Merge email. If you change your mind, sign up again on the Bio-Merge page.');go.remove()}
+      if(done){say('You’re unsubscribed.','No more Bio-Merge email. If you change your mind, email hello@tidewire.ai.');go.remove()}
       else{say('That link didn’t work.','Reply to the email and ask to be taken off, and it will be done by hand.',true);go.remove()}
     }catch(e){go.disabled=false;go.textContent='Try again';say('Couldn’t reach the server.','Check your connection and try again.',true)}
   });
