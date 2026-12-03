@@ -97,9 +97,9 @@ button.go:disabled{opacity:.6;cursor:default}
 .steps li{counter-increment:s;padding:22px 22px 20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(28,22,64,.7),rgba(21,16,48,.7))}
 .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(124,255,138,.12);border:1px solid rgba(124,255,138,.4);color:var(--b);font:700 15px "Chakra Petch",sans-serif;margin-bottom:12px}
 
-.steps{counter-reset:s}.steps li{position:relative}.steps li::before{position:absolute;top:18px;left:18px;margin:0}
+.steps{counter-reset:s}.steps li{position:relative;display:flex;flex-direction:column}.steps li::before{position:absolute;top:18px;left:18px;margin:0}
 .steps .pic{display:block;height:120px;width:auto;max-width:100%;object-fit:contain;margin:0 auto 14px;filter:drop-shadow(0 0 18px rgba(199,125,255,.35))}
-.steps h3{font:700 19px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
+.steps h3{order:-1;font:700 19px/1.2 "Chakra Petch",sans-serif;margin:-4px 0 14px 40px;min-height:30px;display:flex;align-items:center;text-shadow:0 0 12px rgba(199,125,255,.55),0 0 26px rgba(199,125,255,.25)}
 .steps p{color:var(--mute);margin:0;font-size:15px}
 .cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px;list-style:none;margin:0;padding:0}
 .cast li{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(21,16,48,.7)}
@@ -216,7 +216,7 @@ button.go:disabled{opacity:.6;cursor:default}
   <h2 id="howH">Merge, treat, rebuild.</h2>
   <ol class="steps">
     <li><img class="pic" src="how/chemrack.webp" loading="lazy" alt="A rack of glowing purple vials"><h3>Make supplies</h3><p>Tap the Chem Rack, Scrap Bin or Incubator to make supplies.</p></li>
-    <li><img class="pic" src="how/elixir2.webp" loading="lazy" alt="A flask of purple elixir"><h3>Merge them up</h3><p>Drag two matching supplies together to make a better one.</p></li>
+    <li><img class="pic" src="how/merge.webp" width="720" height="340" loading="lazy" alt="Two Nano Serums rushing together, with a Glow Tonic rising out of the flash between them"><h3>Merge them up</h3><p>Drag two matching supplies together to make a better one.</p></li>
     <li><img class="pic" src="cast/mina.webp" loading="lazy" alt="Mina, an android patient with a pink bob"><h3>Treat patients</h3><p>Every patient asks for something specific, and no two visits are quite the same.</p></li>
     <li><img class="pic" src="how/incubator2.webp" loading="lazy" alt="A salvaged incubator under a glass dome"><h3>Rebuild the clinic</h3><p>Credits pay for repairs: a tarp strung over the bins, a salvaged incubator, a painted sign that says CLINIC 404.</p></li>
     <li><img class="pic" src="how/bioheart.webp" loading="lazy" alt="A glowing green heart"><h3>Fix Bio</h3><p>She has her own treatment plan: a second power cell, steady hands, new skin, a clear eye, and one day a heart she built herself.</p></li>
