@@ -103,6 +103,26 @@ img{display:block;max-width:100%}
 .playtest{padding:8px 0 0}
 .playtest p{color:var(--fg-dim);max-width:52ch;margin:14px 0 0}
 .playtest .mail{font:13px var(--mono);letter-spacing:.08em;color:var(--fg-dim);margin-top:18px}
+/* sign-up form: same fields as the Bio-Merge page, in Tidewire colours */
+.pt{max-width:520px;margin-top:22px;display:grid;gap:16px}
+.pt label,.pt legend{font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bone);display:block;margin:0 0 6px;padding:0}
+.pt .opt{color:var(--fg-dim);font-weight:400;text-transform:none;letter-spacing:0}
+.pt input[type=email],.pt input[type=text]{width:100%;font:16px var(--sans);color:var(--white);background:var(--void);border:1px solid var(--border);border-radius:2px;padding:12px 14px;min-height:48px;transition:border-color .12s var(--ease)}
+.pt input:focus-visible,.pt button:focus-visible,.pt .seg input:focus-visible+span{outline:2px solid var(--cyan);outline-offset:2px}
+.pt input[aria-invalid=true]{border-color:#ff8a8a}
+.pt fieldset{border:0;margin:0;padding:0}
+.pt .seg{display:flex;flex-wrap:wrap;gap:8px}
+.pt .seg label{margin:0;cursor:pointer;font:500 14px var(--sans);letter-spacing:0;text-transform:none}
+.pt .seg input{position:absolute;opacity:0;width:1px;height:1px}
+.pt .seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--border);background:var(--void);color:var(--fg-dim)}
+.pt .seg input:checked+span{border-color:var(--cyan);color:var(--white);background:rgba(80,242,252,.1)}
+.pt .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pt .err{color:#ff8a8a;font-size:14px;margin:4px 0 0}
+.pt .bad{border:1px solid rgba(255,138,138,.4);background:rgba(255,138,138,.08);padding:12px 14px;font-size:14px;border-radius:2px}
+.pt button.btn{margin-top:4px;cursor:pointer;justify-self:start}
+.pt button.btn:disabled{opacity:.6;cursor:default}
+.pt .fine{font:13px var(--sans);color:var(--fg-dim);margin:0}
+.thanks h3{font:600 22px var(--display);color:var(--white);margin:22px 0 0}
 .btn{display:inline-block;margin-top:28px;font:700 14px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--black);background:var(--cyan);border:1px solid var(--cyan);border-radius:2px;padding:12px 32px;transition:all .12s var(--ease)}
 .btn:hover{background:var(--blue);border-color:var(--blue);box-shadow:0 0 16px rgba(129,166,253,.4)}
 
@@ -213,11 +233,47 @@ img{display:block;max-width:100%}
   </div>
 
   <div class="head" id="playtest" style="margin-top:72px">
-    <div><div class="head__eyebrow">|| Playtest</div><h2>want to play before everyone else?</h2></div>
+    <div><div class="head__eyebrow">|| Playtest</div><h2>Become A Playtester</h2></div>
   </div>
   <div class="playtest">
     <p>Playtesters get early builds and a say in what stays.</p>
-    <a class="btn" href="mailto:hello@tidewire.ai?subject=Playtest">Join the playtest</a>
+    <div id="ptForm">
+      <form class="pt" id="pt" novalidate>
+        <div>
+          <label for="ptEmail">Email</label>
+          <input id="ptEmail" type="email" autocomplete="email" inputmode="email" required aria-describedby="ptEmailErr">
+          <p class="err" id="ptEmailErr" hidden>Enter a full email address, like name@example.com.</p>
+        </div>
+        <div>
+          <label for="ptName">Name <span class="opt">(optional)</span></label>
+          <input id="ptName" type="text" autocomplete="given-name" maxlength="80">
+        </div>
+        <fieldset>
+          <legend>Your phone</legend>
+          <div class="seg">
+            <label><input type="radio" name="ptPhone" value="android"><span>Android</span></label>
+            <label><input type="radio" name="ptPhone" value="iphone"><span>iPhone</span></label>
+            <label><input type="radio" name="ptPhone" value="both"><span>Both</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>How often do you play phone games?</legend>
+          <div class="seg">
+            <label><input type="radio" name="ptPlays" value="daily"><span>Most days</span></label>
+            <label><input type="radio" name="ptPlays" value="weekly"><span>Now and then</span></label>
+            <label><input type="radio" name="ptPlays" value="rarely"><span>Hardly ever</span></label>
+          </div>
+        </fieldset>
+        <div class="hp" aria-hidden="true"><label for="ptSite">Leave this empty</label><input id="ptSite" type="text" tabindex="-1" autocomplete="off"></div>
+        <div id="ptErr" class="bad" hidden role="alert"></div>
+        <button class="btn" id="ptGo" type="submit">Become A Playtester</button>
+        <p class="fine">We only email you about Tidewire games and will never share your email with any 3rd parties, ever.</p>
+      </form>
+    </div>
+    <div class="thanks" id="ptDone" hidden aria-live="polite" tabindex="-1">
+      <h3 id="ptDoneTitle">You're on the list.</h3>
+      <p id="ptDoneText">We'll email you a link when the next test build is ready.</p>
+    </div>
     <div class="mail">or write to hello@tidewire.ai</div>
   </div>
 </div>
@@ -229,6 +285,34 @@ img{display:block;max-width:100%}
   <span class="foot__links"><a href="/">Home</a><a href="mailto:hello@tidewire.ai">hello@tidewire.ai</a></span>
 </footer>
 
+<script>
+{
+  /* playtest sign-up: same list as the Bio-Merge page (a Supabase table anyone may add a row to and nobody can read from the page) */
+  const SB_URL='https://adfrldqvhhejicwkracd.supabase.co', SB_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j';   // a publishable key: made to sit in public pages
+  const $=id=>document.getElementById(id), f=$('pt'), email=$('ptEmail'), go=$('ptGo'), err=$('ptErr');
+  const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  const pick=n=>{const r=f.querySelector('input[name="'+n+'"]:checked');return r?r.value:null};
+  email.addEventListener('input',()=>{if(email.getAttribute('aria-invalid')==='true'&&okEmail(email.value.trim())){email.removeAttribute('aria-invalid');$('ptEmailErr').hidden=true}});
+  function done(again){
+    $('ptForm').hidden=true;$('ptDone').hidden=false;
+    if(again){$('ptDoneTitle').textContent="You're already on the list.";$('ptDoneText').textContent='That email signed up before, so there is nothing more to do.'}
+    $('ptDone').focus();
+  }
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();err.hidden=true;
+    const v=email.value.trim().toLowerCase();
+    if(!okEmail(v)){email.setAttribute('aria-invalid','true');$('ptEmailErr').hidden=false;email.focus();return}
+    if($('ptSite').value){done(false);return}                         // a bot filled the hidden field: pretend it worked
+    const row={email:v,tester:true,name:$('ptName').value.trim()||null,phone:pick('ptPhone'),plays:pick('ptPlays'),source:'games-playtest'};
+    go.disabled=true;go.textContent='Sending...';
+    try{
+      const r=await fetch(SB_URL+'/rest/v1/signups',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
+      if(r.ok)done(false);else if(r.status===409)done(true);else throw new Error('status '+r.status);
+    }catch(x){err.textContent="That didn't go through. Check your connection and try again.";err.hidden=false}
+    finally{go.disabled=false;go.textContent='Become A Playtester'}
+  });
+}
+</script>
 <script>
 {
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
