@@ -103,6 +103,9 @@ img{display:block;max-width:100%}
 .playtest{padding:8px 0 0}
 .playtest p{color:var(--fg-dim);max-width:52ch;margin:14px 0 0}
 .playtest .mail{font:13px var(--mono);letter-spacing:.08em;color:var(--fg-dim);margin-top:18px}
+.glowhead{position:relative;display:inline-block}
+.glowhead::before{content:"";position:absolute;left:-40px;right:-40px;top:-30px;bottom:-30px;background:radial-gradient(ellipse at center,rgba(80,242,252,.38) 0%,rgba(80,242,252,.16) 40%,transparent 70%);filter:blur(8px);z-index:-1;pointer-events:none}
+.glowhead span{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.85),0 0 22px rgba(255,255,255,.45)}
 /* sign-up form: same fields as the Bio-Merge page, in Tidewire colours */
 .pt{max-width:520px;margin-top:22px;display:grid;gap:16px}
 .pt label,.pt legend{font:600 13px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bone);display:block;margin:0 0 6px;padding:0}
@@ -233,7 +236,7 @@ img{display:block;max-width:100%}
   </div>
 
   <div class="head" id="playtest" style="margin-top:72px">
-    <div><div class="head__eyebrow">|| Playtest</div><h2>Become A Playtester</h2></div>
+    <div><div class="head__eyebrow">|| Playtest</div><h2 class="glowhead"><span>Become A Playtester</span></h2></div>
   </div>
   <div class="playtest">
     <p>Playtesters get early builds and a say in what stays.</p>
