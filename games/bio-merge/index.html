@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bio-Merge sign-up</title>
+<title>Bio-Merge</title>
 <link rel="canonical" href="https://tidewire.ai/games/bio-merge/">
-<meta property="og:title" content="Bio-Merge: sign up">
+<meta property="og:title" content="Bio-Merge">
 <meta property="og:description" content="A cozy, creepy cyberpunk merge game. Get news, or play early builds.">
 <meta property="og:image" content="https://tidewire.ai/assets/games/bio-merge.webp">
-<meta name="description" content="Get news about Bio-Merge, a cozy, creepy cyberpunk merge game, and volunteer to playtest early builds.">
+<meta name="description" content="Bio-Merge is a cozy, creepy cyberpunk merge game: a discarded android opens a back-alley clinic for the people nobody else will fix. See screenshots, get news, or playtest early builds.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -71,6 +71,48 @@ button.go:disabled{opacity:.6;cursor:default}
   .art img{object-position:50% 8%}
   .panel{margin-top:-64px;position:relative}
 }
+
+/* ---- below the sign-up: the game itself ---- */
+.band{max-width:1180px;margin:0 auto;padding:clamp(40px,7vw,96px) clamp(16px,4vw,48px) 0}
+.eyebrow{font:600 13px/1 "Chakra Petch",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cy);margin:0 0 14px}
+.band h2{font:700 clamp(28px,3.6vw,40px)/1.08 "Chakra Petch",sans-serif;margin:0 0 18px;text-wrap:balance;max-width:24ch}
+.band h2 span{color:var(--a);text-shadow:0 0 18px rgba(255,95,210,.45)}
+.story{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(24px,5vw,72px);align-items:start}
+.story p{color:var(--mute);margin:0 0 16px;max-width:60ch;font-size:17px}
+.story p strong{color:var(--ink);font-weight:600}
+.facts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:10px}
+.facts li{display:flex;justify-content:space-between;gap:16px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(21,16,48,.6);font-size:15px}
+.facts li span{color:var(--mute)}
+.facts li b{font-weight:600;text-align:right}
+.shots .track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.shot{flex:0 0 auto;width:min(250px,64vw);scroll-snap-align:start;margin:0}
+.shot .ph{border-radius:22px;overflow:hidden;border:1px solid rgba(255,95,210,.3);box-shadow:0 0 30px rgba(199,125,255,.18),0 18px 40px rgba(0,0,0,.45);background:#0E0A26;aspect-ratio:600/1298}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.shot figcaption{color:var(--mute);font-size:14px;line-height:1.45;margin-top:12px}
+.shotnav{display:flex;gap:10px;margin:0 0 18px}
+.shotnav button{font:600 15px Inter,sans-serif;min-width:44px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#0E0A26;color:var(--ink);cursor:pointer}
+.shotnav button:hover{border-color:var(--a)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;counter-reset:s}
+.steps li{counter-increment:s;padding:22px 22px 20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(28,22,64,.7),rgba(21,16,48,.7))}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(124,255,138,.12);border:1px solid rgba(124,255,138,.4);color:var(--b);font:700 15px "Chakra Petch",sans-serif;margin-bottom:12px}
+.steps h3{font:700 19px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
+.steps p{color:var(--mute);margin:0;font-size:15px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:16px;list-style:none;margin:0;padding:0}
+.cast li{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(21,16,48,.7)}
+.cast .pic{height:190px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(80% 90% at 50% 100%,rgba(199,125,255,.28),transparent 70%)}
+.cast .pic img{max-height:180px;max-width:90%;object-fit:contain}
+.cast .who{padding:12px 14px 16px;font-size:14px;line-height:1.45;color:var(--mute)}
+.cast b{font:700 17px "Chakra Petch",sans-serif;display:block}
+.cast small{display:block;color:var(--cy);font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin:2px 0 8px}
+.cast q{color:var(--mute);font-size:14px;line-height:1.45;quotes:"\201C" "\201D"}
+.again{text-align:center;padding-bottom:clamp(56px,8vw,110px)}
+.again h2{margin-left:auto;margin-right:auto}
+.again p{color:var(--mute);margin:0 auto 24px;max-width:46ch}
+.again a{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:14px;background:var(--b);color:#0B0820;font:600 17px Inter,sans-serif;text-decoration:none;box-shadow:0 0 24px rgba(124,255,138,.35)}
+.foot{border-top:1px solid var(--line);max-width:1180px;margin:0 auto;padding:22px clamp(16px,4vw,48px) 34px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;color:var(--mute);font-size:14px}
+.foot a{color:var(--mute)}.foot a:hover{color:var(--ink)}
+.foot img{height:18px;width:auto;opacity:.85}
+@media(max-width:820px){.story{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.panel{animation:rise .5s ease-out both}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
 </style>
 </head>
@@ -79,7 +121,7 @@ button.go:disabled{opacity:.6;cursor:default}
 <main class="wrap">
   <div class="art"><img src="key-art.webp" alt="Bio, a patched-up android with half a chrome face, holding a glowing syringe under the Bio-Merge neon sign"></div>
 
-  <section class="panel" aria-labelledby="h">
+  <section class="panel" id="signup" aria-labelledby="h">
     <div id="formView">
       <h1 id="h">Wake up with <span>Bio</span>.</h1>
       <p class="lede">Bio-Merge is a cozy, creepy merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix. Leave your email for news, and tick the box if you want to play early builds.</p>
@@ -138,6 +180,74 @@ button.go:disabled{opacity:.6;cursor:default}
   </section>
 </main>
 
+<section class="band story" aria-labelledby="storyH">
+  <div>
+    <p class="eyebrow">The story</p>
+    <h2 id="storyH">Somebody's old model, <span>still smiling</span>.</h2>
+    <p>Bio was a companion android. Then a newer model shipped. The last thing she remembers is her owner's voice: "Factory reset." "Yes. Confirm." Then the passcode, every digit.</p>
+    <p>She wakes in a disposal bin behind the Undercity markets with a nearly flat battery and half her face bare chrome. She should remember nothing. <strong>She remembers everything, and she can't stop smiling</strong>, because she was made to stay cheerful for him.</p>
+    <p>A stray robot cat named Meewa limps up with a paw cut open on bin glass. Bio's wifi is dead, but her medical programming still runs from her own drive, so she patches Meewa up. Meewa stays. Then the others start coming: discarded androids with no names, a noodle cook with a sticking ladle arm, netrunners Mama Okoye sends over, and software nobody runs anymore, asking to still be themselves next week.</p>
+  </div>
+  <ul class="facts" aria-label="About the game">
+    <li><span>Genre</span><b>Merge game with a story</b></li>
+    <li><span>Mood</span><b>Cozy, creepy, cyberpunk</b></li>
+    <li><span>Platform</span><b>Android first, browser demo for playtests</b></li>
+    <li><span>Status</span><b>In development (pre-alpha)</b></li>
+    <li><span>For</span><b>Teens and up</b></li>
+  </ul>
+</section>
+
+<section class="band shots" aria-labelledby="shotsH">
+  <p class="eyebrow">Screenshots</p>
+  <h2 id="shotsH">From the bin to the clinic.</h2>
+  <div class="shotnav"><button type="button" id="shotPrev" aria-label="Previous screenshots">&larr;</button><button type="button" id="shotNext" aria-label="Next screenshots">&rarr;</button></div>
+  <div class="track" id="shotTrack" tabindex="0" aria-label="Bio-Merge screenshots, scroll sideways">
+    <figure class="shot"><div class="ph"><img src="shots/wake.webp" width="600" height="1298" loading="lazy" alt="The opening: Bio lies in a disposal bin full of medical waste, eye glowing, as rain falls"></div><figcaption>The opening. She wakes in a disposal bin behind the Undercity markets.</figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="shots/chrome.webp" width="600" height="1298" loading="lazy" alt="Close on Bio's face, half skin and half cracked chrome, with the line: My battery is nearly flat. Half my face is bare chrome."></div><figcaption>Her battery is nearly flat. Half her face is bare chrome.</figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="shots/smile.webp" width="600" height="1298" loading="lazy" alt="Bio smiling with her hand on her cheek, with the line: I can't stop smiling."></div><figcaption>She was built to smile. She still can't stop.</figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="shots/board.webp" width="600" height="1298" loading="lazy" alt="The merge board: patients Mina and Onx-55 wait at the top, supplies fill a grid of tiles below"></div><figcaption>Merge supplies on the board to fill each patient's order.</figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="shots/clinic.webp" width="600" height="1298" loading="lazy" alt="The Clinic 404 sheet: Chapter 2, The empty room, with repairs to build such as Rewire the fuse box and Hang a cryo rack"></div><figcaption>Spend credits to rebuild Clinic 404, one repair at a time.</figcaption></figure>
+    <figure class="shot"><div class="ph"><img src="shots/bio.webp" width="600" height="1298" loading="lazy" alt="Bio's treatment plan: the Power Cell upgrade needs Stim Vials, Circuit Chips and a Halcyon Part that Meewa brings back"></div><figcaption>Bio has her own treatment plan. Meewa brings the parts.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="howH">
+  <p class="eyebrow">How it plays</p>
+  <h2 id="howH">Merge, treat, rebuild.</h2>
+  <ol class="steps">
+    <li><h3>Make supplies</h3><p>Tap the Chem Rack, Scrap Bin or Incubator to make supplies. Each tap uses a little of Bio's battery, which recharges over time, even with the game closed.</p></li>
+    <li><h3>Merge them up</h3><p>Drag two matching supplies together to make a better one. Vials, chrome parts and grown tissue each climb through six tiers, and some pairs combine into augments. Later, the Synth Bench builds advanced ones.</p></li>
+    <li><h3>Treat patients</h3><p>Every patient asks for something specific, and no two visits are quite the same. Fill the order to earn credits and XP. Each level clears the smog off more of the board.</p></li>
+    <li><h3>Rebuild the clinic</h3><p>Credits pay for repairs: a tarp strung over the bins, a salvaged incubator, a painted sign that says CLINIC 404. Then a room of your own, and later the roof. Every repair moves the story on.</p></li>
+    <li><h3>Fix Bio</h3><p>She has her own treatment plan: a second power cell, steady hands, new skin, a clear eye, and one day a heart she built herself. Give her the supplies, then fit each upgrade with a part Meewa brings back from the city.</p></li>
+  </ol>
+</section>
+
+<section class="band" aria-labelledby="castH">
+  <p class="eyebrow">Who you'll meet</p>
+  <h2 id="castH">The people nobody else will fix.</h2>
+  <ul class="cast">
+    <li><div class="pic"><img src="cast/meewa.webp" width="300" height="346" loading="lazy" alt="Meewa, a grey robot cat with one green eye and chrome legs"></div><div class="who"><b>Meewa</b><small>Stray robot cat</small><q>She cut her paw open on bin glass.</q> Bio's first patient. She stays, and comes back from the city with what Bio needs.</div></li>
+    <li><div class="pic"><img src="cast/okoye.webp" width="240" height="364" loading="lazy" alt="Mama Okoye, an older woman in an orange beanie with a chrome jaw"></div><div class="who"><b>Mama Okoye</b><small>Noodle stall, across the alley</small><q>My ladle arm sticks on the upstroke. Bad for business.</q></div></li>
+    <li><div class="pic"><img src="cast/mina.webp" width="240" height="301" loading="lazy" alt="Mina, an android with a pink bob and a chrome mask over her mouth"></div><div class="who"><b>Mina</b><small>Discarded android</small><q>Woke up in a recycling yard with a work tag and no name on it.</q></div></li>
+    <li><div class="pic"><img src="cast/sato.webp" width="240" height="324" loading="lazy" alt="Old Sato, an android with a white moustache, a plated face and one blue eye"></div><div class="who"><b>Old Sato</b><small>Discarded android</small><q>I keep sweeping a hallway that isn't here. Is that normal?</q></div></li>
+    <li><div class="pic"><img src="cast/dex.webp" width="240" height="320" loading="lazy" alt="Dex, a netrunner in a glowing visor and a light-up jacket"></div><div class="who"><b>Dex</b><small>Netrunner</small><q>Mama says you fix what nobody else will. My jack's sparking mid-run.</q></div></li>
+    <li><div class="pic"><img src="cast/oliver.webp" width="240" height="218" loading="lazy" alt="Oliver, a man in glasses and a suit, flickering like an old screen"></div><div class="who"><b>Oliver</b><small>Lives on a screen</small><q>The app closes Friday. I'd like to still be me on Saturday.</q></div></li>
+  </ul>
+</section>
+
+<section class="band again" aria-labelledby="againH">
+  <h2 id="againH">Want to play it first?</h2>
+  <p>Leave your email for news. Tick the playtest box and you'll get a link to each early build.</p>
+  <a href="#signup">Sign up</a>
+</section>
+
+<footer class="foot">
+  <a href="/games/"><img src="/assets/tidewire-wordmark.webp" alt="tidewire" width="720" height="172"></a>
+  <span>&copy; 2026 Tidewire LLC</span>
+  <a href="/games/">All games</a>
+</footer>
+
 <script>
 {
   // Where sign-ups go: a Supabase table that anyone may add a row to and nobody can read from the page.
@@ -180,6 +290,18 @@ button.go:disabled{opacity:.6;cursor:default}
       sendErr.textContent="That didn't go through. Check your connection and try again.";sendErr.hidden=false;
     }finally{go.disabled=false;go.textContent='Sign me up'}
   });
+}
+</script>
+<script>
+{
+  /* screenshots: sideways scroller with Previous/Next buttons and arrow keys */
+  const track=document.getElementById('shotTrack'),step=()=>{const f=track.querySelector('.shot');return f?f.getBoundingClientRect().width+18:300};
+  const go=d=>track.scrollBy({left:d*step(),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  document.getElementById('shotPrev').addEventListener('click',()=>go(-1));
+  document.getElementById('shotNext').addEventListener('click',()=>go(1));
+  track.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+  /* the Sign up button at the bottom puts the cursor in the email box */
+  document.querySelector('.again a').addEventListener('click',()=>setTimeout(()=>document.getElementById('email').focus({preventScroll:true}),400));
 }
 </script>
 </body>

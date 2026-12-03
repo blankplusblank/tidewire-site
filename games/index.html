@@ -97,6 +97,8 @@ img{display:block;max-width:100%}
 .card h3{font:600 20px/1.2 var(--display);letter-spacing:-.01em;color:var(--white);margin:4px 0 0}
 .card p{font-size:14px;line-height:1.5;color:var(--fg-dim);margin:0}
 .card__meta{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card__link::after{content:"";position:absolute;inset:0;z-index:1}
+.card:has(.card__link){cursor:pointer}
 
 /* playtest */
 .playtest{padding:8px 0 0}
@@ -152,14 +154,14 @@ img{display:block;max-width:100%}
   <div class="hero__content">
     <div class="split">
       <div class="primary">
-        <div class="eyebrow"><span class="g">||</span><b>Colony sim</b><span class="sep">||</span><span>Browser · Steam later</span></div>
-        <a class="feature" href="#tidewire" aria-label="Tidewire">
-          <img src="/assets/games/tidewire.webp" width="1600" height="1111" alt="Tidewire screenshot: a young colony on the island, with farms, homes and the landing Crate">
+        <div class="eyebrow"><span class="g">||</span><b>Merge</b><span class="sep">||</span><span>Android · Browser demo</span></div>
+        <a class="feature" href="/games/bio-merge/?from=tidewire-games" aria-label="Bio-Merge">
+          <img src="/assets/games/bio-merge.webp" width="800" height="500" alt="Bio-Merge key art: Bio, a patched-up android with half a chrome face, under a neon Bio-Merge sign">
           <span class="flag">Featured</span>
         </a>
-        <h1 class="title caret">Tidewire</h1>
-        <p class="sub">A cyberpunk colony sim on an island the tide is swallowing. The only way to rise is to merge.</p>
-        <div class="meta"><span class="tag tag--cyan">Pre-alpha</span><a class="go" href="mailto:hello@tidewire.ai?subject=Tidewire%20demo">Get the demo →</a></div>
+        <h1 class="title caret">Bio-Merge</h1>
+        <p class="sub">A cozy, creepy merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix.</p>
+        <div class="meta"><span class="tag tag--blue">In development</span><a class="go" href="/games/bio-merge/?from=tidewire-games">See the game →</a></div>
       </div>
       <div class="secondary">
         <div class="eyebrow"><span class="g">||</span><b>Runner</b><span class="sep">||</span><span>Phone</span></div>
@@ -181,6 +183,13 @@ img{display:block;max-width:100%}
     <span class="head__eyebrow">4 games</span>
   </div>
   <div class="grid">
+    <article class="card" id="bio-merge">
+      <div class="card__eyebrow"><span class="g">||</span><b>Merge</b><span class="sep">||</span><span>Phone · Browser</span></div>
+      <div class="cover"><img src="/assets/games/bio-merge.webp" width="800" height="500" loading="lazy" alt="Bio-Merge key art: Bio, a patched-up android with half a chrome face, under a neon Bio-Merge sign"></div>
+      <h3>Bio-Merge</h3>
+      <p>A cozy, creepy merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix, one merged vial at a time.</p>
+      <div class="card__meta"><span class="tag tag--blue">In development</span><a class="go card__link" href="/games/bio-merge/?from=tidewire-games">See the game &rarr;</a></div>
+    </article>
     <article class="card" id="tidewire">
       <div class="card__eyebrow"><span class="g">||</span><b>Colony sim</b><span class="sep">||</span><span>Browser · Steam later</span></div>
       <div class="cover"><img src="/assets/games/tidewire.webp" width="1600" height="1111" loading="lazy" alt="Tidewire screenshot: farms, homes and the landing Crate on the island"></div>
@@ -202,13 +211,6 @@ img{display:block;max-width:100%}
       <p>A roach run for your thumb. Hatch as a nymph and race out of the egg sac through bullet-hell patterns of glands, mucus and spinning legs. One hit and you're done.</p>
       <div class="card__meta"><span class="tag tag--blue">In development</span><span class="tag">Mobile</span></div>
     </article>
-      <article class="card" id="bio-merge">
-        <div class="card__eyebrow"><span class="g">||</span><b>Merge</b><span class="sep">||</span><span>Phone · Browser</span></div>
-        <div class="cover"><img src="/assets/games/bio-merge.webp" width="800" height="500" loading="lazy" alt="Bio-Merge key art: Bio, a patched-up android with half a chrome face, under a neon Bio-Merge sign"></div>
-        <h3>Bio-Merge</h3>
-        <p>A cozy, creepy merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix, one merged vial at a time.</p>
-        <div class="card__meta"><span class="tag tag--blue">In development</span><a class="go" href="/games/bio-merge/?from=tidewire-games">Sign up &rarr;</a></div>
-      </article>
   </div>
 
   <div class="head" id="playtest" style="margin-top:72px">
