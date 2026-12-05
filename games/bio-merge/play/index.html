@@ -634,7 +634,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.292';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.293';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2099,9 +2099,10 @@ function doTask(go){
 }
 // ---------- act finales (placeholder, v0.280) ----------
 // Each act will end on one board that is only about Bio: no patients, every order a part of her. Until that board is built,
-// a full-screen card marks the spot. Act 1 (her body) ends with the last build of Chapter 2, before the move to the roof.
+// a full-screen card marks the spot. Each act has its own place (decided 5 Dec): Act 1, her body, is the alley and ends with the
+// last build of Chapter 1; Act 2, her mind, is Mama Okoye's storeroom; Act 3, her heart, is the roof. The playtest ends with Act 1.
 const ACT_END=[
-  {act:1,title:'Hands',after:()=>TASKS.findIndex(t=>t.ch&&t.ch.startsWith('Chapter 3'))-1,
+  {act:1,title:'Hands',after:()=>TASKS.findIndex(t=>t.ch&&t.ch.startsWith('Chapter 2'))-1,
    t:'Coming soon: one board that is only about Bio. No patients this time. Every order is a part of her own body, and when the last one goes in, she is whole.'}
 ];
 function actEnd(A){
