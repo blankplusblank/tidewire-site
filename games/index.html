@@ -240,7 +240,7 @@ img{display:block;max-width:100%}
     <div><div class="head__eyebrow">|| Playtest</div><h2 class="glowhead"><span>Become A Playtester</span></h2></div>
   </div>
   <div class="playtest">
-    <p>Playtesters get early builds and a say in what stays.</p>
+    <p id="ptLead">Playtesters get early builds and a say in what stays.</p>
     <div id="ptForm">
       <form class="pt" id="pt" novalidate>
         <div>
@@ -297,9 +297,14 @@ img{display:block;max-width:100%}
   const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
   const pick=n=>{const r=f.querySelector('input[name="'+n+'"]:checked');return r?r.value:null};
   email.addEventListener('input',()=>{if(email.getAttribute('aria-invalid')==='true'&&okEmail(email.value.trim())){email.removeAttribute('aria-invalid');$('ptEmailErr').hidden=true}});
+  // Playtest spots are capped (the database enforces it). When they are full, this form becomes a waitlist.
+  let ptFull=false;const goText=()=>ptFull?'Join The Waitlist':'Become A Playtester';
+  fetch(SB_URL+'/rest/v1/rpc/playtest_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'})
+    .then(r=>r.ok?r.json():true).then(open=>{if(open===false){ptFull=true;$('ptLead').textContent="Playtest spots are full for now. Join the waitlist and we'll email you if one opens.";go.textContent=goText()}}).catch(()=>{});
   function done(again){
     $('ptForm').hidden=true;$('ptDone').hidden=false;
     if(again){$('ptDoneTitle').textContent="You're already on the list.";$('ptDoneText').textContent='That email signed up before, so there is nothing more to do.'}
+    else if(ptFull){$('ptDoneTitle').textContent="You're on the waitlist.";$('ptDoneText').textContent="We'll email you if a playtest spot opens, plus news about our games."}
     $('ptDone').focus();
   }
   f.addEventListener('submit',async e=>{
@@ -313,7 +318,7 @@ img{display:block;max-width:100%}
       const r=await fetch(SB_URL+'/rest/v1/signups',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
       if(r.ok)done(false);else if(r.status===409)done(true);else throw new Error('status '+r.status);
     }catch(x){err.textContent="That didn't go through. Check your connection and try again.";err.hidden=false}
-    finally{go.disabled=false;go.textContent='Become A Playtester'}
+    finally{go.disabled=false;go.textContent=goText()}
   });
 }
 </script>

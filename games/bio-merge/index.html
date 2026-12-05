@@ -142,7 +142,7 @@ button.go:disabled{opacity:.6;cursor:default}
         <label class="tick" for="tester">
           <input type="checkbox" id="tester" name="tester">
           <span class="box" aria-hidden="true"></span>
-          <span><b>I want to playtest early builds</b><small>You get a link to a playtest browser version.</small></span>
+          <span><b id="testerT">I want to playtest early builds</b><small id="testerS">You get a link to a playtest browser version.</small></span>
         </label>
 
         <div class="more" id="more" hidden>
@@ -265,9 +265,14 @@ button.go:disabled{opacity:.6;cursor:default}
   const pick=n=>{const r=f.querySelector(`input[name="${n}"]:checked`);return r?r.value:null};
   const src=new URLSearchParams(location.search).get('from')||null;   // where the link was posted, e.g. ?from=instagram
 
+  // Playtest spots are capped (the database enforces it). When they are full, the tick box becomes a waitlist.
+  let ptFull=false;
+  fetch(SB_URL+'/rest/v1/rpc/playtest_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'})
+    .then(r=>r.ok?r.json():true).then(open=>{if(open===false){ptFull=true;$('testerT').textContent='Join the playtest waitlist';$('testerS').textContent="Playtest spots are full for now. We'll email you if one opens."}}).catch(()=>{});
   function done(again){
     $('formView').hidden=true;$('doneView').hidden=false;
     if(again){$('doneTitle').textContent="You're already on the list.";$('doneText').textContent='That email signed up before, so there is nothing more to do.'}
+    else if(tester.checked&&ptFull){$('doneText').textContent="You're on the list and the playtest waitlist. We'll email you if a spot opens, plus news about the game."}
     else if(tester.checked){$('doneText').textContent="We'll email you your own link to the next test build when it's ready, plus news about the game."}
     $('doneView').setAttribute('tabindex','-1');$('doneView').focus();
   }
