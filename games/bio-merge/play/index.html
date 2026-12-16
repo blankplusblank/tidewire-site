@@ -626,9 +626,17 @@ button.slot{border-style:solid}
 .scene.compact .cneed{width:46px;height:46px}
 .scene.compact .cneeds{transform:translateY(-10px);gap:20px}
 @media (max-width:360px){.plus{display:none}.num{font-size:15px}}
+/* phones held upright only (v0.435): the cover for computers, tablets and sideways phones */
+#wideBlock{position:fixed;inset:0;z-index:1000;background:#0B0820;display:grid;place-items:center;padding:24px}
+#wideBlock[hidden]{display:none}
+#wideBlock .wbph{display:block;margin:0 auto 20px}
+#wideBlock .wbph.turn{animation:wbturn 2.4s ease-in-out infinite}
+@keyframes wbturn{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+#wideBlock h2{color:#FF5FD2}
 </style>
 </head>
 <body>
+<div id="wideBlock" hidden role="alert"><div class="ptg"><svg class="wbph" viewBox="0 0 60 100" width="60" height="100" aria-hidden="true"><rect x="4" y="3" width="52" height="94" rx="9" fill="none" stroke="#5BE8FF" stroke-width="4"/><rect x="22" y="9" width="16" height="3" rx="1.5" fill="#5BE8FF"/></svg><h2>Made for phones</h2><p id="wbText"></p></div></div>
 <div class="app">
   <div class="hud">
     <button class="lvl" id="lvlBtn" aria-label="Level"></button>
@@ -678,7 +686,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.434';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.435';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1104,6 +1112,22 @@ const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':
 const hash=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
 const randLow=bio=>{const c=bio?'VCB':'VC';return c[Math.floor(Math.random()*c.length)]+(Math.random()<.65?1:2)};
 const $=id=>document.getElementById(id);
+// Phones held upright only (v0.435). A computer, a tablet or a sideways phone gets a cover instead of the game.
+// It goes by the device (its orientation and the short side of its screen), not the window, so a phone keyboard can't set it off.
+// Opening a link with ?wide turns it off on that device, for testing.
+const WIDE={key:'biomerge.wide',phone:600};   // phone: the widest short side, in CSS pixels, that still counts as a phone
+try{if(new URLSearchParams(location.search).has('wide'))localStorage.setItem(WIDE.key,'1')}catch(e){}
+function wideCheck(){
+  const el=$('wideBlock');if(!el)return;
+  let ok=false;try{ok=localStorage.getItem(WIDE.key)==='1'}catch(e){}
+  const o=screen.orientation&&screen.orientation.type;
+  const side=o?o.startsWith('landscape'):matchMedia('(orientation: landscape)').matches;
+  const big=Math.min(screen.width,screen.height)>WIDE.phone;
+  const block=!ok&&(side||big);el.hidden=!block;
+  if(block){$('wbText').textContent=big?(window.BM_PLAYTEST?'Bio-Merge is made for phones, held upright. Open your playtest link on your phone to play.':'Bio-Merge is made for phones, held upright. Open this page on your phone to play.'):'Turn your phone upright to play.';el.querySelector('.wbph').classList.toggle('turn',!big)}
+}
+wideCheck();addEventListener('resize',wideCheck);addEventListener('orientationchange',()=>setTimeout(wideCheck,200));
+if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',wideCheck);
 const $b=$('board'),$o=$('order'),$i=$('info'),$m=$('modal'),$g=$('ghost'),$wrap=$('wrap'),$hand=$('hand');
 
 function avatar(p){
