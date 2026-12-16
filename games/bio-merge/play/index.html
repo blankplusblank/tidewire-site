@@ -678,12 +678,14 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.432';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.433';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
 const PT=!!window.BM_PLAYTEST;let fbNudgeTo=0;   // until when the Feedback button glows (see ptNudge)
 const COLS=7,ROWS=9,N=COLS*ROWS,REGEN=20000,KEY=PT?'biomerge.pt1':'biomerge.v2',LOCKER=7,CENTER=4*COLS+3;
+// Playtest reset (v0.433): a tester's link with &reset=1 wipes this device's playtest save, so Act 1 starts again from the opening
+if(PT)try{const q=new URLSearchParams(location.search);if(q.get('reset')==='1'){localStorage.removeItem(KEY);localStorage.removeItem('biomerge.pt.hi');q.delete('reset');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}
 const CH={
   V:{name:'Vials',col:'#C77DFF',items:['Saline Drop','Stim Vial','Nano Serum','Glow Tonic','Bio-Elixir','Phoenix Serum','Lazarus Draught']},
   C:{name:'Chrome',col:'#CBD5E6',items:['Loose Screw','Circuit Chip','Micro Servo','Optic Lens','Neural Jack','Chrome Spine','Exoframe']},
@@ -2417,7 +2419,7 @@ function whenFree(fn){             // run fn once nothing is open and no level-u
 function bigSheet(){$m.classList.add('bigm');const s=$m.querySelector('.sheet');if(s)s.classList.add('big')}   // the near-full-screen card for level-ups and new equipment
 function meewaCell(){               // Meewa's first find: a fresh battery cell, straight after her first treatment
   if(!S.cellDue)return;delete S.cellDue;const n=Math.max(0,S.maxE-S.energy);S.energy=Math.max(S.energy,S.maxE);render();save();popNote(9);
-  story('Meewa\u2019s find',`<img class="svid" src="meewa-cell.webp?${Date.now()}" alt="" draggable="false">Meewa slips out through a gap in the fence. A minute later she is back with a fresh battery cell in her jaws. She sets it down, nudges it toward you with one chrome paw, and looks away as if it was nothing.<span class="sene" data-fly="e">${EBOLT}+${n} energy. Battery full.</span>`);
+  story('Meewa\u2019s find',`<img class="svid" src="meewa-cell2.webp?${Date.now()}" alt="" draggable="false">Meewa slips out through a gap in the fence. A minute later she is back with a fresh battery cell in her jaws. She sets it down, nudges it toward you with one chrome paw, and looks away as if it was nothing.<span class="sene" data-fly="e">${EBOLT}+${n} energy. Battery full.</span>`);
 }
 function jakeyStays(){              // after his first treatment Jakey moves in
   if(!S.jakeyDue)return;delete S.jakeyDue;S.jakeyHome=1;S.energy+=5;render();save();popNote(9);
