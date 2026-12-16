@@ -633,6 +633,13 @@ button.slot{border-style:solid}
 #wideBlock .wbph.turn{animation:wbturn 2.4s ease-in-out infinite}
 @keyframes wbturn{0%,25%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
 #wideBlock h2{color:#FF5FD2}
+/* opening walkthrough (v0.436): its own spotlight, box and finger, above sheets */
+#walkDim{position:fixed;z-index:43;border-radius:14px;pointer-events:none;box-shadow:0 0 0 200vmax rgba(6,4,16,.78),0 0 0 2px #5BE8FF,0 0 16px 2px rgba(91,232,255,.55);transition:left .2s,top .2s,width .2s,height .2s}
+#walk.coach{z-index:44;border-color:#5BE8FF;box-shadow:0 0 18px rgba(91,232,255,.3),0 10px 30px rgba(0,0,0,.55)}
+#walk .wk{font:600 11px 'Chakra Petch',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5BE8FF;margin:0 0 6px}
+#walk #walkOk[hidden]{display:none}
+#walk:has(#walkOk[hidden]) #walkT{margin-bottom:0}
+#walkF.coachf{z-index:44}
 </style>
 </head>
 <body>
@@ -670,6 +677,9 @@ button.slot{border-style:solid}
 <div class="coachf" id="coachF" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0 0a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.9L9 15" fill="#FFE9A8" stroke="#2A1C55" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
 <div id="coachDim" hidden></div>
 <div class="coach" id="coach" hidden role="status"><p id="coachT"></p><button class="go" id="coachOk">Got it</button></div>
+<div class="coachf" id="walkF" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V10m0-.5a1.5 1.5 0 0 1 3 0V11m0 0a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4.3 15a1.6 1.6 0 0 1 2.6-1.9L9 15" fill="#FFE9A8" stroke="#2A1C55" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+<div id="walkDim" hidden></div>
+<div class="coach" id="walk" hidden role="dialog" aria-live="polite"><p class="wk" id="walkK"></p><p id="walkT"></p><button class="go" id="walkOk">Got it</button></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <div id="intro" hidden><span class="ipics"></span><i class="idark"></i><i class="ishade"></i><div class="ibox"><img class="icat" alt="" draggable="false" src="meewa-anim.webp"><span class="itxt"></span><i class="inext">Tap to continue</i></div><button class="iskip" type="button">Skip</button></div>
 <div id="surge" hidden aria-hidden="true"><i class="sc"></i><i class="sm"></i><i class="sw"></i></div>
@@ -686,7 +696,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.435';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.436';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1192,11 +1202,13 @@ function fresh(){
   ZONES.forEach((z,k)=>{z.cells.forEach(i=>{B[i]=Math.random()<.88?{id:frozenFor(k),cryo:1}:null});PRIZE[k].forEach(([at,kind,n])=>{B[z.cells[at]]={prize:kind,n}})});
   RING.forEach(([r,c,id])=>set(r,c,{id,cryo:1}));
   set(5,2,{id:'gV'});set(5,4,{id:'gC'});set(3,3,{id:'V1'});set(4,3,{id:'V1'});
-  return {want:{},v14:1,board:B,locker:[],energy:CELL.start,maxE:40,tick:Date.now(),credits:0,shards:20,level:1,xp:0,orders:[],script:0,seen:{V1:1,C1:1},rec:{},hint:{},task:0,gB:false,scan:false,f:{},started:false,benchLoad:[],rigLoad:[],fix:{},bio:{k:0,got:{}},v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,crate:{k:0,c:0,ready:0},met:Object.fromEntries(INTRO.start.map(i=>[i,1])),lastIntro:0};
+  return {want:{},v14:1,walk:'patient',board:B,locker:[],energy:CELL.start,maxE:40,tick:Date.now(),credits:0,shards:20,level:1,xp:0,orders:[],script:0,seen:{V1:1,C1:1},rec:{},hint:{},task:0,gB:false,scan:false,f:{},started:false,benchLoad:[],rigLoad:[],fix:{},bio:{k:0,got:{}},v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,crate:{k:0,c:0,ready:0},met:Object.fromEntries(INTRO.start.map(i=>[i,1])),lastIntro:0};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.board)&&s.board.length===N)return s}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 let S=load()||fresh(),sel=-1,pop=-1,undo=null,drag=null,over=null,wipeArmed=false,sceneTask=-1;
+if(S.walk===undefined)S.walk=S.f&&S.f.t?'done':'patient';   // v0.436: the opening walkthrough; older saves skip it once anyone has been treated
+var walkCur=null;   // the walkthrough step on screen (var: placeHand can run before the walkthrough code is reached)
 S.want=S.want||{};if(!S.v14){Object.keys(S.seen||{}).forEach(k=>{S.want[k[0]]=1});S.v14=1}   // v0.333: lines already coming out keep coming out
 if(!S.v13){const j=JSON.stringify(S);if(/["+]B6["+]/.test(j))S=JSON.parse(j.replace(/(["+])B6(?=["+])/g,'$1O1'));S.v13=1}   // v0.314: the Bio-Heart moved from B6 to O1 (B6 is now Neural Cluster); frozen stock never reaches tier 6, so every B6 in a save is a heart
 const opened=new Set();
@@ -2890,7 +2902,8 @@ function renderBoard(){
 }
 function placeHand(){
   let a=-1,b=-1,mode='',aimBub=false;
-  if(!S.f.m){
+  if(walkCur){if(walkCur.hand)[a,b,mode]=walkCur.hand}   // the walkthrough drives the hand while a step is up
+  else if(!S.f.m){
     const ids={};
     for(let i=0;i<N&&b<0;i++){if(live(i)&&canMerge(S.board[i].id)){const id=S.board[i].id;if(ids[id]!==undefined){a=ids[id];b=i}else ids[id]=i}}
     if(b>=0)mode='drag';
@@ -3054,12 +3067,13 @@ function coach(k){                  // queue a tip; true if it is new (so the ca
 function coachDone(k){if(!S.tips)S.tips={};S.tips[k]=1;coachQ=coachQ.filter(x=>x!==k);if(coachOn===k){coachRest=Date.now()+TIP_REST;coachOn=null;$('coach').hidden=true;$('coachF').hidden=true}save();requestAnimationFrame(placeCoach)}
 function placeCoach(){
   const box=$('coach'),f=$('coachF');
-  const blocked=!$m.hidden||!$('title').hidden||!$('intro').hidden||drag||!!benchTut();
+  const blocked=!$m.hidden||!$('title').hidden||!$('intro').hidden||drag||!!benchTut()||!!walkCur;
   if(blocked){box.hidden=true;f.hidden=true;return}
   if(!coachOn){
     const left=coachRest-Date.now(),hold=bioHold();
     // while Bio holds a part, only her own tip and stuck-player tips show; otherwise tips rest between each other
-    const j=coachQ.findIndex(k=>URGENT.includes(k)||(hold?k==='bio':left<=0));
+    const walking=S.walk&&S.walk!=='done';   // during the walkthrough only tips for a stuck player show
+    const j=coachQ.findIndex(k=>URGENT.includes(k)||(!walking&&(hold?k==='bio':left<=0)));
     if(j<0){box.hidden=true;f.hidden=true;if(!hold&&left>0&&coachQ.length&&!coachWake)coachWake=setTimeout(()=>{coachWake=0;placeCoach()},left+50);return}
     coachOn=coachQ.splice(j,1)[0]||null;if(!coachOn){box.hidden=true;f.hidden=true;return}}
   const T=TIPS[coachOn],el=T.at();
@@ -3077,6 +3091,82 @@ function placeCoach(){
   box.style.left=left+'px';box.style.top=top+'px';
 }
 addEventListener('resize',()=>requestAnimationFrame(placeCoach));
+// ---------- opening walkthrough (v0.436) ----------
+// Right after the opening, a guided first few minutes in plain text: everything else dims, one thing is shown, and the player
+// does it (or taps Got it on an explanation) before anything else works. Steps wait for a free moment (no sheet, story card
+// or level-up open), and some wait for the right moment in play. When it ends, the ordinary tips take over.
+const WALK=['patient','merge','treat','battery','source','level','tokens','shards','clinic','build'];
+const WALK_GAP=900;   // ms between finishing one step and showing the next, so the player sees what just happened
+const WALK_TIP={level:'level',shards:'shards',build:'build'};   // steps that cover an ordinary tip, which then never shows
+let walkAt=0;
+function walkNext(){
+  const was=S.walk,tk=WALK_TIP[was];if(tk){S.tips=S.tips||{};S.tips[tk]=1;coachQ=coachQ.filter(x=>x!==tk)}
+  S.walk=WALK[WALK.indexOf(was)+1]||'done';walkAt=Date.now()+WALK_GAP;save();walkCur=null;walkShow();
+  if(S.walk==='done'){coachRest=Date.now()+TIP_REST;setTimeout(()=>whenFree(()=>toast('That\u2019s the basics. Anything new gets a tip when it shows up.')),600)}   // then a breather before the next tip
+}
+const walkOrder=()=>{const k=S.orders.findIndex(o=>o&&o.p===MEEWA.who);return k>=0?k:0};
+const walkCell=i=>i>=0?$b.querySelector('[data-i="'+i+'"]'):null;
+const walkCanBuild=()=>{const T=TASKS[S.task];return !!T&&S.credits>=T.c};
+function walkFree(){return $m.hidden&&!levelMsg&&$('title').hidden&&$('intro').hidden&&!S.cellDue&&!S.findDue&&!document.getElementById('ptGate')&&!document.getElementById('ptDone')&&Date.now()>=walkAt&&performance.now()>=flashUntil}
+function walkStep(){                 // {el:[elements], t, ok: a Got it step, board: a board action, hand:[a,b,mode]}, or null for now
+  const w=S.walk;if(!w||w==='done')return null;
+  if(w==='build'){const b=!$m.hidden&&$('taskBtn');return b&&walkCanBuild()?{el:[b],t:'Builds fix up the clinic, and each one charges your battery. Tap Build.'}:null}
+  if(!walkFree())return null;
+  const k=walkOrder(),o=S.orders[k],m=counts(),card=$o.querySelectorAll('.cust')[k];
+  switch(w){
+    case 'patient':return o&&card?{el:[card],ok:1,t:PEOPLE[o.p].n+' is your first patient. Her card shows what she needs: a '+nameOf(o.need[0])+'.'}:null;
+    case 'merge':{
+      if(!o)return null;const n=o.need.find(n=>(m[n]||0)<qty(o,n)),a=n&&actFor(n,m);if(!a||a.t!=='merge')return null;
+      const i=S.board.findIndex((x,j)=>x&&x.id===a.a&&live(j)),j=S.board.findIndex((x,j2)=>j2!==i&&x&&x.id===a.a&&live(j2));if(i<0||j<0)return null;
+      return {el:[walkCell(i),walkCell(j)],board:1,hand:[i,j,'drag'],t:'Two of the same supply merge into the next one up. Drag one '+nameOf(a.a)+' onto the other.'}}
+    case 'treat':{const b=card&&card.querySelector('[data-treat]');return o&&b&&ready(o,m)?{el:[b],t:'That\u2019s the '+nameOf(o.need[0])+' '+PEOPLE[o.p].n+' needs. Tap the green check to treat her.'}:null}
+    case 'battery':return {el:[$('energy')],ok:1,t:'This is your battery. Making supplies uses it up. It refills over time, and every patient you treat charges it a little.'};
+    case 'source':{const i=S.board.findIndex((x,j)=>x&&x.id==='gV'&&!x.cryo&&!fogged(j));return i>=0?{el:[walkCell(i)],board:1,hand:[i,-1,'tap'],t:'Supplies come from sources like the '+GEN.gV.name+'. Tap it to make a '+nameOf('V1')+'. Each tap uses 1 battery.'}:null}
+    case 'level':return (S.treats||0)>=2?{el:[$('lvlBtn')],ok:1,t:'Treating patients earns XP. Each new level clears smog off more of the board and brings new supplies.'}:null;
+    case 'tokens':return {el:[$('credits')],ok:1,t:'Patients pay in tokens. You spend them in the Clinic.'};
+    case 'shards':return {el:[$('shards')],ok:1,t:'Shards are rare. Use them to skip timers, thaw frozen supplies or refill your battery.'};
+    case 'clinic':return walkCanBuild()?{el:[$('clinicBtn')],t:'You have enough tokens for your first build. Open the Clinic.'}:null;
+  }
+  return null;
+}
+function walkShow(){
+  const box=$('walk'),dim=$('walkDim'),f=$('walkF'),st=walkStep();
+  const was=walkCur&&walkCur.t;
+  if(!st||!st.el.every(e=>e&&e.getClientRects().length)){walkCur=null;box.hidden=dim.hidden=f.hidden=true;if(was)placeHand();return}
+  walkCur=st;if(was!==st.t)placeHand();   // the board hand follows the step
+  let L=1e9,T=1e9,R=-1e9,B=-1e9;st.el.forEach(e=>{const r=e.getBoundingClientRect();L=Math.min(L,r.left);T=Math.min(T,r.top);R=Math.max(R,r.right);B=Math.max(B,r.bottom)});
+  const pad=6,up=st.el.length===1&&st.el[0].classList.contains('point')?40:0;   // room for the Clinic button's own finger
+  dim.hidden=false;dim.style.left=(L-pad)+'px';dim.style.top=(T-pad-up)+'px';dim.style.width=(R-L+pad*2)+'px';dim.style.height=(B-T+pad*2+up)+'px';
+  $('walkK').textContent='Walkthrough \u00b7 '+(WALK.indexOf(S.walk)+1)+' of '+WALK.length;$('walkT').textContent=st.t;$('walkOk').hidden=!st.ok;
+  f.hidden=!!st.board||!!st.ok||up>0;   // board steps get the animated hand instead
+  const fup=T<90;f.classList.toggle('up',fup);
+  if(!f.hidden){f.style.left=((L+R)/2-22)+'px';f.style.top=(fup?B-8:T+(B-T)*.5-40)+'px'}
+  box.hidden=false;const A=document.querySelector('.app').getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;
+  box.style.left=Math.max(A.left+12,Math.min(A.right-bw-12,(L+R)/2-bw/2))+'px';
+  const high=T<A.top+A.height*.45;
+  box.style.top=(high?Math.min(A.bottom-bh-12,B+pad+(f.hidden?14:44)):Math.max(A.top+12,T-pad-up-(f.hidden?14:50)-bh))+'px';
+}
+function walkTick(){
+  const w=S.walk;if(!w||w==='done')return;
+  const o=S.orders[walkOrder()];
+  if(w==='merge'&&(S.f.m||(o&&ready(o,counts()))))return walkNext();
+  if(w==='merge'&&o&&walkFree()&&!walkStep()&&!S.f.m)return walkNext();   // no pair to show (an odd save): skip it
+  if(w==='treat'&&S.f.t)return walkNext();
+  if(w==='source'&&S.f.s)return walkNext();
+  if(w==='clinic'&&!$m.hidden&&$('taskBtn')&&walkCanBuild())return walkNext();
+  if(w==='build'){if(S.task>0)return walkNext();if($m.hidden){S.walk='clinic';save()}}
+  walkShow();
+}
+setInterval(walkTick,250);
+$('walkOk').addEventListener('click',()=>{if(walkCur&&walkCur.ok)walkNext()});
+// while a step is up, only its target works (and the board, for the end of a drag or tap that started on the target)
+['pointerdown','pointerup','click','touchstart'].forEach(ev=>document.addEventListener(ev,e=>{
+  const st=walkCur;if(!st||$('walk').hidden)return;
+  const t=e.target;if(t&&t.closest&&t.closest('#walk'))return;
+  if(!st.ok&&st.el.some(x=>x&&x.contains(t)))return;
+  if(st.board&&ev!=='pointerdown'&&ev!=='touchstart'&&$b.contains(t))return;
+  e.stopPropagation();if(e.cancelable&&ev!=='touchstart')e.preventDefault();
+},true));
 { // desktop: the patient row scrolls with the mouse wheel and by dragging it (touch already swipes)
   const q=$('order');let d=null,moved=false;
   q.addEventListener('wheel',e=>{if(q.scrollWidth<=q.clientWidth)return;const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;q.scrollLeft+=dx;e.preventDefault();if(coachOn==='queue')coachDone('queue')},{passive:false});
@@ -3250,7 +3340,7 @@ function levelSheet(){
 }
 function jumpLevel(n){              // testing aid: lands on level n with everything a player would have unlocked on the way
   if(!(n>S.level))return;
-  S.level=n;S.xp=0;S.started=true;S.f={m:1,s:1,t:1};S.script=SCRIPT.length;
+  S.level=n;S.xp=0;S.started=true;S.f={m:1,s:1,t:1};S.walk='done';S.script=SCRIPT.length;
   if(n>=4&&!S.gB){S.gB=true;S.seen.B1=1;placeGen('gB');restockB();S.task=Math.max(S.task,2)}
   if(n>=4&&!S.bench){S.bench=true;placeGen('gS');S.hint.A5=1}
   if(n>=RIG_LV&&!S.rig)unlockRig();
