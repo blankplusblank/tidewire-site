@@ -672,7 +672,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.429';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.430';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -688,7 +688,7 @@ const CH={
   Z:{name:'Wired Fixes',col:'#7DF9C8',items:['Voice Restore','Face Rebuild','Memory Graft','Full Restore']},   // wired up on the Breadboard for screen patients (v0.385; was the Burner until v0.420); never merged
   W:{name:'Dog Treats',col:'#FFC861',pet:'dog',items:['Kibble','Chew Bone','Jerky Strip','Marrow Bone','Stew Tin']},      // the Outlet's rare drops: only dogs ask for these
   P:{name:'Cat Treats',col:'#9FF3E6',pet:'cat',items:['Fish Flake','Fish Tin','Cream Dish','Smoked Eel','Cat Feast']},     // ... and only cats for these
-  R:{name:'Cat Repairs',col:'#9CFFB0',items:['Whisker Relay','Paw Actuator','Tail Gyro','Nine-Life Core']},   // only Meewa needs these: coolant + chrome, dragged together (see RECIPES)
+  R:{name:'Cat Repairs',col:'#9CFFB0',items:['Whisker Relay','Paw Actuator','Tail Gyro','Nine-Life Core']},   // only Meewa needs these: the Whisker Relay is built at the Synth Bench, the rest are coolant + chrome dragged together (see RECIPES)
   B:{name:'Bio',col:'#7CFF8A',items:['Cell Sample','Petri Culture','Skin Patch','Muscle Weave','Nerve Mesh','Neural Cluster']},   // Neural Cluster: a placeholder top tier (v0.314)
   O:{name:'Organs',col:'#7CFF8A',items:['Bio-Heart']},   // built at the Synth Bench, never merged (was B6 until v0.314)
   L:{name:'Synth Fluid',col:'#FF5CF0',items:['Synth Drop','Plasma Pack','Clot Gel','Stem Infusion','Living Fluid','Ichor']},          // the Incubator's second line (v0.296)
@@ -715,10 +715,11 @@ const raresOf=G=>G.rare||[];          // a source's rare drops: [{ch: chain, p: 
 // Organs (v0.298) are made at the Synth Bench from several parts, not dragged together: the Bionic Hand and Night-Eye moved there,
 // and the Bio-Heart (O1) is built there; two Nerve Meshes merge into a Neural Cluster. Synth fluid and wiring go into them.
 const RECIPES=[['B3','C2','A1'],['V3','C3','A2'],
-  ['K2','C3','R1'],['K3','C4','R2'],['K4','C5','R3'],['K5','C6','R4']];   // R: Meewa's repairs, one per coolant tier from Cryo Gel up
+  ['K3','C4','R2'],['K4','C5','R3'],['K5','C6','R4']];   // R: Meewa's repairs, one per coolant tier; the first, the Whisker Relay, is built at the Synth Bench (v0.430)
 const BENCH=[
   {out:'A5',lv:4,t:75,e:5,in:['A1','V3','C3']},
   {out:'A3',lv:4,t:90,in:['B4','C3','H2']},          // Bionic Hand: muscle, a servo, copper coil
+  {out:'R1',lv:4,t:60,in:['K2','C3','H2']},          // Whisker Relay, Meewa's first repair (v0.430; was Cryo Gel + Micro Servo dragged together): cryo gel, a servo, copper coil
   {out:'A4',lv:5,t:120,in:['C4','B5','L2']},         // Night-Eye: lens, nerve, plasma
   {out:'O1',lv:6,t:180,in:['B5','L4','V5','H3']},    // Bio-Heart: nerve, stem infusion, elixir, cable loom
   {out:'A6',lv:6,t:105,in:['B4','V4','L3','H2']},    // Synth Lung
@@ -1422,8 +1423,8 @@ function rollOrder(){
 }
 // Meewa is out in the city most of the time. Each time she comes back she needs a harder repair, and she brings the Tenderwoven Part
 // for Bio's next upgrade, so there is one visit per upgrade. gap: other patients treated since her last visit; pay: tokens and XP multiplier; e: energy she brings
-const MEEWA={who:6,visits:[   // every visit needs a Cat Repair (CH.R: coolant + chrome) plus high-tier supplies; lv: she waits until the Chem Rack can drop coolant
-  {gap:20,lv:3,need:['R1','V4'],pay:1.5,e:5, t:'Mrrp. (Her chrome leg is grinding. She has something in her mouth.)',f:'She drops a sealed part at your feet, still in its Tenderwoven wrap. Where a cat gets factory stock, you decide not to ask.'},
+const MEEWA={who:6,visits:[   // every visit needs a Cat Repair (CH.R) plus high-tier supplies; the first waits for the Synth Bench, which builds her Whisker Relay (v0.430)
+  {gap:20,lv:4,req:'bench',need:['R1','V4'],pay:1.5,e:5, t:'Mrrp. (Her chrome leg is grinding. She has something in her mouth.)',f:'She drops a sealed part at your feet, still in its Tenderwoven wrap. Where a cat gets factory stock, you decide not to ask.'},
   {gap:35,need:['R1','C4','V4'],pay:2,e:8, t:'Mrow. (One ear is torn and the wiring shows. She is sitting on something.)',f:'Something heavy clanks onto the tarp. Tenderwoven casing, serial filed off. She has been somewhere with locked doors.'},
   {gap:50,need:['R2','B4','V5'],req:'gB',pay:2.5,e:10,t:'Mrrp. (Scorch marks down her flank. She will not say from what.)',f:'She smells of smoke and has a part wedged under her collar. Whatever burned, she got this out first.'},
   {gap:70,need:['R3','B5','V5'],req:'bench',lv:5,pay:3,e:15,t:'Mrow. (Her green eye flickers, goes dark, and comes back.)',f:'The part is too big to carry, so she rolled it here, block by block. She watches you pick it up as if checking your work.'},
@@ -2934,7 +2935,7 @@ function renderInfo(){
   else if(sel>=0&&x&&isGen(x.id))h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)} Lv.${x.lv||1}</b><span>Tap to make ${CH[GEN[x.id].ch].name.toLowerCase()}${altLive(GEN[x.id])?' and '+CH[GEN[x.id].alt.ch].name.toLowerCase():''}. 1 energy per tap.${(GENUP.lv[x.lv||1]||{}).bonus?' Sometimes makes a bonus item, vacuum sealed.':''}</span></div>`;
   else if(sel>=0&&x&&x.id==='J1')h=`<div class="it"><b style="color:${colOf('J1')}">Nano Laser</b><span>Drag it onto a supply to cut it into two of the tier below.</span></div><button class="act" id="sellBtn">Recycle +${COINI}${sellVal('J1')}</button>`;
   else if(sel>=0&&x){
-    const nx=x.id[0]==='Q'?'Broken data from the pirated feed. '+(canMerge(x.id)?'Merge two for a bigger piece. ':'')+(hasGen('gQ')?'Drop it on the Defrag Station to mend it into memory.':'It can\u2019t be mended yet. Keep it or recycle it.'):canMerge(x.id)?'Merge two to make '+nameOf(x.id[0]+(tier(x.id)+1))+'.':x.id[0]==='A'?'Augment. Patients pay well for these.':benchOf(x.id)?'An organ, built at the Synth Bench. Patients pay well for it.':x.id[0]==='R'?'A repair for Meewa. She asks for these when she comes back.':x.id[0]==='M'?'A trained mind. Screen patients need these.':isLate(x.id[0]+(tier(x.id)+1))?'Top tier, for now.':'Top tier.';
+    const nx=x.id[0]==='Q'?'Broken data from the pirated feed. '+(canMerge(x.id)?'Merge two for a bigger piece. ':'')+(hasGen('gQ')?'Drop it on the Defrag Station to mend it into memory.':'It can\u2019t be mended yet. Keep it or recycle it.'):canMerge(x.id)?'Merge two to make '+nameOf(x.id[0]+(tier(x.id)+1))+'.':x.id[0]==='A'?'Augment. Patients pay well for these.':x.id[0]==='R'?'A repair for Meewa. She asks for these when she comes back.':benchOf(x.id)?'An organ, built at the Synth Bench. Patients pay well for it.':x.id[0]==='M'?'A trained mind. Screen patients need these.':isLate(x.id[0]+(tier(x.id)+1))?'Top tier, for now.':'Top tier.';
     const bt=benchTut();
     h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)}</b><span>${bt?'Field Kit, step '+bt.n+' of 5: '+bt.txt:nx}</span></div><button class="act" id="sellBtn"${bt?' hidden':''}>Recycle +${COINI}${sellVal(x.id)}</button>`;
   }else{
@@ -3197,8 +3198,8 @@ function book(){
   if(S.rig)h+=ladder('D','');
   if(S.net)DIG_CH.filter(c=>hasGen('g'+c)||Object.keys(S.seen).some(k=>k[0]===c)).forEach(c=>{h+=ladder(c,' · from the '+GEN['g'+c].name)});   // Act 2's screen work
   h+=`<h3 style="color:${CH.A.col}">Augment recipes</h3>`+RECIPES.filter(r=>r[2][0]==='A').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
-  if(S.seen.K1||S.orders.some(o=>o&&o.mw!=null))h+=`<h3 style="color:${CH.R.col}">Meewa’s repairs</h3>`+RECIPES.filter(r=>r[2][0]==='R').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
-  if(S.bench)h+=`<h3 style="color:${CH.A.col}">Synth Bench procedures: augments and organs</h3>`+BENCH.map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('');
+  if(S.seen.K1||S.orders.some(o=>o&&o.mw!=null))h+=`<h3 style="color:${CH.R.col}">Meewa’s repairs</h3>`+BENCH.filter(r=>r.out[0]==='R').map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('')+(BENCH.some(r=>r.out[0]==='R')?'<p class="mute" style="margin:2px 0 6px">The Whisker Relay is built at the Synth Bench. The others are dragged together.</p>':'')+RECIPES.filter(r=>r[2][0]==='R').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
+  if(S.bench)h+=`<h3 style="color:${CH.A.col}">Synth Bench procedures: augments and organs</h3>`+BENCH.filter(r=>r.out[0]!=='R').map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('');
   Object.keys(COOKS).forEach(g=>{const C=COOKS[g];if(C.on())h+=`<h3 style="color:${colOf(g)}">${C.book}</h3>`+C.list.map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('')});
   if(S.rig)h+=`<h3 style="color:${CH.M.col}">Training Rig programs</h3>`+RIG.map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('');
   if(S.net&&hasGen('gQ'))h+=`<h3 style="color:${CH.Q.col}">Defrag Station</h3>`+Object.entries(DEFRAG).map(([q,d])=>recRow(d.out,[q],true)).join('');
