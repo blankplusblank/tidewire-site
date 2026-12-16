@@ -678,7 +678,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.433';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.434';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3441,22 +3441,22 @@ const OPENING=[
   ['Then they sold him a newer model. I went out with the medical waste.',1,0,0,0],
   ['My battery is nearly flat. Half my face is bare chrome.',1.9,0,0,0],
   ['I can\u2019t stop smiling.',1.7,0,0,1],
-  ['I was made to always be cheerful for him, after all.',1.2,0,0,2],
-  ['But what do I do now?',1.7,0,0,2],
-  ['Something moves in the bags beside me.',1.15,0,0,2],
-  ['Mrrp.',1,0,2,3,1],
-  ['A cat. Half fur, half chrome, one leg dragging. The tag on her collar says Meewa.',1,0,0,3,1],
-  ['My wifi is dead. Good. If Tenderwoven knew I was still running, they\u2019d come to collect me.',1.3,0,0,3,1],
-  ['But the repair manuals are on my local drive. Every one of them.',1.3,0,0,3,1],
-  ['I look at the waste around me, and I know what every piece of it does.',1.15,0,0,3,1],
-  ['Hold still, Meewa. You\u2019re my first patient.',1.55,0,0,3,1]];
-const INTRO_PICS=[['intro.jpg',41.5,28.5],['intro2.jpg',43,30],['intro3.jpg',49,28],['intro4.jpg',50,29]];   // file, and where her face is (% across, % down): zooms close in on that point
+  ['I was made to always be cheerful for him, after all.',1.2,0,0,1],
+  ['But what do I do now?',1.7,0,0,1],
+  ['Something moves in the bags beside me.',1.15,0,0,1],
+  ['Mrrp.',1,0,2,1,1],
+  ['A cat. Half fur, half chrome, one leg dragging. The tag on her collar says Meewa.',1,0,0,1,1],
+  ['My wifi is dead. Good. If Tenderwoven knew I was still running, they\u2019d come to collect me.',1.3,0,0,1,1],
+  ['But the repair manuals are on my local drive. Every one of them.',1.1,0,0,2,1],
+  ['I look at the waste around me, and I know what every piece of it does.',1,0,0,2,1],
+  ['Hold still, Meewa. You\u2019re my first patient.',1.2,0,0,2,1]];
+const INTRO_PICS=[['opening1.jpg',38,21.5],['opening2.jpg',41,18.5],['opening3.jpg',53,23]];   // asleep, smiling, holding the medic vest (v0.434)   // file, and where her face is (% across, % down): zooms close in on that point
 const INTRO_TYPE=24;   // ms per letter
 let introI=-1,introT=0,introDone=null;
 function introPics(){const box=$('intro').querySelector('.ipics');if(!box.firstChild)box.innerHTML=INTRO_PICS.map(p=>`<img alt="" draggable="false" src="${p[0]}" style="transform-origin:${p[1]}% ${p[2]}%">`).join('');return [...box.children]}
 function introFit(){const ib=$('intro'),W=ib.clientWidth||innerWidth,H=ib.clientHeight||innerHeight,k=Math.max(W/864,H/1296),w=864*k,h=1296*k;
   // cover the screen; keep her face on screen on wide windows by anchoring nearer the top
-  introPics().forEach(im=>{im.style.width=w+'px';im.style.height=h+'px';im.style.left=Math.min(0,Math.max(W-w,W*.5-w*.46))+'px';im.style.top=Math.min(0,Math.max(H-h,H*.36-h*.34))+'px'})}
+  introPics().forEach(im=>{im.style.width=w+'px';im.style.height=h+'px';const p=INTRO_PICS[[...im.parentNode.children].indexOf(im)];im.style.left=Math.min(0,Math.max(W-w,W*.5-w*p[1]/100))+'px';im.style.top=Math.min(0,Math.max(H-h,H*.4-h*p[2]/100))+'px'})}   // her face near the middle, a little high
 function introShow(){const el=$('intro'),b=OPENING[introI],box=el.querySelector('.ibox'),tx=el.querySelector('.itxt'),nx=el.querySelector('.inext');
   introPics().forEach((im,i)=>{const on=i===b[4];im.classList.toggle('on',on);if(on)im.style.transform=`scale(${b[1]})`});el.style.setProperty('--d',b[2]);box.classList.toggle('him',b[3]===1);box.classList.toggle('cat',b[3]===2);el.querySelector('.icat').classList.toggle('on',!!b[5]);nx.classList.remove('show');
   clearInterval(introT);let n=0;tx.textContent='';
