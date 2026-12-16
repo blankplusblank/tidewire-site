@@ -696,7 +696,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.436';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.437';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3394,12 +3394,12 @@ function ptGate(){                 // the playtest opens only from a playtester'
 let fbRate=0;
 // A reminder now and then (v0.431): after a level-up or a clinic build the Feedback button glows for a few seconds with a short note.
 // At most once every PT_NUDGE.gap patients, and not for that many patients after a note was sent.
-const PT_NUDGE={gap:8,ms:6000};
+const PT_NUDGE={gap:8,ms:8000};   // ms: how long the button glows and the note stays (v0.437: was 6s, with the note gone after 2.3s)
 function ptNudge(){
   if(!PT||!ptTok||ptOver())return;
   const t=S.treats||0;if(t-(S.ptNudge??-99)<PT_NUDGE.gap||t-(S.ptFb??-99)<PT_NUDGE.gap)return;
   S.ptNudge=t;save();
-  whenFree(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast('Anything to tell us? Tap Feedback in the top right.');setTimeout(renderOffers,PT_NUDGE.ms+50)});
+  whenFree(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast('Anything to tell us? Tap Feedback in the top right.',PT_NUDGE.ms);setTimeout(renderOffers,PT_NUDGE.ms+50)});
 }
 function fbForm(){return `<h2>Feedback</h2><p>What confused you, bored you, or made you want to keep going? Anything helps, and you can send as many as you like.</p>
     <div class="fbr" role="group" aria-label="How fun is it so far? 1 to 5">${[1,2,3,4,5].map(n=>`<button class="fbn" data-rate="${n}" aria-pressed="false" aria-label="${n} out of 5">${n}</button>`).join('')}</div><p class="mute fbl">How fun is it so far? (optional)</p>
@@ -3438,7 +3438,7 @@ if(PT){
     const t=[...$m.querySelectorAll('.chh')].find(e=>e.textContent.startsWith('Testing'));
     for(let n=t;n;){const nx=n.nextElementSibling;if(n.matches('.x,[data-close]'))break;n.remove();n=nx}};
 }
-function toast(msg){const d=document.createElement('div');d.className='toast';d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),2300)}
+function toast(msg,ms=2300){const d=document.createElement('div');d.className='toast';d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),ms)}   // ms: how long it stays
 
 $b.addEventListener('pointerdown',e=>{initAudio();
   const c=e.target.closest('.cell');if(!c)return;
