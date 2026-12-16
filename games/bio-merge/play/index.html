@@ -455,6 +455,12 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .crow b{position:absolute;right:-4px;bottom:-6px;padding:1px 5px;border-radius:8px;background:#0B0820;border:1px solid #4A3C8C;font:700 12px/1.2 'Chakra Petch',sans-serif;color:#fff}
 /* playtest: the link gate and the feedback form */
 #ptGate{position:fixed;inset:0;z-index:200;background:#0B0820;display:grid;place-items:center;padding:24px}
+#ptDone{position:fixed;inset:0;z-index:42;background:rgba(11,8,32,.97);display:grid;place-items:center;padding:24px;overflow:auto}   /* the playtest's end (v0.431): over the game and its pop-ups, under the toasts */
+#ptDone .ptg{width:100%}
+#fbBtn.nudge{animation:fbnudge 1.1s ease-in-out infinite;border-color:#5BE8FF}   /* the playtest's reminder to send feedback (v0.431) */
+@keyframes fbnudge{0%,100%{box-shadow:0 0 0 0 rgba(91,232,255,0);transform:scale(1)}50%{box-shadow:0 0 16px 5px rgba(91,232,255,.75);transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){#fbBtn.nudge{animation:none;box-shadow:0 0 12px 3px rgba(91,232,255,.7)}}
+#ptDone .ptk{font:600 13px 'Chakra Petch',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#5BE8FF;margin:0 0 6px}
 .ptg{max-width:340px;text-align:center}.ptg h2{font:700 26px/1.2 'Chakra Petch',sans-serif;color:#fff;margin:0 0 12px}.ptg p{font-size:16px;line-height:1.5;color:var(--ink);margin:0 0 18px}.ptg a{color:#5BE8FF}
 .fbr{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
 .fbn{width:48px;height:48px;border-radius:12px;border:1px solid #4A3C8C;background:#1A1236;color:#fff;font:700 18px 'Chakra Petch',sans-serif}
@@ -672,11 +678,11 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.430';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.431';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
-const PT=!!window.BM_PLAYTEST;
+const PT=!!window.BM_PLAYTEST;let fbNudgeTo=0;   // until when the Feedback button glows (see ptNudge)
 const COLS=7,ROWS=9,N=COLS*ROWS,REGEN=20000,KEY=PT?'biomerge.pt1':'biomerge.v2',LOCKER=7,CENTER=4*COLS+3;
 const CH={
   V:{name:'Vials',col:'#C77DFF',items:['Saline Drop','Stim Vial','Nano Serum','Glow Tonic','Bio-Elixir','Phoenix Serum','Lazarus Draught']},
@@ -2240,7 +2246,7 @@ function renderOffers(){
   const on=S.music!==false;
   $('musicBtn').setAttribute('aria-pressed',on);$('musicBtn').setAttribute('aria-label',on?'Music on. Tap to turn it off.':'Music off. Tap to turn it on.');
   $('musicBtn').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>${on?'':'<path d="M4 4l16 16" stroke="#FF4D6D" stroke-width="2.4"/>'}</svg>`;
-  $('offers').innerHTML=(PT?FB_BTN:'')+(packOn()?`<button class="offb" id="packBtn" aria-label="Starter Pack offer"><svg viewBox="0 0 24 24" fill="none" stroke="#FF5FD2" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12"/><path d="M12 9c-2-5-7-4-6-1 1 2 4 1 6 1zM12 9c2-5 7-4 6-1-1 2-4 1-6 1z"/></svg><small data-until="${S.pack.end}">${fmtH(S.pack.end-Date.now())}</small></button>`:'');   // Road to Treasure removed (Derek, Dec 2026); its code below is unused and can be deleted or revived
+  $('offers').innerHTML=(PT?FB_BTN.replace('class="offb"','class="offb'+(Date.now()<fbNudgeTo?' nudge':'')+'"'):'')+(packOn()?`<button class="offb" id="packBtn" aria-label="Starter Pack offer"><svg viewBox="0 0 24 24" fill="none" stroke="#FF5FD2" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12"/><path d="M12 9c-2-5-7-4-6-1 1 2 4 1 6 1zM12 9c2-5 7-4 6-1-1 2-4 1-6 1z"/></svg><small data-until="${S.pack.end}">${fmtH(S.pack.end-Date.now())}</small></button>`:'');   // Road to Treasure removed (Derek, Dec 2026); its code below is unused and can be deleted or revived
 }
 function offerModal(title,end,body){openModal(`<div class="ban"><h2>${title}</h2><span class="tm">${TCLOCK}<span data-until="${end}">${fmtH(end-Date.now())}</span></span></div><div class="body">${body}</div>`);$m.querySelector('.sheet').classList.add('offer')}
 function packSheet(){
@@ -2375,7 +2381,7 @@ function treat(k){
   toast(PEOPLE[o.p].n+(PEOPLE[o.p].dig?' is holding together.':' patched up!'));
   const ups=[];S.xp+=o.xp;levelMsg='';
   while(S.xp>=needXP(S.level)){S.xp-=needXP(S.level);S.level++;ups.push(S.level)}
-  if(PT&&ups.length)ptPing();
+  if(PT&&ups.length){ptPing();ptNudge()}
   if(ups.length){
     S.shards+=5*ups.length;S.energy+=eGift(10)*ups.length;
     const zs=ZONES.filter(z=>ups.includes(z.lv));
@@ -2611,6 +2617,7 @@ function doTask(go){
   fillOrders();render();save();story(T.n,T.t+more+`<span class="sene" data-fly="e">${EBOLT}+${eGift(CLINIC_ENERGY)} energy</span>`);
   const A=ACT_END.find(a=>a.after()===S.task-1&&!(S.acts||{})[a.act]);   // the last build of an act: its finale card follows the story
   if(A){S.acts=S.acts||{};S.acts[A.act]=1;save();whenFree(()=>actEnd(A))}
+  else if(PT)ptNudge();
   if(S.lateDue)setTimeout(()=>whenFree(lateNews),600);
 }
 // ---------- act finales (placeholder, v0.280) ----------
@@ -3233,7 +3240,7 @@ function castSheet(){               // testing aid: every patient's portrait on 
 }
 function energySheet(){openModal(`<h2>Energy</h2><p>Energy refills by 1 every ${everyTxt()}, and each patient you treat gives ${pace().treat}.</p>${S.energy>=S.maxE?'<button class="go" disabled>Battery is full</button>':`<button class="go" id="refillBtn"${S.shards<10?' disabled':''}>Refill +40 for <img class="shard sm" src="shard.webp" alt="shards">10</button>`}`)}
 // ---------- playtest (v0.292) ----------
-const PT_API='https://adfrldqvhhejicwkracd.supabase.co/rest/v1/rpc/',PT_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j',PT_TOK='biomerge.pt.token';   // a publishable key: made to sit in public pages
+const PT_API='https://adfrldqvhhejicwkracd.supabase.co/rest/v1/rpc/',PT_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j',PT_TOK='biomerge.pt.token',PT_HI='biomerge.pt.hi';   // a publishable key: made to sit in public pages
 const PT_SIGNUP='https://tidewire.ai/games/bio-merge/';
 let ptTok='';
 const ptOver=()=>S.task>ACT_END[0].after();          // Act 1 is done: the playtest stops here
@@ -3255,7 +3262,11 @@ function ptGate(){                 // the playtest opens only from a playtester'
     ptCall('playtest_check',{t,lv:S.level,ver:VERSION}).then(ok=>{
       if(ok!==true){try{if(saved===t)localStorage.removeItem(PT_TOK)}catch(e){}bad();return}
       ptTok=t;try{localStorage.setItem(PT_TOK,t);history.replaceState(null,'',location.pathname)}catch(e){}   // the link is remembered on this device; the code leaves the address bar
-      g.remove();
+      let hi=false;try{hi=localStorage.getItem(PT_HI)==='1'}catch(e){}
+      if(hi||ptOver()){g.remove();return}
+      // the first time (v0.431): what the playtest covers, and where the Feedback button is
+      say('Welcome to the playtest','This playtest covers Act 1 of Bio-Merge, the alley.</p><p>Tap <b style="color:#5BE8FF">Feedback</b> in the top right corner any time to tell us what confused you, bored you, or made you want to keep going. Send as many notes as you like.</p><p class="mute">Your game saves on this device.','<button class="go" id="ptStart">Start playing</button>');
+      $('ptStart').onclick=()=>{try{localStorage.setItem(PT_HI,'1')}catch(e){}g.remove()};
     }).catch(()=>{
       if(saved===t){ptTok=t;g.remove();return}            // checked before on this device: play on without the network
       say('Couldn\u2019t check your link','Check your connection, then try again.','<button class="go" id="ptRetry">Try again</button>');
@@ -3265,26 +3276,39 @@ function ptGate(){                 // the playtest opens only from a playtester'
   go();
 }
 let fbRate=0;
-function feedbackSheet(){
-  fbRate=0;
-  openModal(`<h2>Feedback</h2><p>What confused you, bored you, or made you want to keep going? Anything helps, and you can send as many as you like.</p>
+// A reminder now and then (v0.431): after a level-up or a clinic build the Feedback button glows for a few seconds with a short note.
+// At most once every PT_NUDGE.gap patients, and not for that many patients after a note was sent.
+const PT_NUDGE={gap:8,ms:6000};
+function ptNudge(){
+  if(!PT||!ptTok||ptOver())return;
+  const t=S.treats||0;if(t-(S.ptNudge??-99)<PT_NUDGE.gap||t-(S.ptFb??-99)<PT_NUDGE.gap)return;
+  S.ptNudge=t;save();
+  whenFree(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast('Anything to tell us? Tap Feedback in the top right.');setTimeout(renderOffers,PT_NUDGE.ms+50)});
+}
+function fbForm(){return `<h2>Feedback</h2><p>What confused you, bored you, or made you want to keep going? Anything helps, and you can send as many as you like.</p>
     <div class="fbr" role="group" aria-label="How fun is it so far? 1 to 5">${[1,2,3,4,5].map(n=>`<button class="fbn" data-rate="${n}" aria-pressed="false" aria-label="${n} out of 5">${n}</button>`).join('')}</div><p class="mute fbl">How fun is it so far? (optional)</p>
     <label class="sr" for="fbText">Your feedback</label><textarea id="fbText" rows="5" maxlength="4000" placeholder="Type here"></textarea>
-    <p class="err" id="fbErr" role="alert" hidden></p><button class="go" id="fbSend">Send</button>`);
+    <p class="err" id="fbErr" role="alert" hidden></p><button class="go" id="fbSend">Send</button>`}
+function feedbackSheet(){
+  fbRate=0;
+  const d=$('ptDone');if(d){d.querySelector('.ptg').innerHTML=fbForm()+'<button class="go quiet" data-ptback style="margin-top:8px">Back</button>';return}   // after the end, the form opens in the end screen
+  openModal(fbForm());
 }
 function fbSend(){
   const ta=$('fbText'),msg=ta.value.trim(),err=$('fbErr'),b=$('fbSend');
   if(!msg&&!fbRate){err.textContent='Write a few words or pick a number first.';err.hidden=false;ta.focus();return}
   b.disabled=true;b.textContent='Sending\u2026';err.hidden=true;
   ptCall('playtest_feedback',{t:ptTok,message:msg||'(rating only)',rating:fbRate||null,ver:VERSION,lv:S.level,meta:{task:S.task,treats:S.treats||0,bio:S.bio&&S.bio.k,over:ptOver(),w:innerWidth,h:innerHeight}})
-    .then(ok=>{if(ok!==true)throw new Error('refused');closeModal();toast('Sent. Thank you!')})
+    .then(ok=>{if(ok!==true)throw new Error('refused');S.ptFb=S.treats||0;save();closeModal();if($('ptDone'))ptDoneShow();toast('Sent. Thank you!')})
     .catch(()=>{b.disabled=false;b.textContent='Send';err.textContent='That didn\u2019t send. Check your connection and try again. Your words are still here.';err.hidden=false});
 }
-function ptEnd(){
-  ptPing(true);
-  openModal(`<div class="gencard actend"><div class="genk">End of the playtest</div><h2>Thank you</h2><div class="genart"><i class="genburst"></i><i class="genglow"></i><span class="genic acti">1</span></div>
-    <p>That is Act 1. The rest of Bio\u2019s story is still being built. Your game is saved here, so you can keep treating patients.</p><button class="go" data-fb>Tell us what you think</button><button class="go quiet" data-close style="margin-top:8px">Keep playing</button></div>`);
-  bigSheet();genSnd();
+function ptEnd(){                 // Act 1 is done: the playtest stops here for good (v0.431; was a card with Keep playing)
+  ptPing(true);closeModal();ptDoneShow();genSnd();
+}
+function ptDoneShow(){
+  let d=$('ptDone');
+  if(!d){d=document.createElement('div');d.id='ptDone';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','ptDoneT');document.body.appendChild(d)}
+  d.innerHTML='<div class="ptg"><p class="ptk">End of the playtest</p><h2 id="ptDoneT">Thank you</h2><p>That\u2019s Act 1, the end of the alley. The rest of Bio\u2019s story is still being built, so the playtest stops here.</p><p>Tell us what worked and what didn\u2019t. You can send as many notes as you like.</p><button class="go" data-fb>Tell us what you think</button></div>';
 }
 if(PT){
   document.addEventListener('click',e=>{
@@ -3292,6 +3316,7 @@ if(PT){
     if(r){fbRate=fbRate===+r.dataset.rate?0:+r.dataset.rate;document.querySelectorAll('.fbn').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.rate===fbRate))}
     else if(e.target.closest('#fbSend'))fbSend();
     else if(e.target.closest('#fbBtn,[data-fb]'))feedbackSheet();
+    else if(e.target.closest('[data-ptback]'))ptDoneShow();
   });
   const _ls=levelSheet;levelSheet=function(){_ls();            // the testing buttons come out of the level sheet
     const t=[...$m.querySelectorAll('.chh')].find(e=>e.textContent.startsWith('Testing'));
@@ -3625,6 +3650,7 @@ try{
 }catch(err){console.error(err);setTimeout(()=>toast('Your save didn’t load cleanly. Tap New game twice to reset it.'),300)}
 $('ver').textContent='v'+VERSION+(PT?' \u00b7 playtest':' \u00b7 pre-alpha');
 if(PT)ptGate();
+if(PT&&ptOver())ptDoneShow();   // a finished playtest reopens on its end screen
 if(S.started)$('playT').textContent=$('playT').dataset.t='Continue';else introPics();   // first run: fetch the opening picture while the title is up
 studioBoot();
 }
