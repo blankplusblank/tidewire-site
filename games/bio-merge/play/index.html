@@ -701,7 +701,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.438';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.439';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3198,9 +3198,15 @@ function flyFromSheet(list){        // rewards shown in a sheet fly from where t
 }
 let flashUntil=0;                    // a new source is flashing on the board until then: story cards wait for it
 function genFlash(g){                // after its card closes, the new source flashes magenta neon on the board so the eye finds it
-  const i=S.board.findIndex(x=>x&&x.id===g),el=i>=0&&$b.querySelector('[data-i="'+i+'"]');if(!el)return;
-  const r=el.getBoundingClientRect(),f=document.createElement('i');f.className='genflash';
-  f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;document.body.appendChild(f);setTimeout(()=>f.remove(),3300);
+  let i=S.board.findIndex(x=>x&&x.id===g);if(i<0||!$b.querySelector('[data-i="'+i+'"]'))return;
+  const f=document.createElement('i'),end=performance.now()+3300;f.className='genflash';document.body.appendChild(f);
+  (function follow(){                // the glow follows the source if it's moved, and hides while it's being dragged (v0.439)
+    if(performance.now()>end){f.remove();return}
+    if(!(S.board[i]&&S.board[i].id===g))i=S.board.findIndex(x=>x&&x.id===g);
+    const el=i>=0&&$b.querySelector('[data-i="'+i+'"]'),held=drag&&drag.on&&drag.i===i;
+    if(el&&!held){const r=el.getBoundingClientRect();f.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`}
+    f.style.visibility=el&&!held?'':'hidden';requestAnimationFrame(follow);
+  })();
 }
 function closeModal(){delete $m.dataset.sticky;$m.classList.remove('bigm');if($m.dataset.after==='pack'){delete $m.dataset.after;setTimeout(packAfterGift,MAMA_GIFT.packDelay)}if($m.dataset.gen){const g=$m.dataset.gen;delete $m.dataset.gen;flashUntil=performance.now()+3500;setTimeout(()=>genFlash(g),120)}const fl=[...$m.querySelectorAll('[data-fly]')].map(e=>{const im=e.querySelector('img,svg');return [e.dataset.fly,(im||e).getBoundingClientRect()]});setTimeout(()=>flyFromSheet(fl),30);if($m.dataset.big){delete $m.dataset.big;surgeEnd();powerDown()}$m.hidden=true;$m.innerHTML='';requestAnimationFrame(()=>{placeHand();placeCoach()})}
 // ---------- the big moment ----------
