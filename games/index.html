@@ -253,6 +253,16 @@ img{display:block;max-width:100%}
           <label for="ptName">Name <span class="opt">(optional)</span></label>
           <input id="ptName" type="text" autocomplete="given-name" maxlength="80">
         </div>
+        <fieldset aria-describedby="ptGamesErr">
+          <legend>Which games do you want to playtest?</legend>
+          <div class="seg">
+            <label><input type="checkbox" name="ptGames" value="bio-merge"><span>Bio-Merge</span></label>
+            <label><input type="checkbox" name="ptGames" value="crwl"><span>CRWL</span></label>
+            <label><input type="checkbox" name="ptGames" value="tidewire"><span>Tidewire</span></label>
+            <label><input type="checkbox" name="ptGames" value="dublin-street-hockey"><span>Dublin Street Hockey</span></label>
+          </div>
+          <p class="err" id="ptGamesErr" hidden>Pick at least one game.</p>
+        </fieldset>
         <fieldset>
           <legend>Your phone</legend>
           <div class="seg">
@@ -299,21 +309,26 @@ img{display:block;max-width:100%}
   const pick=n=>{const r=f.querySelector('input[name="'+n+'"]:checked');return r?r.value:null};
   email.addEventListener('input',()=>{if(email.getAttribute('aria-invalid')==='true'&&okEmail(email.value.trim())){email.removeAttribute('aria-invalid');$('ptEmailErr').hidden=true}});
   // Playtest spots are capped (the database enforces it). When they are full, this form becomes a waitlist.
-  let ptFull=false;const goText=()=>ptFull?'Join The Waitlist':'Become A Playtester';
+  let ptFull=false;const games=()=>[...f.querySelectorAll('input[name="ptGames"]:checked')].map(i=>i.value);
+  const bmOnly=()=>{const g=games();return g.length===1&&g[0]==='bio-merge'};const goText=()=>ptFull&&bmOnly()?'Join The Waitlist':'Become A Playtester';
+  f.querySelectorAll('input[name="ptGames"]').forEach(i=>i.addEventListener('change',()=>{$('ptGamesErr').hidden=true;go.textContent=goText()}));
   fetch(SB_URL+'/rest/v1/rpc/playtest_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'})
-    .then(r=>r.ok?r.json():true).then(open=>{if(open===false){ptFull=true;$('ptLead').textContent="Playtest spots are full for now. Join the waitlist and we'll email you if one opens.";go.textContent=goText()}}).catch(()=>{});
+    .then(r=>r.ok?r.json():true).then(open=>{if(open===false){ptFull=true;$('ptLead').textContent="Bio-Merge playtest spots are full for now. Pick it to join its waitlist, or choose another game.";go.textContent=goText()}}).catch(()=>{});
   function done(again){
     $('ptForm').hidden=true;$('ptDone').hidden=false;
     if(again){$('ptDoneTitle').textContent="You're already on the list.";$('ptDoneText').textContent='That email signed up before, so there is nothing more to do.'}
-    else if(ptFull){$('ptDoneTitle').textContent="You're on the waitlist.";$('ptDoneText').textContent="We'll email you if a playtest spot opens, plus news about our games."}
+    else if(ptFull&&bmOnly()){$('ptDoneTitle').textContent="You're on the waitlist.";$('ptDoneText').textContent="We'll email you if a Bio-Merge playtest spot opens, plus news about our games."}
+    else if(ptFull&&games().includes('bio-merge')){$('ptDoneText').textContent="Bio-Merge is full, so you're on its waitlist. We'll email you a link when a test build of your other picks is ready."}
+    else{$('ptDoneText').textContent="We'll email you a link when a test build of your picks is ready."}
     $('ptDone').focus();
   }
   f.addEventListener('submit',async e=>{
     e.preventDefault();err.hidden=true;
     const v=email.value.trim().toLowerCase();
     if(!okEmail(v)){email.setAttribute('aria-invalid','true');$('ptEmailErr').hidden=false;email.focus();return}
+    const gs=games();if(!gs.length){$('ptGamesErr').hidden=false;f.querySelector('input[name="ptGames"]').focus();return}
     if($('ptSite').value){done(false);return}                         // a bot filled the hidden field: pretend it worked
-    const row={email:v,tester:true,name:$('ptName').value.trim()||null,phone:pick('ptPhone'),plays:pick('ptPlays'),source:'games-playtest'};
+    const row={email:v,tester:true,name:$('ptName').value.trim()||null,phone:pick('ptPhone'),plays:pick('ptPlays'),source:'games-playtest',games:gs};
     go.disabled=true;go.textContent='Sending...';
     try{
       const r=await fetch(SB_URL+'/rest/v1/signups',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)});
