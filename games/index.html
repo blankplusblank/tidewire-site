@@ -66,6 +66,7 @@ img{display:block;max-width:100%}
 .title.caret::after{content:"";display:inline-block;width:.5ch;height:.8em;background:var(--cyan);margin-left:.1em;transform:translateY(.06em);box-shadow:0 0 16px rgba(80,242,252,.5);animation:caret 1.1s steps(2) infinite}
 @keyframes caret{50%{opacity:0}}
 .secondary .title{font-size:clamp(36px,4.4vw,56px)}
+.split--next{margin-top:88px}
 .sub{font-size:18px;line-height:1.55;color:var(--fg);max-width:58ch;margin:24px 0 0}
 .secondary .sub{margin-left:auto}
 .meta{margin-top:24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
@@ -184,57 +185,41 @@ img{display:block;max-width:100%}
         <p class="sub">A creepy/cute merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix.</p>
         <div class="meta"><span class="tag tag--blue">In development</span><a class="go" href="/games/bio-merge/?from=tidewire-games">See the game →</a></div>
       </div>
-      <div class="secondary">
+      <div class="secondary" id="crwl">
         <div class="eyebrow"><span class="g">||</span><b>Runner</b><span class="sep">||</span><span>Phone</span></div>
-        <a class="feature" href="#crwl" aria-label="CRWL">
+        <div class="feature">
           <img src="/assets/games/crwl-tall.webp?v=2" width="840" height="953" alt="CRWL title screen: the glowing CRWL logo under a shaft of light inside the egg case">
-        </a>
+        </div>
         <h2 class="title">CRWL</h2>
         <p class="sub">A roach run for your thumb. One hit and you're done.</p>
         <div class="meta"><span class="tag tag--blue">In development</span></div>
+      </div>
+    </div>
+    <div class="split split--next">
+      <div class="primary" id="tidewire">
+        <div class="eyebrow"><span class="g">||</span><b>Colony sim</b><span class="sep">||</span><span>Browser · Steam later</span></div>
+        <div class="feature">
+          <img src="/assets/games/tidewire.gif" width="640" height="400" loading="lazy" alt="Tidewire at night: a crowded neon colony of homes, bars, casinos, farms and generators, with people on the walkways and burnt-out hackers flickering by the landing Crate">
+        </div>
+        <h2 class="title">Tidewire</h2>
+        <p class="sub">A cyberpunk colony sim on an island the tide is swallowing. Humans, robots, AIs that wear robot bodies and augmented people all scramble for power, food and scrap, while a corporation called HY.L3 watches over everything.</p>
+        <div class="meta"><span class="tag tag--cyan">Pre-alpha</span><span class="tag">Demo coming</span></div>
+      </div>
+      <div class="secondary" id="dublin-street-hockey">
+        <div class="eyebrow"><span class="g">||</span><b>Sports</b><span class="sep">||</span><span>3D · Steam</span></div>
+        <div class="feature">
+          <img src="/assets/games/dublin-tall.webp" width="840" height="953" loading="lazy" alt="Dublin Street Hockey screenshot: kids facing off on a suburban street lined with parked cars and autumn trees">
+        </div>
+        <h2 class="title">Dublin Street Hockey</h2>
+        <p class="sub">Three-on-three street hockey on a 1990s suburban street. Pick your kid, unlock a special move, and clear the road when someone yells "Car!" Break a window and the game's over.</p>
+        <div class="meta"><span class="tag tag--blue">In development</span><span class="tag">Steam</span></div>
       </div>
     </div>
   </div>
 </section>
 
 <div class="main">
-  <div class="head">
-    <div><div class="head__eyebrow">|| All games</div><h2>everything in the works</h2></div>
-    <span class="head__eyebrow">4 games</span>
-  </div>
-  <div class="grid">
-    <article class="card" id="bio-merge">
-      <div class="card__eyebrow"><span class="g">||</span><b>Merge</b><span class="sep">||</span><span>Phone · Browser</span></div>
-      <div class="cover"><img src="/assets/games/bio-merge-cover.webp" width="1200" height="750" loading="lazy" alt="Bio-Merge: Bio, a smiling half-chrome android medic holding a body-scan tablet and a syringe, under the neon Bio-Merge sign"></div>
-      <h3>Bio-Merge</h3>
-      <p>A creepy/cute merge game. A discarded android wakes in a disposal bin and opens a back-alley clinic for the people nobody else will fix, one merged vial at a time.</p>
-      <div class="card__meta"><span class="tag tag--blue">In development</span><a class="go card__link" href="/games/bio-merge/?from=tidewire-games">See the game &rarr;</a></div>
-    </article>
-    <article class="card" id="crwl">
-      <div class="card__eyebrow"><span class="g">||</span><b>Runner</b><span class="sep">||</span><span>Bullet hell · Phone</span></div>
-      <div class="cover"><img src="/assets/games/crwl.webp?v=3" width="1440" height="900" loading="lazy" alt="Two CRWL screenshots: rings of eggs between hanging threads in level 0.1, and hatchlings bursting from rosettes in level 0.2"></div>
-      <div class="cover"><img src="/assets/games/crwl-2.webp" width="1440" height="900" loading="lazy" alt="Two more CRWL screenshots: a spiral of eggs in the dark of level 0.3, and green spores between pink mold walls in level 1.1"></div>
-      <h3>CRWL</h3>
-      <p>A roach run for your thumb. Hatch as a nymph and race out of the egg case through bullet-hell patterns of spitting mouths, snapping threads and bursting hatchlings. One hit and you're done.</p>
-      <div class="card__meta"><span class="tag tag--blue">In development</span><span class="tag">Mobile</span></div>
-    </article>
-    <article class="card" id="tidewire">
-      <div class="card__eyebrow"><span class="g">||</span><b>Colony sim</b><span class="sep">||</span><span>Browser · Steam later</span></div>
-      <div class="cover"><img src="/assets/games/tidewire.gif" width="640" height="400" loading="lazy" alt="Tidewire at night: a crowded neon colony of homes, bars, casinos, farms and generators, with people on the walkways and burnt-out hackers flickering by the landing Crate"></div>
-      <h3>Tidewire</h3>
-      <p>A cyberpunk colony sim on an island the tide is swallowing. Humans, robots, AIs that wear robot bodies and augmented people all scramble for power, food and scrap, while a corporation called HY.L3 watches over everything.</p>
-      <div class="card__meta"><span class="tag tag--cyan">Pre-alpha</span><span class="tag">Demo coming</span></div>
-    </article>
-    <article class="card" id="dublin-street-hockey">
-      <div class="card__eyebrow"><span class="g">||</span><b>Sports</b><span class="sep">||</span><span>3D · Steam</span></div>
-      <div class="cover"><img src="/assets/games/dublin-street-hockey.webp" width="1600" height="1000" loading="lazy" alt="Dublin Street Hockey screenshot: kids facing off on a suburban street lined with parked cars and autumn trees"></div>
-      <h3>Dublin Street Hockey</h3>
-      <p>Three-on-three street hockey on a 1990s suburban street. Pick your kid, unlock a special move, and clear the road when someone yells "Car!" Break a window and the game's over.</p>
-      <div class="card__meta"><span class="tag tag--blue">In development</span><span class="tag">Steam</span></div>
-    </article>
-  </div>
-
-  <div class="head" id="playtest" style="margin-top:72px">
+  <div class="head" id="playtest" style="margin-top:24px">
     <div><div class="head__eyebrow">|| Playtest</div><h2 class="glowhead"><span>Become A Playtester</span></h2></div>
   </div>
   <div class="playtest">
