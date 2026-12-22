@@ -135,7 +135,8 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .bwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 3px}
 .bframe{position:relative;padding:4px;border-radius:14px;background:#100B26;border:1px solid #3A2F70;box-shadow:0 0 8px rgba(199,125,255,.07),inset 0 0 0 1px rgba(91,200,255,.06)}
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:none}
-.cell{position:relative;padding:8%;border-radius:9px;background:#1A1440;border:1px solid #2A2160;display:grid;place-items:center}
+.cell{position:relative;padding:8%;border-radius:9px;background:radial-gradient(circle at 50% 46%,#5A54A8 0,#2A2460 55%,#1A1440 82%);border:1px solid #2A2160;display:grid;place-items:center}   /* v0.441: a pool of light behind each item, so dark art reads on the dark board */
+.cell:not(:has(.ic)){background:#1A1440}   /* empty squares stay dark */
 .cell .ic{width:100%;height:100%;filter:drop-shadow(0 0 1.2px currentColor)}
 .cell.fog{border:0;background:radial-gradient(circle at 30% 32%,rgba(150,120,230,.42),transparent 58%),radial-gradient(circle at 72% 70%,rgba(110,90,200,.38),transparent 55%),#251D4E;cursor:default}
 .cell.fog .ic{opacity:.45;filter:saturate(.25) brightness(.85)}
@@ -701,7 +702,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.440';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.441';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
