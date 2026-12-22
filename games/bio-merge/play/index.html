@@ -337,7 +337,7 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .bbar em{z-index:2;white-space:nowrap}
 .info.rig #bookBtn{display:none}
 .info.rig .bout b{font-size:11px;right:-10px}
-.stopb{flex:none;width:34px;height:34px;border:0;border-radius:9px;background:#FF4D6D;display:grid;place-items:center;box-shadow:0 2px 0 #B52A45}.stopb svg{width:20px;height:20px}
+.stopb{flex:none;min-width:40px;height:40px;padding:3px 6px;border:0;border-radius:9px;background:#FF4D6D;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;font:700 12px/1 'Chakra Petch',sans-serif;box-shadow:0 2px 0 #B52A45}   /* v0.442: an X and the word Stop (was a circular arrow that read as redo) */.stopb svg{width:16px;height:16px}
 .info.rig .bbar{margin-left:8px}.info.rig .bbar em{inset:0}.info.rig .act.skip{padding:3px 5px}
 .cpor svg.scr{filter:none}
 .scr .fc{transform-box:fill-box;transform-origin:center}
@@ -702,7 +702,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.441';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.442';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2114,7 +2114,7 @@ function cookSheet(g){
 }
 function cookInfo(g){
   const s=ck(g),C=COOKS[g];
-  if(s.job){const st=cookState(g);return `<div class="bjob" aria-label="${C.verb} ${nameOf(s.job.out)}"><div class="bout">${icon(s.job.out)}<b>x1</b></div><div class="bbar"><i id="cf_${g}" style="width:${st.p.toFixed(1)}%"></i><em id="ct_${g}">${fmt(st.left)}</em>${CLOCK}</div></div><button class="stopb" id="stopBtn" data-st="${g}" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v4.5h4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="act skip" id="cr_${g}" data-ck="rush" data-g="${g}"${S.shards<st.c?' disabled':''} aria-label="Skip the wait">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="cc_${g}">${st.c}</b></span></button>`}
+  if(s.job){const st=cookState(g);return `<div class="bjob" aria-label="${C.verb} ${nameOf(s.job.out)}"><div class="bout">${icon(s.job.out)}<b>x1</b></div><div class="bbar"><i id="cf_${g}" style="width:${st.p.toFixed(1)}%"></i><em id="ct_${g}">${fmt(st.left)}</em>${CLOCK}</div></div><button class="stopb" id="stopBtn" data-st="${g}" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><span>Stop</span></button><button class="act skip" id="cr_${g}" data-ck="rush" data-g="${g}"${S.shards<st.c?' disabled':''} aria-label="Skip the wait">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="cc_${g}">${st.c}</b></span></button>`}
   if(s.ready)return `<div class="bjob"><div class="bout">${icon(s.ready)}<b>x1</b></div><div class="bready"><b>${nameOf(s.ready)}</b><span>Ready</span></div></div><button class="act go2" data-ck="collect" data-g="${g}">Collect</button>`;
   const m=cookMatch(g);
   if(m)return `<div class="bjob"><div class="bout">${icon(m.out)}<b>x1</b></div><div class="bready"><b>${nameOf(m.out)}</b><div class="bslots sm">${s.load.map(id=>`<i class="on">${icon(id)}</i>`).join('')}</div></div></div><button class="runb" data-ck="run" data-g="${g}" aria-label="Run: make ${nameOf(m.out)}"><img src="run.webp" alt="" draggable="false"><span>Run</span></button>`;
@@ -2239,7 +2239,7 @@ function rigInfo(){
     const st=rigState(),cur='M'+Math.min(st.n,st.k+1);
     if(st.done)return `<div class="bjob"><div class="bout">${icon(S.rigJob.out)}<b>x1</b></div><div class="bready"><b>${nameOf(S.rigJob.out)}</b><span>Fully trained</span></div></div><button class="act go2" id="rTake">Collect</button>`;
     const marks=st.ends.slice(0,-1).map(e=>`<u style="left:${(e/st.total*100).toFixed(1)}%"></u>`).join('');
-    return `<div class="bjob" aria-label="Training ${nameOf(S.rigJob.out)}, stage ${st.k+1} of ${st.n}">${st.k>=1?`<button class="rtake" id="rTake" aria-label="Take ${nameOf('M'+st.k)} now">${icon('M'+st.k)}<span>Take</span></button>`:`<div class="bout">${icon(cur)}<b>${st.k+1}/${st.n}</b></div>`}<div class="bbar"><i id="rfill" style="width:${st.p.toFixed(1)}%"></i>${marks}<em id="rtime">${fmt(st.left)}</em></div></div><button class="stopb" id="stopBtn" data-st="r" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v4.5h4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="act skip" id="rSkip"${S.shards<st.c?' disabled':''} aria-label="Skip to the next checkpoint">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="rcost">${st.c}</b></span></button>`;
+    return `<div class="bjob" aria-label="Training ${nameOf(S.rigJob.out)}, stage ${st.k+1} of ${st.n}">${st.k>=1?`<button class="rtake" id="rTake" aria-label="Take ${nameOf('M'+st.k)} now">${icon('M'+st.k)}<span>Take</span></button>`:`<div class="bout">${icon(cur)}<b>${st.k+1}/${st.n}</b></div>`}<div class="bbar"><i id="rfill" style="width:${st.p.toFixed(1)}%"></i>${marks}<em id="rtime">${fmt(st.left)}</em></div></div><button class="stopb" id="stopBtn" data-st="r" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><span>Stop</span></button><button class="act skip" id="rSkip"${S.shards<st.c?' disabled':''} aria-label="Skip to the next checkpoint">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="rcost">${st.c}</b></span></button>`;
   }
   const m=rigMatch();
   if(m){
@@ -2945,7 +2945,7 @@ function benchState(){              // progress, time left and skip cost for the
 function benchInfo(){
   if(S.benchJob){
     const st=benchState();
-    return `<div class="bjob" aria-label="Compiling ${nameOf(S.benchJob.out)}"><div class="bout">${icon(S.benchJob.out)}<b>x1</b></div><div class="bbar"><i id="bfill" style="width:${st.p.toFixed(1)}%"></i><em id="btime">${fmt(st.left)}</em>${CLOCK}</div></div><button class="stopb" id="stopBtn" data-st="b" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M4 4v4.5h4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="act skip" id="rushBtn"${S.shards<st.c?' disabled':''} aria-label="Skip the wait">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="bcost">${st.c}</b></span></button>`;
+    return `<div class="bjob" aria-label="Compiling ${nameOf(S.benchJob.out)}"><div class="bout">${icon(S.benchJob.out)}<b>x1</b></div><div class="bbar"><i id="bfill" style="width:${st.p.toFixed(1)}%"></i><em id="btime">${fmt(st.left)}</em>${CLOCK}</div></div><button class="stopb" id="stopBtn" data-st="b" aria-label="Stop and get supplies back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg><span>Stop</span></button><button class="act skip" id="rushBtn"${S.shards<st.c?' disabled':''} aria-label="Skip the wait">Skip<span><img class="shard sm" src="shard.webp" alt="shards"><b id="bcost">${st.c}</b></span></button>`;
   }
   if(S.benchReady)return `<div class="bjob"><div class="bout">${icon(S.benchReady)}<b>x1</b></div><div class="bready"><b>${nameOf(S.benchReady)}</b><span>Ready</span></div></div><button class="act go2" id="collectBtn">Collect</button>`;
   const m=benchMatch();
