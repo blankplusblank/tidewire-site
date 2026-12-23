@@ -705,7 +705,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.444';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.445';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1321,10 +1321,16 @@ function tutOrder(){
 }
 const TREAT_HINTS=6;                  // the first few finished orders get a finger on the green check
 const sigOf=o=>[...new Set(o.need)].sort().join('+');      // what an order asks for, ignoring quantities
+const ORDER_TRIES=14;   // rolls to find an order that shares nothing with the waiting ones; the closest is kept if none does
 function makeOrder(){               // no back-to-back repeats: not the patient you just treated, and not the same shopping list as a recent or waiting order
   const seenSig=new Set((S.recent||[]).map(r=>r.s).concat(S.orders.filter(Boolean).map(sigOf)));
-  let o;for(let k=0;k<10;k++){const sc=S.script,bm=S.benchMet,rm=S.rigMet;o=rollOrder();if(S.script!==sc||S.benchMet!==bm||S.rigMet!==rm||o.jk||!seenSig.has(sigOf(o)))break}   // story visits are never rerolled
-  return o;
+  const waiting=new Set();S.orders.filter(Boolean).forEach(x=>x.need.forEach(n=>waiting.add(n)));   // v0.445: nobody asks for something another waiting patient already wants
+  let o,best=null,bestN=99;
+  for(let k=0;k<ORDER_TRIES;k++){const sc=S.script,bm=S.benchMet,rm=S.rigMet,nm=S.netMet;o=rollOrder();
+    if(S.script!==sc||S.benchMet!==bm||S.rigMet!==rm||S.netMet!==nm||o.jk||o.mw!==undefined)return o;   // story visits are never rerolled
+    const n=o.need.filter(x=>waiting.has(x)).length+(seenSig.has(sigOf(o))?.5:0);
+    if(n<bestN){best=o;bestN=n}if(!n)break}
+  return best;
 }
 // New faces arrive one at a time. A character walks in only once met; someone new is met at most once every INTRO.gap treatments,
 // in cast order (io first). Groups unlock with the story: netrunners with Mama's Outlet, dogs and cats once their treats have dropped,
