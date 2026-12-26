@@ -714,7 +714,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.462';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.463';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1196,24 +1196,43 @@ function screenFace(p,k){           // placeholder screen patient: a face on a f
 }
 // What sits frozen in each zone: every blocked cell shows a real supply to work towards, better ones in the later zones.
 // [chains, lowest tier, highest tier]; a frozen item thaws when its match is merged onto it, so nothing here is top tier.
-const FROZEN=[['VC',3,4],['VCB',3,4],['VCB',4,4],['VCB',4,5],['VCB',5,5],['VCB',5,5]];   // per zone, in the order they open: [chains, lowest tier, highest tier]. Later zones hold better stock; tier 5 is the cap because a frozen top-tier item could never be merged free
+// Frozen stock per area, in the order the areas open: [chain, lowest tier, highest tier, what must be unlocked first].
+// v0.463: the later areas hold high items from every line the player has by then (wiring, coolant, food, memory, data) and things that
+// take a station to make (dishes, augments, minds, fixes), and an area never holds the same item twice while it has others to pick from.
+// An entry with a condition only shows up once that source or station exists; areas still under smog are restocked when one arrives.
+const FROZEN=[
+  [['V',3,4],['C',3,4],['B',3,4,'gB']],
+  [['V',3,4],['C',3,4],['B',3,4,'gB'],['H',2,3],['K',2,3]],
+  [['V',4,4],['C',4,4],['B',4,4,'gB'],['L',3,4,'gB'],['H',3,4],['K',3,3],['F',3,3,'stall']],
+  [['V',4,5],['C',4,5],['B',4,5,'gB'],['L',4,4,'gB'],['H',4,4],['K',4,4],['F',4,4,'stall']],
+  [['V',5,6],['C',5,6],['B',5,5,'gB'],['L',5,5,'gB'],['H',4,5],['K',4,5],['F',4,5,'stall'],['U',4,6,'hot'],['A',3,4,'bench'],['A',6,6,'bench'],['N',3,4,'gN'],['X',3,4,'gX'],['Y',3,4,'gY']],
+  [['V',6,6],['C',6,6],['B',6,6,'gB'],['L',5,5,'gB'],['H',5,5],['K',5,5],['F',5,5,'stall'],['U',5,6,'hot'],['A',6,8,'bench'],['O',1,1,'bench'],['D',4,5,'rig'],['M',1,2,'rig'],['N',4,5,'gN'],['X',4,5,'gX'],['Y',4,5,'gY'],['Z',1,2,'burn']]];
+const frozOn=c=>{if(!c)return true;try{return c[0]==='g'&&c!=='gB'?hasGen(c):!!S[c]}catch(e){return false}};   // (S and hasGen do not exist yet while a new game is being dealt)
+let frozBag={};   // per area: the items not dealt yet, so nothing repeats until the list runs out
 const PRIZE=[[[5,'e',20]],[[0,'s',5]],[[0,'e',40],[6,'c',150]],[[0,'s',10]],[[0,'e',60]],[[1,'s',25]]];   // per zone: [cell within the zone, kind, amount]
 const THAW=[3,5,10,20,40,80];                                 // shards to thaw by tier: a frozen Bio-Elixir is no bargain
-const thawCost=id=>spec(id)||isGen(id)?3:THAW[tier(id)-1]||80;
+const THAW_MADE={U:20,A:40,O:40,M:40,Z:40};                    // shards to thaw something a station made (v0.463)
+const thawCost=id=>spec(id)||isGen(id)?THAW_MADE[id[0]]||3:THAW[tier(id)-1]||80;
 const hasB=()=>{try{return !!S.gB}catch(e){return false}};   // (S does not exist yet while a new game is being dealt)   // no frozen Bio supplies until the Incubator exists: nothing could be merged onto them
-function restockB(){S.board.forEach((x,i)=>{const k=zoneOf[i];if(k>=0&&S.level<ZONES[k].lv&&x&&x.cryo&&!isGen(x.id))S.board[i]={id:frozenFor(k),cryo:1}})}   // once it is built, areas still under smog get their share
-function frozenFor(k){const f=FROZEN[k]||FROZEN[0],cs=hasB()?f[0]:f[0].replace('B',''),c=cs[Math.floor(Math.random()*cs.length)];return c+(f[1]+Math.floor(Math.random()*(f[2]-f[1]+1)))}
+function restockB(){frozBag={};S.board.forEach((x,i)=>{const k=zoneOf[i];if(k>=0&&S.level<ZONES[k].lv&&x&&x.cryo&&!isGen(x.id))S.board[i]={id:frozenFor(k),cryo:1}})}   // once it is built, areas still under smog get their share
+function frozenFor(k){
+  if(!(frozBag[k]&&frozBag[k].length)){const all=[];(FROZEN[k]||FROZEN[0]).forEach(([c,lo,hi,cond])=>{if(frozOn(cond))for(let t=lo;t<=hi;t++){let late=false;try{late=isLate(c+t)}catch(e){}if(!late)all.push(c+t)}});
+    for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]]}frozBag[k]=all}
+  return frozBag[k].pop();
+}
 const CELL={start:8,who:6};            // a new game starts nearly flat; treating Meewa (PEOPLE[who]) the first time brings a fresh cell that fills the battery
 const RING=[[3,0,'V2'],[4,0,'C2'],[5,0,'V3'],[6,0,'C2'],[3,6,'C2'],[4,6,'V2'],[5,6,'C3'],[6,6,'V2'],[6,1,'C3'],[6,5,'V3'],   // the frozen ring round the start: visible, a merge or two away
   [3,1,'V2'],[4,1,'V1'],[5,1,'C1'],[3,5,'C2'],[4,5,'C1'],[5,5,'V1'],[6,2,'V2'],[6,3,'C1'],[6,4,'V1']];
 // Each clinic chapter after the first is a move to a new place, and a move deals a new board: loose items stay behind, frozen supplies come a tier higher
 // per chapter (capped), prizes in the areas still under smog are bigger, and every source and station on the board comes along. Nothing else in the save changes.
-const MOVE={tierUp:1,maxTier:5,prize:1.5,fill:.55};   // fill: how much of an already-open area is dealt frozen (areas still under smog stay as full as a new game's)
+const MOVE={tierUp:1,maxTier:5,prize:1.5,fill:.55,poolUp:2};   // fill: how much of an already-open area is dealt frozen (areas still under smog stay as full as a new game's)
 const chapterOf=t=>{let c=-1;for(let i=0;i<=t&&i<TASKS.length;i++)if(TASKS[i].ch)c++;return Math.max(0,c)};
 function dealBoard(c){
   const B=Array(N).fill(null),gens=S.board.filter(x=>x&&x.id&&isGen(x.id)).map(x=>x.lv>1?{id:x.id,lv:x.lv}:{id:x.id});
-  const up=id=>id[0]+Math.min(MOVE.maxTier,tier(id)+c*MOVE.tierUp);
-  ZONES.forEach((z,k)=>{z.cells.forEach(i=>{B[i]=Math.random()<(S.level<z.lv?.88:MOVE.fill)?{id:up(frozenFor(k)),cryo:1}:null});
+  const up=id=>{if(spec(id)||tier(id)>=MOVE.maxTier)return id;let n=Math.min(MOVE.maxTier,maxT(id[0]),tier(id)+c*MOVE.tierUp);while(n>tier(id)&&spec(id[0]+n))n--;return id[0]+n};   // station-made and already-high stock stays as dealt
+  frozBag={};
+  const pool=k=>Math.min(FROZEN.length-1,k+c*MOVE.poolUp);   // v0.463: after a move every area draws from a later area's richer stock (was the same vials and chrome, a tier higher)
+  ZONES.forEach((z,k)=>{z.cells.forEach(i=>{B[i]=Math.random()<(S.level<z.lv?.88:MOVE.fill)?{id:frozenFor(pool(k)),cryo:1}:null});
     if(S.level<z.lv)PRIZE[k].forEach(([at,kind,n])=>{B[z.cells[at]]={prize:kind,n:Math.round(n*(1+c*(MOVE.prize-1)))}})});
   RING.forEach(([r,cc,id],j)=>{B[r*COLS+cc]={id:up(S.gB&&j%3===2?'B'+id.slice(1):id),cryo:1}});
   S.board=B;sel=-1;pop=-1;undo=null;opened.clear();
@@ -1221,11 +1240,12 @@ function dealBoard(c){
   gens.forEach(x=>placeGen(x.id,1,x.lv));pop=-1;
 }
 function fresh(){
+  frozBag={};
   const B=Array(N).fill(null),set=(r,c,v)=>{B[r*COLS+c]=v};
   ZONES.forEach((z,k)=>{z.cells.forEach(i=>{B[i]=Math.random()<.88?{id:frozenFor(k),cryo:1}:null});PRIZE[k].forEach(([at,kind,n])=>{B[z.cells[at]]={prize:kind,n}})});
   RING.forEach(([r,c,id])=>set(r,c,{id,cryo:1}));
   set(5,2,{id:'gV'});set(5,4,{id:'gC'});set(3,3,{id:'V1'});set(4,3,{id:'V1'});
-  return {want:{},v14:1,walk:'patient',board:B,locker:[],energy:CELL.start,maxE:40,tick:Date.now(),credits:0,shards:20,level:1,xp:0,orders:[],script:0,seen:{V1:1,C1:1},rec:{},hint:{},task:0,gB:false,scan:false,f:{},started:false,benchLoad:[],rigLoad:[],fix:{},bio:{k:0,got:{}},v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,crate:{k:0,c:0,ready:0},met:Object.fromEntries(INTRO.start.map(i=>[i,1])),lastIntro:0};
+  return {want:{},v14:1,v15:1,walk:'patient',board:B,locker:[],energy:CELL.start,maxE:40,tick:Date.now(),credits:0,shards:20,level:1,xp:0,orders:[],script:0,seen:{V1:1,C1:1},rec:{},hint:{},task:0,gB:false,scan:false,f:{},started:false,benchLoad:[],rigLoad:[],fix:{},bio:{k:0,got:{}},v3:1,v4:1,v5:1,v6:1,v7:1,v8:1,v9:1,v10:1,v11:1,crate:{k:0,c:0,ready:0},met:Object.fromEntries(INTRO.start.map(i=>[i,1])),lastIntro:0};
 }
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.board)&&s.board.length===N)return s}catch(e){}return null}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1902,8 +1922,9 @@ function drop(from,to){
     toast(la!==lb?'Only sources of the same level merge.':nameOf(a.id)+' is at its top level.')}
   if(!b){S.board[to]=a;S.board[from]=null}
   else if(b.cryo){
-    if(b.id===a.id&&canMerge(a.id)){const n=a.id[0]+(tier(a.id)+1);S.board[to]={id:n};S.board[from]=null;pop=to;S.f.m=1;discover(n);crack(to);mergeNote(n)}
-    else{toast('Merge a matching '+nameOf(b.id)+' onto it to thaw it.');render();return}
+    if(b.id===a.id&&canMerge(a.id)&&!isLate(a.id[0]+(tier(a.id)+1))){const n=a.id[0]+(tier(a.id)+1);S.board[to]={id:n};S.board[from]=null;pop=to;S.f.m=1;discover(n);crack(to);mergeNote(n)}
+    else if(b.id===a.id&&!isGen(a.id)){delete b.cryo;pop=to;crack(to);toast(nameOf(b.id)+' thawed. You keep both.')}   // v0.463: nothing to merge into (top tier, or made at a station), so the match frees it
+    else{toast((canMerge(b.id)?'Merge':'Drop')+' a matching '+nameOf(b.id)+' onto it to thaw it.');render();return}
   }
   else if(a.id===b.id&&canMerge(a.id)){const n=a.id[0]+(tier(a.id)+1);S.board[to]={id:n};S.board[from]=null;pop=to;S.f.m=1;discover(n);crack(to);mergeNote(n)}
   else if(a.id===b.id&&!isGen(a.id)&&isLate(a.id[0]+(tier(a.id)+1))){toast('These can\u2019t go any higher yet.');render();return}
@@ -2576,6 +2597,7 @@ function placeGen(g,quiet,lv){
   let t=nearestFree(CENTER);
   if(t<0){if(S.locker.length<lockCap()&&!(lv>1)){S.locker.push(g);return}let lo=1e9;S.board.forEach((x,i)=>{if(live(i)&&!isGen(x.id)&&value(x.id)<lo){lo=value(x.id);t=i}});S.credits+=sellVal(S.board[t].id)}
   S.board[t]=lv>1?{id:g,lv}:{id:g};pop=t;
+  if(!quiet)restockB();   // v0.463: a new source or station means better frozen stock in the areas still under smog
 }
 // ---------- Mama Okoye's free battery (v0.273) ----------
 // The first time the battery runs dry, Mama Okoye fills it for free. When her sheet closes, the Starter Pack opens with its timer.
@@ -3002,7 +3024,7 @@ function renderInfo(){
   }
   else if(sel>=0&&x&&x.crate)h=`<div class="it"><b style="color:var(--gold)">Sealed crate</b><span>Merge anything next to it to crack it open.</span></div>`;
   else if(sel>=0&&x&&x.seal)h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)}</b><span>Vacuum sealed. Opens in ${fmt(Math.max(0,x.seal-Date.now()))}.</span></div><button class="act" id="vacBtn"${S.shards<GENUP.open?' disabled':''}>Open <img class="shard sm" src="shard.webp" alt="shards">${GENUP.open}</button>`;
-  else if(sel>=0&&x&&x.cryo)h=`<div class="it"><b style="color:var(--cy)">${nameOf(x.id)}</b><span>Frozen. Merge a match onto it to thaw.</span></div><button class="act" id="thawBtn"${S.shards<thawCost(x.id)?' disabled':''}>Thaw <img class="shard sm" src="shard.webp" alt="shards">${thawCost(x.id)}</button>`;
+  else if(sel>=0&&x&&x.cryo)h=`<div class="it"><b style="color:var(--cy)">${nameOf(x.id)}</b><span>Frozen. ${canMerge(x.id)?'Merge':'Drop'} a match onto it to thaw.</span></div><button class="act" id="thawBtn"${S.shards<thawCost(x.id)?' disabled':''}>Thaw <img class="shard sm" src="shard.webp" alt="shards">${thawCost(x.id)}</button>`;
   else if(sel>=0&&x&&x.id==='gS'&&!x.cryo)h=benchInfo();
   else if(sel>=0&&x&&COOKS[x.id]&&!x.cryo)h=cookInfo(x.id);
   else if(sel>=0&&x&&x.id==='gT'&&!x.cryo)h=rigInfo();
@@ -3794,6 +3816,7 @@ try{
   if(S.level>=STALL_LV&&!S.stall)unlockStall();   // games already past the level get the stall on their next load
   if(S.level>=HOT_LV&&!S.hot)unlockHot();         // ... and the Induction Burner (v0.384)
   setTimeout(()=>{if(burnDue()){unlockBurn();save();render()}},0);   // ... and the Breadboard, once the Act 2 sources are placed below (v0.385)
+  if(!S.v15){S.v15=1;restockB()}   // v0.463: areas still under smog get the new, more varied frozen stock
   if(!S.v11){S.v11=1;TASKS.slice(0,S.task).forEach(T=>{if(T.net)S.net=1;if(T.gen&&!hasGen(T.gen))placeGen(T.gen)})}   // v0.294: a save already past the Act 2 builds gets their sources (each with its card)
   if(!S.v12){S.v12=1;                 // v0.313: Bio's plan changed. Keep what still counts toward the current upgrade; hand the rest back
     if(S.net)S.lateDue=1;
