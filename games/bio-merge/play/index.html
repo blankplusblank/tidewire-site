@@ -100,6 +100,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .cneed .ic{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .cnew{position:absolute;top:-8px;right:-14px;font:700 13px/1 'Chakra Petch',sans-serif;color:var(--b);text-shadow:0 0 2px #0B0820,0 0 2px #0B0820,0 1px 0 #0B0820}
 .ccnt{position:absolute;right:-12px;bottom:-4px;font:700 13px/1 'Chakra Petch',sans-serif;color:var(--a);background:#0B0820;border:1px solid #3A2F70;border-radius:8px;padding:2px 5px}
+.cneed .pips{top:0;bottom:0;left:-8px;right:auto;flex-direction:column-reverse;justify-content:center;gap:2px}.cneed .pips i{width:5px;height:5px;box-shadow:0 0 0 1px #0B0820}   /* v0.451: tier dots on order items, so look-alikes can be told apart */
 .cneed.multi .ccnt{font-size:15px;padding:2px 6px;color:#fff}
 .cneed.have .ccnt{color:var(--b);border-color:var(--b)}
 .cfoot{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 16px 0 76px;border-top:1px solid #3A2F70;border-radius:0 0 13px 13px;background:rgba(14,10,34,.5);font:700 16px 'Chakra Petch',sans-serif;color:var(--a);text-shadow:0 0 2px rgba(255,95,210,.4)}
@@ -706,7 +707,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.450';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.451';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2836,7 +2837,7 @@ function renderOrders(m){
   const keys=[],H=S.orders.slice(0,maxP()).map((o,k)=>{
     const p=PEOPLE[o.p],ok=ready(o,m),key=o.p+'|'+o.t;keys.push(key);
     const uniq=[...new Set(o.need)];
-    const needs=uniq.map(n=>{const q=qty(o,n),h=Math.min(q,m[n]||0);return `<button class="cneed${h>=q?' have':''}${q>1?' multi':''}" data-need="${n}" aria-label="${q>1?q+' ':''}${nameOf(n)}, ${h} of ${q} on the board"><span class="cnew">${S.seen[n]?'':'New'}</span>${n===firstNew&&!ok?'<i class="tfing"></i>':''}${icon(n)}<span class="ccnt">${h}/${q}</span></button>`}).join('');
+    const needs=uniq.map(n=>{const q=qty(o,n),h=Math.min(q,m[n]||0);return `<button class="cneed${h>=q?' have':''}${q>1?' multi':''}" data-need="${n}" style="--c:${colOf(n)}" aria-label="${q>1?q+' ':''}${nameOf(n)}, ${h} of ${q} on the board"><span class="cnew">${S.seen[n]?'':'New'}</span>${n===firstNew&&!ok?'<i class="tfing"></i>':''}${icon(n)}${isGen(n)||spec(n)?'':`<span class="pips">${'<i></i>'.repeat(tier(n))}</span>`}<span class="ccnt">${h}/${q}</span></button>`}).join('');
     const check=ok?`<button class="treat" data-treat aria-label="Treat ${p.n}">${(S.treats||0)<TREAT_HINTS?'<i class="tfing"></i>':''}</button>`:'';
     const foot=`<div class="cfoot"><span>${GEAR}+${o.xp}</span><span>${CHIP}+${o.r}</span>${o.bonus?`<span>${icon(o.bonus)}</span>`:''}</div>`;
     return `<div class="cust${ok?' ok':''}${uniq.length>1?' two':''}${o.show?' show':''}@@" role="group" aria-label="${p.n}: ${o.t.replace(/"/g,'&quot;')}"><div class="cname" aria-hidden="true">${p.n}</div><div class="cpor">${portrait(p,o.p)}</div><div class="cside"><div class="cneeds">${needs}</div>${check}</div>${foot}</div>`;
