@@ -472,6 +472,12 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .fbr{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
 .fbn{width:48px;height:48px;border-radius:12px;border:1px solid #4A3C8C;background:#1A1236;color:#fff;font:700 18px 'Chakra Petch',sans-serif}
 .fbn[aria-pressed="true"]{background:#5BE8FF;border-color:#5BE8FF;color:#0B0820}
+.fbqt{margin:10px 0 6px;font:600 14px Inter,sans-serif;color:#E6E0FF;text-align:left}
+.fbq{display:flex;gap:8px;margin:0 0 4px}
+.fbc{flex:1;min-height:44px;border-radius:12px;border:1px solid #4A3C8C;background:#1A1236;color:#fff;font:600 14px Inter,sans-serif;padding:6px 4px}
+.fbc[aria-pressed="true"]{background:#5BE8FF;border-color:#5BE8FF;color:#0B0820}
+.fbc:focus-visible{outline:2px solid #5BE8FF;outline-offset:2px}
+.fbq+label+#fbText,.fbq~#fbText{margin-top:14px}
 .fbl{text-align:center;margin:0 0 12px;font-size:13px}
 #fbText{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid #4A3C8C;background:#120E2A;color:#fff;font:16px/1.4 Inter,sans-serif;padding:12px;margin:0 0 12px;resize:vertical}
 #fbText:focus-visible,.fbn:focus-visible{outline:2px solid #5BE8FF;outline-offset:2px}
@@ -708,7 +714,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.460';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.461';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3420,7 +3426,14 @@ function ptGate(){                 // the playtest opens only from a playtester'
   };
   go();
 }
-let fbRate=0;
+let fbRate=0,fbQ={};
+// v0.461: quick questions on the feedback form at the end of the playtest. One tap each, all optional.
+const FB_Q=[
+  {k:'walk',q:'Was the opening walkthrough clear?',a:['Yes','Mostly','No']},
+  {k:'stuck',q:'Did you get stuck?',a:['Never','Once or twice','A lot']},
+  {k:'pace',q:'How was the pace?',a:['Too slow','About right','Too fast']},
+  {k:'more',q:'Would you keep playing past Act 1?',a:['Yes','Maybe','No']}];
+const fbQs=()=>FB_Q.map(x=>`<p class="fbqt">${x.q}</p><div class="fbq" role="group" aria-label="${x.q}">${x.a.map(v=>`<button class="fbc" data-q="${x.k}" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div>`).join('');
 // A reminder now and then (v0.431): after a level-up or a clinic build the Feedback button glows for a few seconds with a short note.
 // At most once every PT_NUDGE.gap patients, and not for that many patients after a note was sent.
 const PT_NUDGE={gap:8,ms:8000};   // ms: how long the button glows and the note stays (v0.437: was 6s, with the note gone after 2.3s)
@@ -3431,19 +3444,20 @@ function ptNudge(){
   whenFree(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast('Anything to tell us? Tap Feedback in the top right.',PT_NUDGE.ms);setTimeout(renderOffers,PT_NUDGE.ms+50)});
 }
 function fbForm(){return `<h2>Feedback</h2><p>What confused you, bored you, or made you want to keep going? Anything helps, and you can send as many as you like.</p>
-    <div class="fbr" role="group" aria-label="How fun is it so far? 1 to 5">${[1,2,3,4,5].map(n=>`<button class="fbn" data-rate="${n}" aria-pressed="false" aria-label="${n} out of 5">${n}</button>`).join('')}</div><p class="mute fbl">How fun is it so far? (optional)</p>
+    <div class="fbr" role="group" aria-label="How fun is it so far? 1 to 5">${[1,2,3,4,5].map(n=>`<button class="fbn" data-rate="${n}" aria-pressed="false" aria-label="${n} out of 5">${n}</button>`).join('')}</div><p class="mute fbl">How fun is it so far? (optional)</p>${$('ptDone')?fbQs():''}
     <label class="sr" for="fbText">Your feedback</label><textarea id="fbText" rows="5" maxlength="4000" placeholder="Type here"></textarea>
     <p class="err" id="fbErr" role="alert" hidden></p><button class="go" id="fbSend">Send</button>`}
 function feedbackSheet(){
-  fbRate=0;
+  fbRate=0;fbQ={};
   const d=$('ptDone');if(d){d.querySelector('.ptg').innerHTML=fbForm()+'<button class="go quiet" data-ptback style="margin-top:8px">Back</button>';return}   // after the end, the form opens in the end screen
   openModal(fbForm());
 }
 function fbSend(){
   const ta=$('fbText'),msg=ta.value.trim(),err=$('fbErr'),b=$('fbSend');
-  if(!msg&&!fbRate){err.textContent='Write a few words or pick a number first.';err.hidden=false;ta.focus();return}
+  const qa=FB_Q.filter(x=>fbQ[x.k]).map(x=>x.q+' '+fbQ[x.k]).join('\n');
+  if(!msg&&!fbRate&&!qa){err.textContent='Write a few words or pick an answer first.';err.hidden=false;ta.focus();return}
   b.disabled=true;b.textContent='Sending\u2026';err.hidden=true;
-  ptCall('playtest_feedback',{t:ptTok,message:msg||'(rating only)',rating:fbRate||null,ver:VERSION,lv:S.level,meta:{task:S.task,treats:S.treats||0,bio:S.bio&&S.bio.k,over:ptOver(),w:innerWidth,h:innerHeight}})
+  ptCall('playtest_feedback',{t:ptTok,message:[msg,qa].filter(Boolean).join('\n\n')||'(rating only)',rating:fbRate||null,ver:VERSION,lv:S.level,meta:{q:fbQ,task:S.task,treats:S.treats||0,bio:S.bio&&S.bio.k,over:ptOver(),w:innerWidth,h:innerHeight}})
     .then(ok=>{if(ok!==true)throw new Error('refused');S.ptFb=S.treats||0;save();closeModal();if($('ptDone'))ptDoneShow();toast('Sent. Thank you!')})
     .catch(()=>{b.disabled=false;b.textContent='Send';err.textContent='That didn\u2019t send. Check your connection and try again. Your words are still here.';err.hidden=false});
 }
@@ -3457,6 +3471,8 @@ function ptDoneShow(){
 }
 if(PT){
   document.addEventListener('click',e=>{
+    const c=e.target.closest('.fbc');
+    if(c){const k=c.dataset.q;fbQ[k]=fbQ[k]===c.dataset.v?'':c.dataset.v;document.querySelectorAll('.fbc[data-q="'+k+'"]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===fbQ[k]))}
     const r=e.target.closest('.fbn');
     if(r){fbRate=fbRate===+r.dataset.rate?0:+r.dataset.rate;document.querySelectorAll('.fbn').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.rate===fbRate))}
     else if(e.target.closest('#fbSend'))fbSend();
