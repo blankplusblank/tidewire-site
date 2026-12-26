@@ -708,7 +708,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.454';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.455';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1123,7 +1123,7 @@ const SOFT={D1:1,B6:1,A7:1,B5:1,X1:1,V3:1,D2:1,R1:1,A2:1,V4:1};   // art that is
 const FLAT={D1:1,D2:1,D3:1,D4:1,D5:1,D6:1,M1:1,C1:1,C3:1,gC:1,gN:1};
 const BAKED={};
 // v0.440: every icon's art fills at least 80% of its square (first tier) or 86% (the rest); thin things 94%. Was as low as 39%.
-const SCALE={C7:1,B2:0.9,R1:1.1,Z3:0.91,Z2:0.91,Z1:0.84,Q3:0.9,Q1:0.84,Q2:0.98,Y5:1,Y4:0.94,Y3:0.9,Y1:0.84,Y2:0.95,R2:0.91,U2:0.95,J1:1.05,P3:0.88,P2:0.88,P1:0.82,X1:0.92,X2:0.97,X3:0.96,X4:1.06,X5:1.08,W1:0.83,W2:0.88,W3:0.96,W4:0.88,F1:0.9,F2:0.87,F3:0.88,F4:0.9,B6:0.89,B5:1.1,B4:0.87,L1:0.87,L2:0.93,L3:0.93,H1:0.85,H2:1.03,K1:0.8,K2:0.88,K3:0.89,D1:0.81,D2:0.94,D3:0.91,D4:0.98,D5:0.88,D6:1,A7:0.95,gV:0.9,A5:0.86,A4:0.86,A8:0.88,A6:0.87,V6:0.92,A2:0.92,V3:0.85,C6:0.87,V4:0.88,V5:0.88,gC:0.87,C2:0.87,C4:0.87,C5:0.91,C1:0.81,V2:0.98,V1:0.82,B1:0.95};
+const SCALE={C7:1,B2:0.9,R1:1.1,Z3:0.91,Z2:0.91,Z1:0.84,Q3:0.9,Q1:0.84,Q2:0.98,Y5:1,Y4:0.94,Y3:0.9,Y1:0.84,Y2:0.95,R2:0.91,U2:0.95,J1:1.05,P3:0.88,P2:0.88,P1:0.82,X1:0.92,X2:0.97,X3:0.96,X4:1.06,X5:1.08,W1:0.83,W2:0.88,W3:0.96,W4:0.88,F1:0.9,F2:0.87,F3:0.88,F4:0.9,B6:0.89,B5:1.1,B4:0.87,L1:0.87,L2:0.93,L3:0.93,H1:0.85,H2:0.88,K1:0.8,K2:0.88,K3:0.89,D1:0.81,D2:0.94,D3:0.91,D4:0.98,D5:0.88,D6:1,A7:0.95,gV:0.9,A5:0.86,A4:0.86,A8:0.88,A6:0.87,V6:0.92,A2:0.92,V3:0.85,C6:0.87,V4:0.88,V5:0.88,gC:0.87,C2:0.87,C4:0.87,C5:0.91,C1:0.81,V2:0.98,V1:0.82,B1:0.95};
 // Item pictures are fetched once and held in memory. Cells are rebuilt as you play, and without this every rebuild asked the network
 // for the picture again: on a weak connection an item could come up blank.
 const ICONURL={};
