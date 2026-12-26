@@ -714,7 +714,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.463';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.464';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1225,6 +1225,7 @@ const RING=[[3,0,'V2'],[4,0,'C2'],[5,0,'V3'],[6,0,'C2'],[3,6,'C2'],[4,6,'V2'],[5
   [3,1,'V2'],[4,1,'V1'],[5,1,'C1'],[3,5,'C2'],[4,5,'C1'],[5,5,'V1'],[6,2,'V2'],[6,3,'C1'],[6,4,'V1']];
 // Each clinic chapter after the first is a move to a new place, and a move deals a new board: loose items stay behind, frozen supplies come a tier higher
 // per chapter (capped), prizes in the areas still under smog are bigger, and every source and station on the board comes along. Nothing else in the save changes.
+const RING_LINES=[['V'],['C'],['B','gB'],['L','gB'],['H'],['K'],['F','stall'],['N','gN'],['X','gX'],['Y','gY'],['D','rig']];   // [chain, what must be unlocked first]
 const MOVE={tierUp:1,maxTier:5,prize:1.5,fill:.55,poolUp:2};   // fill: how much of an already-open area is dealt frozen (areas still under smog stay as full as a new game's)
 const chapterOf=t=>{let c=-1;for(let i=0;i<=t&&i<TASKS.length;i++)if(TASKS[i].ch)c++;return Math.max(0,c)};
 function dealBoard(c){
@@ -1234,7 +1235,12 @@ function dealBoard(c){
   const pool=k=>Math.min(FROZEN.length-1,k+c*MOVE.poolUp);   // v0.463: after a move every area draws from a later area's richer stock (was the same vials and chrome, a tier higher)
   ZONES.forEach((z,k)=>{z.cells.forEach(i=>{B[i]=Math.random()<(S.level<z.lv?.88:MOVE.fill)?{id:frozenFor(pool(k)),cryo:1}:null});
     if(S.level<z.lv)PRIZE[k].forEach(([at,kind,n])=>{B[z.cells[at]]={prize:kind,n:Math.round(n*(1+c*(MOVE.prize-1)))}})});
-  RING.forEach(([r,cc,id],j)=>{B[r*COLS+cc]={id:up(S.gB&&j%3===2?'B'+id.slice(1):id),cryo:1}});
+  // v0.464: after a move the ring is dealt from every merge line the player has, at the ring's own tiers, and repeats an item only when it runs out of others
+  const lines=RING_LINES.filter(([ch,cond])=>frozOn(cond)).map(x=>x[0]),usedR={};let bagR=[];
+  RING.forEach(([r,cc,id])=>{const t=tier(up(id));let pick='';
+    for(let n=0;n<lines.length*2&&!pick;n++){if(!bagR.length){bagR=lines.slice();for(let i=bagR.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bagR[i],bagR[j]]=[bagR[j],bagR[i]]}}
+      const ch=bagR.pop(),x=ch+Math.min(t,maxT(ch));if(!usedR[x]||n>=lines.length){pick=x}}
+    usedR[pick]=1;B[r*COLS+cc]={id:pick,cryo:1}});
   S.board=B;sel=-1;pop=-1;undo=null;opened.clear();
   [['gV',5*COLS+2],['gC',5*COLS+4]].forEach(([g,at])=>{let k=-1;gens.forEach((x,j)=>{if(x.id===g&&(k<0||(x.lv||1)>(gens[k].lv||1)))k=j});if(k>=0){S.board[at]=gens[k];gens.splice(k,1)}});
   gens.forEach(x=>placeGen(x.id,1,x.lv));pop=-1;
