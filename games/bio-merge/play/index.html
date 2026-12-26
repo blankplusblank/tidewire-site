@@ -714,7 +714,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.461';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.462';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3416,7 +3416,7 @@ function ptGate(){                 // the playtest opens only from a playtester'
       let hi=false;try{hi=localStorage.getItem(PT_HI)==='1'}catch(e){}
       if(hi||ptOver()){g.remove();return}
       // the first time (v0.431): what the playtest covers, and where the Feedback button is
-      say('Welcome to the playtest','This playtest covers Act 1 of Bio-Merge, the alley.</p><p>Tap <b style="color:#5BE8FF">Feedback</b> in the top right corner any time to tell us what confused you, bored you, or made you want to keep going. Send as many notes as you like.</p><p class="mute">Your game saves on this device.','<button class="go" id="ptStart">Start playing</button>');
+      say('Welcome to the playtest','This is an early build and a small sample of Bio-Merge: Act 1, the alley.</p><p>A lot is still to come: more chapters of the story, more characters and items, animation and polish. Some of what you see is rough or unfinished.</p><p>Tap <b style="color:#5BE8FF">Feedback</b> in the top right corner any time to tell us what confused you, bored you, or made you want to keep going. Send as many notes as you like.</p><p class="mute">Your game saves on this device.','<button class="go" id="ptStart">Start playing</button>');
       $('ptStart').onclick=()=>{try{localStorage.setItem(PT_HI,'1')}catch(e){}g.remove()};
     }).catch(()=>{
       if(saved===t){ptTok=t;g.remove();return}            // checked before on this device: play on without the network
