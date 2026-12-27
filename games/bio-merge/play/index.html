@@ -717,7 +717,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.469';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.470';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2933,7 +2933,8 @@ function renderBoard(){
     if(isGen(x.id))c+=' gen';
     if(i===pop)c+=' pop';
     const pips=isGen(x.id)||spec(x.id)?'':`<span class="pips">${'<i></i>'.repeat(tier(x.id))}</span>`;
-    let gb=isGen(x.id)&&x.id!=='gS'&&x.id!=='gT'&&x.id!=='gQ'&&!COOKS[x.id]&&!BAKED[x.id]?`<span class="gb">${BOLT}</span>`:'';
+    const batt=isGen(x.id)&&!BAKED[x.id]?`<span class="gb">${BOLT}</span>`:'';   // v0.470: every source and station wears the green battery (stations had none)
+    let gb='';
     let bub='';
     if(x.id==='gS'&&!S.benchJob&&!S.benchReady&&benchMatch())bub=runBub('b',benchMatch().out,i);
     if(x.id==='gT'&&!S.rigJob&&rigMatch())bub=runBub('r',rigMatch().out,i);
@@ -2951,6 +2952,7 @@ function renderBoard(){
     if(COOKS[x.id]&&!x.cryo){const s=ck(x.id);if(s.ready){gb=`<span class="bready">${icon(s.ready)}</span>`;c+=' ready'}else if(s.job)gb=ring(cookState(x.id).p);else if(s.load.length)gb=`<span class="bload">${'<i></i>'.repeat(s.load.length)}</span>`}
     if(x.id==='gQ'&&S.defrag){if(dfDone()){gb=`<span class="bready">${icon(S.defrag.out)}</span>`;c+=' ready'}else gb=ring(dfPct())}
     if(x.seal)gb=ring(100-Math.max(0,(x.seal-Date.now())/(GENUP.seal*1000))*100);
+    gb+=batt;
     if(x.lv>1)gb+=`<span class="glv">${x.lv}</span>`;
     const tk=!x.cryo&&!x.seal&&need.has(x.id)?'<span class="tick">✓</span>':'';
     return `<button class="${c}" data-i="${i}" style="--c:${colOf(x.id)}" aria-label="${x.cryo?'Cryo-sealed ':x.seal?'Vacuum-sealed ':''}${nameOf(x.id)}">${icon(x.id)}${pips}${gb}${tk}${sb}${bub}</button>`;
