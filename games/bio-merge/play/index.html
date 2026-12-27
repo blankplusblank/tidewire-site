@@ -717,7 +717,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.471';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.472';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3460,7 +3460,7 @@ function ptGate(){                 // the playtest opens only from a playtester'
     say('Bio-Merge playtest','Checking your link\u2026');
     ptCall('playtest_check',{t,lv:S.level,ver:VERSION}).then(ok=>{
       if(ok!==true){try{if(saved===t)localStorage.removeItem(PT_TOK)}catch(e){}bad();return}
-      ptTok=t;try{localStorage.setItem(PT_TOK,t);history.replaceState(null,'',location.pathname)}catch(e){}   // the link is remembered on this device; the code leaves the address bar
+      ptTok=t;try{localStorage.setItem(PT_TOK,t);history.replaceState(null,'',location.pathname+'?t='+t)}catch(e){}   // the link is remembered on this device. v0.472: the code stays in the address bar (only &reset leaves), so "Open in browser" from an email app still opens the playtest
       let hi=false;try{hi=localStorage.getItem(PT_HI)==='1'}catch(e){}
       if(hi||ptOver()){g.remove();return}
       // the first time (v0.431): what the playtest covers, and where the Feedback button is
@@ -3872,7 +3872,7 @@ function ptUpdCheck(){
   fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
     const m=/const VERSION='([\d.]+)'/.exec(t);if(!m||!verNewer(m[1],VERSION)||document.getElementById('ptUpd'))return;
     const b=document.createElement('button');b.id='ptUpd';b.innerHTML='New version ready. <b>Tap to update.</b>';
-    b.onclick=()=>{try{save()}catch(e){}location.replace(location.pathname+'?u='+Date.now())};document.body.appendChild(b);
+    b.onclick=()=>{try{save()}catch(e){}location.replace(location.pathname+'?'+(ptTok?'t='+ptTok+'&':'')+'u='+Date.now())};document.body.appendChild(b);
   }).catch(()=>{});
 }
 if(PT){try{const q=new URLSearchParams(location.search);if(q.has('u')){q.delete('u');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:''))}}catch(e){}document.addEventListener('visibilitychange',ptUpdCheck);addEventListener('pageshow',ptUpdCheck);setInterval(ptUpdCheck,PT_UPD.every);setTimeout(ptUpdCheck,4000)}
