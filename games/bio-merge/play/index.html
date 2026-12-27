@@ -717,7 +717,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.470';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.471';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2498,6 +2498,7 @@ function treat(k){
   }
   if(o.jk){S.jakeyDue=1;setTimeout(()=>whenFree(jakeyStays),1700)}
   if(o.p===CELL.who&&!S.f.cell){S.f.cell=1;S.cellDue=1;setTimeout(()=>whenFree(meewaCell),1700)}
+  ptLastBuild();
   fillOrders();if(S.packing!=null){if(packLeft())setTimeout(packingToast,900);checkPacked()}save();                 // saved before anything visual, so a hiccup in the animations can never lose the treatment
   try{flyCredits(fs[1],o.r,fanfare);flyXP(fs[0],o.xp,lvBefore,xpBefore,openLevel)}catch(e){console.error(e)}
   render();save();
@@ -3429,7 +3430,19 @@ function energySheet(){openModal(`<h2>Energy</h2><p>Energy refills by 1 every ${
 const PT_API='https://adfrldqvhhejicwkracd.supabase.co/rest/v1/rpc/',PT_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j',PT_TOK='biomerge.pt.token',PT_HI='biomerge.pt.hi';   // a publishable key: made to sit in public pages
 const PT_SIGNUP='https://tidewire.ai/games/bio-merge/';
 let ptTok='';
-const ptOver=()=>S.task>ACT_END[0].after();          // Act 1 is done: the playtest stops here
+// The playtest stops when Act 1's last Clinic build is done, or on reaching PT_STOP.lv without it (v0.471: skipping that build used to
+// let a tester play on for good). Buying builds as they come finishes Act 1 around level 4 to 5.
+const PT_STOP={lv:6,remind:3};       // remind: patients treated with the last build affordable but not built before a card points to it, and again as many later
+const ptOver=()=>S.task>ACT_END[0].after()||S.level>=PT_STOP.lv;
+function ptLastBuild(){              // after each patient: the end of the playtest, or a card pointing to the build that ends it
+  if(!PT||S.task>ACT_END[0].after())return;
+  if(S.level>=PT_STOP.lv){levelMsg='';setTimeout(()=>whenFree(ptEnd),1700);return}
+  const T=TASKS[S.task];if(S.task!==ACT_END[0].after()||S.credits<T.c)return;
+  S.ptLate=(S.ptLate||0)+1;if(S.ptLate%PT_STOP.remind)return;
+  setTimeout(()=>whenFree(()=>{if(ptOver()||S.credits<T.c)return;
+    openModal('<h2>One build left</h2><p>“'+T.n+'” is the last Clinic build in this playtest, and you can afford it now. Build it to see how Act 1 ends.</p><button class="go" id="ptGo">Go to the Clinic</button><button class="go quiet" data-close style="margin-top:8px">Not yet</button>');
+    $('ptGo').onclick=()=>{closeModal();clinic('fix')}}),1700);
+}
 const ptCall=(fn,body)=>fetch(PT_API+fn,{method:'POST',headers:{apikey:PT_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error('status '+r.status);return r.json()});
 function ptPing(done){if(ptTok)ptCall('playtest_check',{t:ptTok,lv:S.level,ver:VERSION,done:!!done}).catch(()=>{})}   // notes how far this playtester got; failing is fine
 const FB_BTN='<button class="offb" id="fbBtn" aria-label="Send feedback"><svg viewBox="0 0 24 24" fill="none" stroke="#5BE8FF" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><small>Feedback</small></button>';
