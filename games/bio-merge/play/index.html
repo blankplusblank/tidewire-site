@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.501';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.502';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -880,7 +880,7 @@ const PEOPLE=[
   {n:'Velvet',dig:1,face:5,img:'velvet-anim3.webp',cut:1,c:'#C77DFF',l:[Tx("Taking requests. Nobody has called since the station sold."),Tx("This one goes out to… anyone. Is anyone there?")]},
   {n:'Kestrel',dig:1,face:6,img:'kestrel-anim2.webp',cut:1,c:'#5BE8FF',l:[Tx("Recalculating. Recalculating. The road is gone and I keep finding it."),Tx("In four hundred metres, turn left into nothing.")]},
   {n:'Mochi',dig:1,face:7,img:'mochi-anim2.webp',cut:1,c:'#FF8FD8',l:[Tx("Nobody has fed me in six years. I am still hungry."),Tx("Pet me? The button is right there. Please press it.")]},
-  {n:'Agenda',dig:1,face:8,c:'#9FF3E6',l:[Tx("You have four thousand unread meetings."),Tx("The company folded. I am still booking the conference room.")]},
+  {n:'Agenda',dig:1,face:8,img:'agenda-anim.webp',cut:1,c:'#9FF3E6',l:[Tx("You have four thousand unread meetings."),Tx("The company folded. I am still booking the conference room.")]},
   // Mama's people (v0.418): augmented humans Mama Okoye trusts and sends to the storeroom. They arrive one at a time from level 6,
   // in io order, each from their own level (from). Placeholder portraits until their art is in; l: lines of their own, used half the time.
   {n:'Brick',aug:1,io:4,from:6,img:'brick-anim.webp',cut:1,s:'#8D5524',h:'#2B2B2B',st:2,c:'#FF9F4D',imp:'arm',intro:Tx("Mama said you’d look at my back. The brace pinches when I lift, and I lift everything."),l:[Tx("Carried Mama’s rice up six floors. The brace is complaining."),Tx("The spine brace hisses when it rains. It rains every day.")]},
