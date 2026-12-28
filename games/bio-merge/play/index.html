@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.507';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.508';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -886,7 +886,7 @@ const PEOPLE=[
   {n:'Brick',aug:1,io:4,from:6,img:'brick-anim.webp',cut:1,s:'#8D5524',h:'#2B2B2B',st:2,c:'#FF9F4D',imp:'arm',intro:Tx("Mama said you’d look at my back. The brace pinches when I lift, and I lift everything."),l:[Tx("Carried Mama’s rice up six floors. The brace is complaining."),Tx("The spine brace hisses when it rains. It rains every day.")]},
   {n:'Ledge',aug:1,io:5,from:6,img:'ledge-anim.webp',cut:1,s:'#F1C27D',h:'#FF7AD9',st:5,c:'#7DF9C8',imp:'jack',intro:Tx("Mama owes me a favor, so here I am. My reflex wire fires half a second late. Late is bad on rooftops."),l:[Tx("Ran a package across nine roofs. Landed on the tenth."),Tx("My reflexes keep showing up after I do.")]},
   {n:'Ox',aug:1,io:6,from:7,img:'ox-anim.webp',cut:1,s:'#5A3825',h:'#1A1012',st:2,c:'#C9A86A',imp:'arm',intro:Tx("Mama says you won’t ask about the knuckles. I don’t fight anymore. I wash her pots."),l:[Tx("Dropped a stockpot on my foot. The pot’s fine."),Tx("The knuckles still clench when I sleep.")]},
-  {n:'Quilt',aug:1,io:7,from:7,img:'quilt-anim.webp',cut:1,s:'#E0AC69',h:'#9FF3E6',st:4,c:'#9CFFB0',imp:'eye',intro:Tx("I usually stitch myself up. Mama saw my last job and sent me to you instead."),l:[Tx("Found a new part. Not sure it’s mine. Can you make it mine?"),Tx("More patch than person these days. Patch me anyway.")]},
+  {n:'Quilt',aug:1,io:7,from:7,img:'quilt-anim2.webp',cut:1,s:'#E0AC69',h:'#9FF3E6',st:4,c:'#9CFFB0',imp:'eye',intro:Tx("I usually stitch myself up. Mama saw my last job and sent me to you instead."),l:[Tx("Found a new part. Not sure it’s mine. Can you make it mine?"),Tx("More patch than person these days. Patch me anyway.")]},
   {n:'Vex',aug:1,io:8,from:8,s:'#C68642',h:'#C77DFF',st:1,c:'#C77DFF',imp:'visor',intro:Tx("Mama doesn’t trust me. She trusts you, so here I am. My voicebox keeps saying things I didn’t."),l:[Tx("I sell secrets. Today I’m buying a repair."),Tx("My voicebox whispered your name last night. I never told it your name.")]},
   {n:'Sergeant Kade',sn:'Sgt. Kade',aug:1,io:9,from:9,img:'kade-anim.webp',cut:1,s:'#8D5524',h:'#3B3B55',st:2,c:'#FF6B4D',imp:'eye',intro:Tx("Twelve years of corporate security. The contract ended, and now the company wants its arm back. Mama says you don’t report anything."),l:[Tx("The arm still salutes when a drone flies over."),Tx("Another lease notice came. Third one this week.")]},
   {n:'Rook',aug:1,io:10,from:9,img:'rook-anim2.webp',cut:1,s:'#F1C27D',h:'#1B1030',st:0,c:'#5BE8FF',imp:'eye',intro:Tx("Kade was my sergeant. My targeting eye won’t stop picking targets. It picked you twice on the way in."),l:[Tx("I counted every exit in this room. Twice. Sorry."),Tx("The eye tags the rats now. It used to tag people.")]},
