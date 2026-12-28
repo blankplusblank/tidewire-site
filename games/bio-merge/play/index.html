@@ -92,6 +92,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .castp .monw{position:relative;left:auto;right:auto;bottom:auto;width:158px;margin-bottom:8px}
 .cpor img.cut{-webkit-mask-image:none;mask-image:none;object-fit:cover;object-position:center top}   /* every cut-out fills the box top to bottom, so heads start on one line whatever the source framing; extra width is trimmed at the sides */
 .cpor:has(>img.wide){width:110px}   /* a four-legged patient shown side-on needs a wider box */
+.cpor img.up{translate:-14px -14px;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 15%);mask-image:linear-gradient(to top,transparent 0,#000 15%)}   /* Da-Da holds her head low and to the right: moved clear of the first item, legs fading into the footer */
 .cpor svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
 .cpor:has(>svg){left:0;width:86px;height:132px}
 .cside{position:relative;z-index:2;grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;padding:0 22px 0 0}
@@ -100,7 +101,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .cneed .ic{width:100%;height:100%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
 .cnew{position:absolute;top:-8px;right:-14px;font:700 13px/1 'Chakra Petch',sans-serif;color:var(--b);text-shadow:0 0 2px #0B0820,0 0 2px #0B0820,0 1px 0 #0B0820}
 .ccnt{position:absolute;right:-12px;bottom:-4px;font:700 13px/1 'Chakra Petch',sans-serif;color:var(--a);background:#0B0820;border:1px solid #3A2F70;border-radius:8px;padding:2px 5px}
-.cneed .pips{top:0;bottom:0;left:-8px;right:auto;flex-direction:column-reverse;justify-content:center;gap:2px}.cneed .pips i{width:5px;height:5px;box-shadow:0 0 0 1px #0B0820}   /* v0.451: tier dots on order items, so look-alikes can be told apart */
+.cneed .pips{top:0;bottom:0;left:calc(var(--px,0)*1% - 7px);right:auto;flex-direction:column-reverse;justify-content:center;gap:2px}.cneed .pips i{width:5px;height:5px;box-shadow:0 0 0 1px #0B0820}   /* v0.451: tier dots on order items, so look-alikes can be told apart */
 .cneed.multi .ccnt{font-size:15px;padding:2px 6px;color:#fff}
 .cneed.have .ccnt{color:var(--b);border-color:var(--b)}
 .cfoot{grid-column:1/3;grid-row:2;display:flex;align-items:center;justify-content:center;gap:16px;padding:0 16px 0 76px;border-top:1px solid #3A2F70;border-radius:0 0 13px 13px;background:rgba(14,10,34,.5);font:700 16px 'Chakra Petch',sans-serif;color:var(--a);text-shadow:0 0 2px rgba(255,95,210,.4)}
@@ -717,7 +718,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.488';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.489';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -838,7 +839,7 @@ const PEOPLE=[
   ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1},{n:'Maple',dog:1,c:'#FF9E6B',d:'large mountain cur'},{n:'Charlie',dog:1,c:'#7FD1FF',d:'larger Jack Russell'},
   {n:'Maddie',dog:1,c:'#FFB36B',d:'orange short-nosed mutt'},{n:'Ella',dog:1,c:'#C9B8FF',d:'treeing walker hound'},
   // Alley cats: only ever want cat treats. Meewa is a cat too, but she keeps her own schedule
-  {n:'Da-Da',cat:1,c:'#D8DCE8',d:'white and grey mix',img:'dada-anim.webp',cut:1,wide:1},{n:'Ley-a',cat:1,c:'#B9C2D6',d:'white and grey mix',img:'leya-anim.webp',cut:1,wide:1},{n:'Arrietty',cat:1,c:'#9AA3B5',d:'grey'},
+  {n:'Da-Da',cat:1,c:'#D8DCE8',d:'white and grey mix',img:'dada-anim.webp',cut:1,wide:1,up:1},{n:'Ley-a',cat:1,c:'#B9C2D6',d:'white and grey mix',img:'leya-anim.webp',cut:1,wide:1},{n:'Arrietty',cat:1,c:'#9AA3B5',d:'grey'},
   // More discarded androids join the slum walk-ins here. Added at the end so saved orders keep pointing at the right people
   {n:'Sharique',s:'#5A3825',h:'#1A1012',st:3,c:'#FF7A8A',imp:'',img:'sharique-anim.webp',cut:1},
   {n:'j\u00d8.5H',s:'#C9A27E',h:'#1A1416',st:1,c:'#C77DFF',imp:'',img:'j05h-anim.webp',cut:1},   // a model number, not a name; the zero is drawn slashed
@@ -2859,7 +2860,9 @@ function renderHUD(){
 }
 function renderScene(){if(sceneTask<0){$('sceneArt').innerHTML=sceneSVG();sceneTask=1}}
 // the street behind the cards is a still frame: a looping video cost too much on phones
-function portrait(p,idx){return p.dig&&p.img?`<div class="monw" style="--c:${p.c}"><div class="mon"><img src="${p.img}" alt=""></div></div>`:p.dig?screenFace(p,S.fix[idx]):p.img?`<img${p.cut?` class="cut${p.wide?' wide':''}"`:''}${p.pos?` style="object-position:${p.pos}"`:''} src="${p.img}" alt="">`:avatar(p).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}
+// v0.489: how far in each item's art starts beside its dots, as % of the icon, so the dots sit against the art. Measure again when an item's art changes.
+const PIPX={V1:21,V2:34,V3:22,V4:13,V5:16,V6:19,V7:17,C1:36,C2:3,C4:2,C5:18,C6:6,C7:16,K1:19,K2:2,K3:3,K4:24,K5:14,F1:10,F2:2,U2:5,U4:14,U5:14,U6:12,J1:33,Z1:12,Z2:12,Z3:12,Z4:14,W1:3,W2:2,W3:2,W4:2,W5:2,P1:2,P2:2,P3:2,P4:14,P5:8,R1:10,R2:17,R3:12,R4:14,B1:9,B3:3,B4:2,B5:12,B6:6,O1:16,L1:22,L2:28,L3:22,L4:25,L5:10,L6:9,H1:16,H2:12,H4:4,A1:12,A2:3,A3:6,A7:8,A8:18,A9:33,D1:10,D2:14,D3:5,D4:7,D5:2,D6:3,M1:2,M2:14,M3:14,M4:6,N1:9,N2:5,N3:4,N4:4,N5:4,X1:19,X2:6,X3:5,X4:5,X5:5,Y1:3,Y2:21,Y3:3,Y4:3,Y5:16,Q1:3,Q2:22,Q3:3};
+function portrait(p,idx){return p.dig&&p.img?`<div class="monw" style="--c:${p.c}"><div class="mon"><img src="${p.img}" alt=""></div></div>`:p.dig?screenFace(p,S.fix[idx]):p.img?`<img${p.cut?` class="cut${p.wide?' wide':''}${p.up?' up':''}"`:''}${p.pos?` style="object-position:${p.pos}"`:''} src="${p.img}" alt="">`:avatar(p).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}
 function placeRays(){               // centre the shine on the card and size it to the card's width (layout offsets ignore the arrive animation)
   const r=$('rays'),c=$o.querySelector('.cust.ok');
   if(!c){r.classList.remove('on');return}
@@ -2879,7 +2882,7 @@ function renderOrders(m){
   const keys=[],H=S.orders.slice(0,maxP()).map((o,k)=>{
     const p=PEOPLE[o.p],ok=ready(o,m),key=o.p+'|'+o.t;keys.push(key);
     const uniq=[...new Set(o.need)];
-    const needs=uniq.map(n=>{const q=qty(o,n),h=Math.min(q,m[n]||0);return `<button class="cneed${h>=q?' have':''}${q>1?' multi':''}" data-need="${n}" style="--c:${colOf(n)}" aria-label="${q>1?q+' ':''}${nameOf(n)}, ${h} of ${q} on the board"><span class="cnew">${S.seen[n]?'':'New'}</span>${n===firstNew&&!ok?'<i class="tfing"></i>':''}${icon(n)}${isGen(n)||spec(n)?'':`<span class="pips">${'<i></i>'.repeat(tier(n))}</span>`}<span class="ccnt">${h}/${q}</span></button>`}).join('');
+    const needs=uniq.map(n=>{const q=qty(o,n),h=Math.min(q,m[n]||0);return `<button class="cneed${h>=q?' have':''}${q>1?' multi':''}" data-need="${n}" style="--c:${colOf(n)}" aria-label="${q>1?q+' ':''}${nameOf(n)}, ${h} of ${q} on the board"><span class="cnew">${S.seen[n]?'':'New'}</span>${n===firstNew&&!ok?'<i class="tfing"></i>':''}${icon(n)}${isGen(n)||spec(n)?'':`<span class="pips" style="--px:${PIPX[n]||0}">${'<i></i>'.repeat(tier(n))}</span>`}<span class="ccnt">${h}/${q}</span></button>`}).join('');
     const check=ok?`<button class="treat" data-treat aria-label="Treat ${p.n}">${(S.treats||0)<TREAT_HINTS?'<i class="tfing"></i>':''}</button>`:'';
     const foot=`<div class="cfoot"><span>${GEAR}+${o.xp}</span><span>${CHIP}+${o.r}</span>${o.bonus?`<span>${icon(o.bonus)}</span>`:''}</div>`;
     return `<div class="cust${ok?' ok':''}${uniq.length>1?' two':''}${o.show?' show':''}@@" role="group" aria-label="${p.n}: ${o.t.replace(/"/g,'&quot;')}"><div class="cname" aria-hidden="true">${p.sn||p.n}</div><div class="cpor">${portrait(p,o.p)}</div><div class="cside"><div class="cneeds">${needs}</div>${check}</div>${foot}</div>`;
