@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.506';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.507';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1325,6 +1325,7 @@ if(!S.v3){                          // older saves: crates become visible frozen
 let lastCust='';
 S.benchLoad=S.benchLoad||[];S.rigLoad=S.rigLoad||[];S.ck=S.ck||{};Object.keys(COOKS).forEach(g=>{S.ck[g]=S.ck[g]||{load:[],job:null,ready:null}});S.fix=S.fix||{};S.bio=S.bio||{k:0,got:{}};
 S.orders.forEach(o=>{if(o&&o.t)o.t=o.t.replace('(He ',Tx("(She ")).replace(Tx("(His "),Tx("(Her ")).replace(Tx(" his fur"),Tx(" her fur")).replace(Tx("chasing Glitch"),Tx("chasing Meewa"))});
+S.orders.forEach(o=>{if(o&&o.need&&PEOPLE[o.p]&&PEOPLE[o.p].n!=='Meewa'&&o.need.some(n=>n[0]==='R')){o.need=o.need.filter(n=>n[0]!=='R');if(!o.need.length)o.need=['V4']}});   // v0.507: older saves can hold a person asking for a cat repair; that item is dropped, the pay stays
 S.hint=S.hint||{};BENCH.forEach(r=>{if(S.level>=r.lv)S.hint[r.out]=1});S.orders.forEach(o=>o&&o.need.forEach(n=>{if(spec(n))S.hint[n]=1}));RIG.forEach(r=>{if(S.level>=r.lv)S.hint[r.out]=1});
 
 const fogged=i=>zoneOf[i]>=0&&S.level<ZONES[zoneOf[i]].lv;
@@ -1541,7 +1542,7 @@ function rollOrder(){
       const topK=Math.max(1,...Object.keys(S.seen).filter(k=>k[0]===R.ch).map(tier));for(let t=L>=BIG_ASK?2:1;t<=Math.min(maxT(R.ch),topK+1,L>=8?4:3);t++)pool.push([R.ch+t,[0,2.6,2.2,1.2,.6][t]])}));
     if(S.gB)RECIPES.forEach(r=>{if(r[2][0]==='A'&&canAsk(r[2]))pool.push([r[2],1.2])});
     if(S.hot&&eats)COOKS.gH.list.forEach(r=>{if(r.who==='aug'&&S.level>=r.lv&&canAsk(r.out))pool.push([r.out,COOK_ASK.aug])});   // Induction Burner dishes for the netrunners (v0.384)
-    if(S.gB&&S.bench)BENCH.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,.8])});
+    if(S.gB&&S.bench)BENCH.forEach(r=>{if(r.out[0]!=='R'&&S.level>=r.lv&&canAsk(r.out))pool.push([r.out,.8])});   // never the cat repairs: only Meewa asks for those (v0.507)
     const lately={};(S.recent||[]).forEach((r,k)=>r.s.split('+').forEach(n=>{lately[n]=Math.max(lately[n]||0,k<3?1:.5)}));S.orders.filter(Boolean).forEach(x=>x.need.forEach(n=>{lately[n]=1}));
     pool.forEach(e=>{if(lately[e[0]])e[1]*=lately[e[0]]===1?.15:.45});     // variety: what was just asked for, or is being asked for now, rarely comes straight back
     const TT=tasteOf(p);if(TT)pool.forEach(e=>{e[1]*=TT.likes[e[0]]||TT.likes[e[0][0]]||1});   // what this patient cares about weighs more (v0.428)
