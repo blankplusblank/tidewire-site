@@ -732,7 +732,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.497';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.498';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -747,7 +747,7 @@ const CH={
   F:{name:'Food',col:'#FF9E6B',items:['Broth Cup','Noodle Bowl','Hot Meal','Meal Box','Feast Tray']},              // Mama's Outlet: the extra food from her noodle shop
   U:{name:'Hot Dishes',col:'#FF7A4D',items:['Recovery Broth','Pill Pocket','Tonic Tin','Iron Noodles','Marrow Broth','Night Shift Box']},   // cooked on the Induction Burner (v0.384); never merged
   J:{name:'Tools',col:'#FF5FD2',items:['Nano Laser'],tool:1},   // bought from the drone courier (v0.391); never merged, never asked for
-  Z:{name:'Wired Fixes',col:'#7DF9C8',items:['Voice Restore','Face Rebuild','Memory Graft','Full Restore']},   // wired up on the Breadboard for screen patients (v0.385; was the Burner until v0.420); never merged
+  Z:{name:'Wired Fixes',col:'#7DF9C8',items:['Voice Restore','Face Rebuild','Memory Graft','Full Restore','Clean Boot','Second Life']},   // wired up on the Breadboard for screen patients (v0.385; was the Burner until v0.420); never merged
   W:{name:'Dog Treats',col:'#FFC861',pet:'dog',items:['Kibble','Chew Bone','Jerky Strip','Marrow Bone','Stew Tin']},      // the Outlet's rare drops: only dogs ask for these
   P:{name:'Cat Treats',col:'#9FF3E6',pet:'cat',items:['Fish Flake','Fish Tin','Cream Dish','Smoked Eel','Cat Feast']},     // ... and only cats for these
   R:{name:'Cat Repairs',col:'#9CFFB0',items:['Whisker Relay','Paw Actuator','Tail Gyro','Nine-Life Core']},   // only Meewa needs these: the Whisker Relay and Tail Gyro are built at the Synth Bench, the other two are coolant + chrome dragged together (see RECIPES)
@@ -759,9 +759,9 @@ const CH={
   D:{name:'Data',col:'#FFC861',items:['Raw Log','Clean Record','Labeled Set','Archive Core','Memory Lattice','Deep Corpus']},
   M:{name:'Minds',col:'#9FF3E6',items:['Reflex Model','Diagnostic Core','Memory Weave','Personality']},
   // Act 2 (v0.294): the storeroom's screen work. Bio never jacks in; a pirated feed reaches a monitor, and screen patients need these.
-  N:{name:'Bandwidth',col:'#5BE8FF',items:['Static Burst','Carrier Wave','Clean Channel','Wideband','Backbone']},   // Signal Splitter
-  X:{name:'Patches',col:'#B6FF5B',items:['Snippet','Hotfix','Patch','Update','Firmware']},                         // Code Mill
-  Y:{name:'Memory',col:'#8FB8FF',items:['Cache','Sector','Drive','Array','Vault']},                                // Server Stack
+  N:{name:'Bandwidth',col:'#5BE8FF',items:['Static Burst','Carrier Wave','Clean Channel','Wideband','Backbone','Dark Fiber','Ghost Trunk']},   // Signal Splitter
+  X:{name:'Patches',col:'#B6FF5B',items:['Snippet','Hotfix','Patch','Update','Firmware','Kernel','Source Tree']},                         // Code Mill
+  Y:{name:'Memory',col:'#8FB8FF',items:['Cache','Sector','Drive','Array','Vault','Mainframe','Cold Site']},                                // Server Stack
   Q:{name:'Corrupted Files',col:'#FF4D6D',junk:1,items:['Corrupt Fragment','Corrupt Block','Corrupt Image']}         // rare drop; nobody asks for these: the Defrag Station mends them into memory
 };
 const GEN={gV:{name:'Chem Rack',ch:'V',rare:[{ch:'K',p:.13,lv:3}]},   // rare: about one tap in eight gives the second chain, from level 3
@@ -829,7 +829,9 @@ gZ:{name:'Breadboard',verb:'Wiring',head:'Fixes',book:'Breadboard fixes',kind:'f
   {out:'Z1',lv:5,t:40,in:['X2','N2','Y1'],who:'dig'},     // Voice Restore: for a mind whose speech keeps glitching
   {out:'Z2',lv:7,t:70,in:['X3','N3','Y2'],who:'dig'},     // Face Rebuild: for one whose face won't hold together on screen
   {out:'Z3',lv:9,t:110,in:['X4','N4','Y3'],who:'dig'},    // Memory Graft: for one that has forgotten its owner
-  {out:'Z4',lv:11,t:180,in:['X5','N5','Y4'],who:'dig'}    // Full Restore
+  {out:'Z4',lv:11,t:180,in:['X5','N5','Y4'],who:'dig'},   // Full Restore
+  {out:'Z5',lv:10,t:240,in:['Z1','Z2','N5'],who:'dig'},   // Clean Boot (v0.498): a voice and a face wired into one self that starts up whole. Built from two earlier fixes
+  {out:'Z6',lv:12,t:300,in:['Z4','X6','Y6'],who:'dig'}    // Second Life (v0.498): a full restore with a kernel of its own and a mainframe to live on
 ]}};
 const burnDue=()=>!S.burn&&!!S.net&&hasGen('gX')&&hasGen('gY');   // the collector's breadboard turns up once the Code Mill and the Server Stack are in
 // ---------- Drone courier (v0.391) ----------
@@ -937,7 +939,7 @@ const BIO=[
 // Energy pacing (v0.332). web: the fast demo. slow: the planned Android pacing, switched on from the Testing section to feel the real curve.
 // regen: ms per point of energy; treat: energy per patient treated; gift: multiplier on level-up, clinic-build and Bio-upgrade energy.
 // times (v0.338): station timers in seconds under Android pacing, by what is being made (bench and rig) or loaded (defrag). Anything not listed keeps its web time.
-const PACE={web:{regen:REGEN,rest:300000,treat:2,gift:1,times:{}},slow:{regen:120000,rest:1200000,treat:1,gift:.5,times:{O1:300,R3:330,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540}}};
+const PACE={web:{regen:REGEN,rest:300000,treat:2,gift:1,times:{}},slow:{regen:120000,rest:1200000,treat:1,gift:.5,times:{O1:300,R3:330,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540,Z5:420,Z6:660}}};
 const SLOW_KEY='biomerge.test.slow';
 let slowPace=false;try{slowPace=localStorage.getItem(SLOW_KEY)==='1'}catch(e){}
 const pace=()=>slowPace?PACE.slow:PACE.web,eGift=n=>Math.max(1,Math.round(n*pace().gift));
@@ -989,16 +991,22 @@ const P={
   N2:'<path d="M4 24c5-12 9-12 14 0s9 12 14 0 9-12 12-6"/><circle class="f" cx="25" cy="24" r="2.6"/>',
   N3:'<rect class="s" x="5" y="12" width="38" height="24" rx="6"/><path d="M10 22c4-6 7-6 10 0s6 6 10 0 6-6 8-3M10 30h28"/>',
   N4:'<path d="M5 15c5-6 9-6 13 0s9 6 13 0 8-6 12-3M5 24c5-6 9-6 13 0s9 6 13 0 8-6 12-3M5 33c5-6 9-6 13 0s9 6 13 0 8-6 12-3"/>',
+  N6:'<path class="s" d="M8 30c8-16 24-16 32 0"/><path d="M8 37c8-16 24-16 32 0M8 23c8-16 24-16 32 0"/><circle class="f" cx="8" cy="30" r="3"/><circle class="f" cx="40" cy="30" r="3"/>',
+  N7:'<path class="s" d="M24 6l10 36H14z"/><path d="M18 28h12M20 20h8M24 6v36M6 12c4-6 8-6 12 0M30 12c4-6 8-6 12 0"/><circle class="f" cx="24" cy="6" r="3"/>',
   N5:'<path class="s" d="M6 20h36v8H6z"/><circle class="f" cx="12" cy="24" r="3"/><circle class="f" cx="24" cy="24" r="3"/><circle class="f" cx="36" cy="24" r="3"/><path d="M12 20V8M24 20V6M36 20V8M12 28v12M24 28v14M36 28v12"/>',
   X1:'<path d="M17 14L7 24l10 10M31 14l10 10-10 10M27 10l-6 28"/>',
   X2:'<path class="s" d="M9 31L31 9l8 8-22 22z"/><path d="M19 24l2 2M23 20l2 2M24 28l4-4"/>',
   X3:'<path class="s" d="M10 14h9a4 4 0 1 1 8 0h9v9a4 4 0 1 1 0 8v9h-9a4 4 0 1 0-8 0h-9z"/>',
   X4:'<path d="M38 24a14 14 0 1 1-4-10"/><path d="M38 8v8h-8"/><path class="f" d="M21 17h6v8h4l-7 7-7-7h4z"/>',
+  X6:'<circle class="s" cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><circle class="f" cx="24" cy="24" r="3"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6"/>',
+  X7:'<path d="M24 42V22M24 30l-10-8M24 26l10-8M24 22V10"/><circle class="f" cx="24" cy="7" r="4"/><circle class="s" cx="12" cy="20" r="4"/><circle class="s" cx="36" cy="16" r="4"/><path d="M15 42h18"/>',
   X5:'<rect class="s" x="12" y="12" width="24" height="24" rx="3"/><path d="M17 12V6M24 12V6M31 12V6M17 42v-6M24 42v-6M31 42v-6M12 17H6M12 24H6M12 31H6M42 17h-6M42 24h-6M42 31h-6"/><path class="f" d="M26 15l-7 10h5l-2 8 7-10h-5z"/>',
   Y1:'<rect class="s" x="16" y="7" width="16" height="32" rx="3"/><path d="M20 13h8M20 19h8M20 25h8M20 39v4M28 39v4"/>',
   Y2:'<circle cx="24" cy="24" r="16"/><path class="f" d="M24 24V8a16 16 0 0 1 16 16z"/>',
   Y3:'<rect class="s" x="6" y="12" width="36" height="24" rx="4"/><circle cx="18" cy="24" r="6"/><circle class="f" cx="18" cy="24" r="1.8"/><path d="M30 20h7M30 28h7"/>',
   Y4:'<rect class="s" x="8" y="7" width="32" height="10" rx="2"/><rect class="s" x="8" y="19" width="32" height="10" rx="2"/><rect class="s" x="8" y="31" width="32" height="10" rx="2"/><circle class="f" cx="34" cy="12" r="1.8"/><circle class="f" cx="34" cy="24" r="1.8"/><circle class="f" cx="34" cy="36" r="1.8"/>',
+  Y6:'<rect class="s" x="10" y="5" width="28" height="38" rx="3"/><path d="M10 15h28M10 25h28M10 35h28M24 10h9M24 20h9M24 30h9"/><circle class="f" cx="16" cy="10" r="1.8"/><circle class="f" cx="16" cy="20" r="1.8"/><circle class="f" cx="16" cy="30" r="1.8"/>',
+  Y7:'<rect class="s" x="4" y="14" width="12" height="28" rx="2"/><rect class="s" x="18" y="8" width="12" height="34" rx="2"/><rect class="s" x="32" y="14" width="12" height="28" rx="2"/><path d="M7 22h6M7 30h6M21 16h6M21 24h6M21 32h6M35 22h6M35 30h6"/>',
   Y5:'<rect class="s" x="6" y="6" width="36" height="36" rx="5"/><circle cx="24" cy="24" r="10"/><path d="M24 14v20M14 24h20"/><circle class="f" cx="24" cy="24" r="3"/>',
   Q1:'<path class="s" d="M12 6h17l7 7v12l-5 4 4 5-3 8H12z"/><path d="M17 20h9M17 26h6"/>',
   Q2:'<rect class="s" x="8" y="8" width="32" height="32" rx="3"/><path d="M8 18h14M26 18h14M8 28h8M22 28h18" stroke-dasharray="4 3"/><path class="f" d="M18 12h6v4h-6zM28 32h6v4h-6z"/>',
@@ -1073,6 +1081,8 @@ const P={
   Z1:'<circle cx="20" cy="24" r="12"/><circle cx="20" cy="24" r="3"/><path d="M36 18c3 3 3 9 0 12M41 14c5 5 5 15 0 20"/>',
   Z2:'<circle cx="24" cy="24" r="15"/><circle cx="19" cy="21" r="1.6"/><circle cx="29" cy="21" r="1.6"/><path d="M18 29c3 3 9 3 12 0"/>',
   Z3:'<rect class="s" x="12" y="12" width="24" height="24" rx="3"/><path d="M16 8v4M24 8v4M32 8v4M16 36v4M24 36v4M32 36v4M24 18v12M18 24h12"/>',
+  Z5:'<circle class="s" cx="24" cy="26" r="15"/><path d="M24 5v15"/><path d="M17 28l5 5 9-10"/>',
+  Z6:'<rect class="s" x="8" y="13" width="32" height="24" rx="4"/><path class="f" d="M24 32c-6-4-8-7-8-10a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-2 6-8 10z"/><path d="M16 42h16M24 5v4M14 7l2 3M34 7l-2 3"/>',
   Z4:'<rect class="s" x="8" y="16" width="32" height="22" rx="4"/><circle cx="24" cy="27" r="6"/><path d="M24 6v5M13 9l3 3M35 9l-3 3"/>',
   J1:'<rect class="s" x="6" y="22" width="26" height="8" rx="4" transform="rotate(-40 19 26)"/><path d="M29 17l11-10"/><path d="M40 3v4M44 7h-4M37 4l3 3"/>',
   A5:'<rect class="s" x="7" y="14" width="34" height="26" rx="4"/><path d="M18 14v-4h12v4"/><path d="M24 20v14M17 27h14" stroke-width="3.2"/>',
@@ -1402,15 +1412,16 @@ const unlocked=i=>{const q=PEOPLE[i];return q.aug?!!S.stall&&S.level>=(q.from||0
 // Screen patients (v0.294): from the storeroom on they come through the pirated feed and ask for what the screen-work sources make.
 // The more of those sources the clinic has, the more of the queue they take, up to DIGI.max: most of Act 2's patients live on screens.
 const DIG_CH=['N','X','Y'];
-const DIGI={base:.3,per:.1,max:.6,rig:.34,two:.45};   // two: chance a screen patient needs a second thing
+const DIGI={base:.3,per:.1,max:.6,rig:.34,two:.45,deep:10,three:.4,lo:[[12,5],[10,4],[8,3],[0,2]]};   // deep (v0.498): from this level a screen patient always needs at least two different things, a third at odds `three`, and crafted things weigh more; lo: [from level, smallest tier asked for]   // two: chance a screen patient needs a second thing
 const hasGen=g=>S.board.some(x=>x&&x.id===g&&!x.cryo)||S.locker.includes(g);
 const digOdds=()=>S.net?Math.min(DIGI.max,DIGI.base+DIGI.per*DIG_CH.filter(c=>hasGen('g'+c)).length):DIGI.rig;
 function digPool(){
   const pool=[];
-  DIG_CH.forEach(c=>{if(!hasGen('g'+c))return;const top=Math.max(1,...Object.keys(S.seen).filter(k=>k[0]===c).map(tier)),lo=Math.min(maxT(c),S.level>=BIG_ASK?3:2),hi=Math.max(lo,Math.min(maxT(c),top+1));
-    for(let t=lo;t<=hi;t++)pool.push([c+t,[0,0,3,2.4,1.4,.7][t]])});
-  if(S.rig)RIG.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,[0,3,2.5,1.6,1][tier(r.out)]])});
-  if(S.burn)COOKS.gZ.list.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,COOK_ASK.dig])});   // fixes from the Breadboard (v0.385)
+  const deep=S.level>=DIGI.deep,base=DIGI.lo.find(r=>S.level>=r[0])[1];
+  DIG_CH.forEach(c=>{if(!hasGen('g'+c))return;const top=Math.max(1,...Object.keys(S.seen).filter(k=>k[0]===c).map(tier)),lo=Math.min(maxT(c),base),hi=Math.min(maxT(c),Math.max(lo+(deep?1:0),top+1));
+    for(let t=lo;t<=hi;t++)pool.push([c+t,(deep?[2.4,2.4,1,.5,.3,.2]:[3,2.4,1.4,.7,.4,.3])[t-lo]])});   // deep: the smallest tier and the one above it are the usual asks, higher ones turn up now and then
+  if(S.rig)RIG.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,[0,3,2.5,1.6,1][tier(r.out)]*(deep?1.5:1)])});
+  if(S.burn)COOKS.gZ.list.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,COOK_ASK.dig*(deep?1.5:1)])});   // fixes from the Breadboard (v0.385)
   const lately={};(S.recent||[]).forEach((r,k)=>r.s.split('+').forEach(n=>{lately[n]=Math.max(lately[n]||0,k<3?1:.5)}));S.orders.filter(Boolean).forEach(x=>x.need.forEach(n=>{lately[n]=1}));
   pool.forEach(e=>{if(lately[e[0]])e[1]*=lately[e[0]]===1?.2:.5});
   return pool;
@@ -1476,6 +1487,7 @@ function rollOrder(){
       need.slice().forEach(n=>{if(S.level<BIG_ASK&&!spec(n)&&tier(n)<=3&&Math.random()<.25&&need.length<4)need.push(n)});
       if(S.level>=5&&need.length===1&&!spec(need[0])&&tier(need[0])<=4){let b=wpick(tp);for(let k=0;k<6&&b===need[0];k++)b=wpick(tp);need.push(b)}   // from level 5, nobody asks for one small thing (v0.329)
       addPair(need);   // two of the same, more often from level 6 (v0.397)
+      if(S.level>=DIGI.deep){const more=()=>{let b=wpick(tp);for(let k=0;k<8&&need.includes(b);k++)b=wpick(tp);if(!need.includes(b)&&need.length<4)need.push(b)};if(new Set(need).size<2)more();if(new Set(need).size<3&&Math.random()<DIGI.three)more()}   // v0.498
       }
       const said=(sp||Math.random()<.7)&&tasteLine(p,need);
       o={p,t:said||(sp?SHOW.lines[Math.floor(Math.random()*SHOW.lines.length)]:l[Math.floor(Math.random()*l.length)]),need,bonus:null};if(sp)o.show=1;
