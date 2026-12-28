@@ -717,7 +717,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.483';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.484';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -854,7 +854,7 @@ const PEOPLE=[
   {n:'Ox',aug:1,io:6,from:7,img:'ox-anim.webp',cut:1,s:'#5A3825',h:'#1A1012',st:2,c:'#C9A86A',imp:'arm',intro:'Mama says you won’t ask about the knuckles. I don’t fight anymore. I wash her pots.',l:['Dropped a stockpot on my foot. The pot’s fine.','The knuckles still clench when I sleep.']},
   {n:'Quilt',aug:1,io:7,from:7,img:'quilt-anim.webp',cut:1,s:'#E0AC69',h:'#9FF3E6',st:4,c:'#9CFFB0',imp:'eye',intro:'I usually stitch myself up. Mama saw my last job and sent me to you instead.',l:['Found a new part. Not sure it’s mine. Can you make it mine?','More patch than person these days. Patch me anyway.']},
   {n:'Vex',aug:1,io:8,from:8,s:'#C68642',h:'#C77DFF',st:1,c:'#C77DFF',imp:'visor',intro:'Mama doesn’t trust me. She trusts you, so here I am. My voicebox keeps saying things I didn’t.',l:['I sell secrets. Today I’m buying a repair.','My voicebox whispered your name last night. I never told it your name.']},
-  {n:'Sergeant Kade',aug:1,io:9,from:9,s:'#8D5524',h:'#3B3B55',st:2,c:'#FF6B4D',imp:'eye',intro:'Twelve years of corporate security. The contract ended, and now the company wants its arm back. Mama says you don’t report anything.',l:['The arm still salutes when a drone flies over.','Another lease notice came. Third one this week.']},
+  {n:'Sergeant Kade',sn:'Sgt. Kade',aug:1,io:9,from:9,img:'kade-anim.webp',cut:1,s:'#8D5524',h:'#3B3B55',st:2,c:'#FF6B4D',imp:'eye',intro:'Twelve years of corporate security. The contract ended, and now the company wants its arm back. Mama says you don’t report anything.',l:['The arm still salutes when a drone flies over.','Another lease notice came. Third one this week.']},
   {n:'Rook',aug:1,io:10,from:9,s:'#F1C27D',h:'#1B1030',st:0,c:'#5BE8FF',imp:'eye',intro:'Kade was my sergeant. My targeting eye won’t stop picking targets. It picked you twice on the way in.',l:['I counted every exit in this room. Twice. Sorry.','The eye tags the rats now. It used to tag people.']},
   {n:'Warden',aug:1,io:11,from:10,s:'#E0AC69',h:'#CFCFE0',st:0,c:'#A9B4FF',imp:'visor',intro:'I watch Mama’s back door at night. Nobody gets past me. Nobody’s tried. Yet.',l:['Stood guard nine hours. The knees noticed.','Used to guard a prison. Now I guard soup. Better company.']}
 ];
@@ -2882,7 +2882,7 @@ function renderOrders(m){
     const needs=uniq.map(n=>{const q=qty(o,n),h=Math.min(q,m[n]||0);return `<button class="cneed${h>=q?' have':''}${q>1?' multi':''}" data-need="${n}" style="--c:${colOf(n)}" aria-label="${q>1?q+' ':''}${nameOf(n)}, ${h} of ${q} on the board"><span class="cnew">${S.seen[n]?'':'New'}</span>${n===firstNew&&!ok?'<i class="tfing"></i>':''}${icon(n)}${isGen(n)||spec(n)?'':`<span class="pips">${'<i></i>'.repeat(tier(n))}</span>`}<span class="ccnt">${h}/${q}</span></button>`}).join('');
     const check=ok?`<button class="treat" data-treat aria-label="Treat ${p.n}">${(S.treats||0)<TREAT_HINTS?'<i class="tfing"></i>':''}</button>`:'';
     const foot=`<div class="cfoot"><span>${GEAR}+${o.xp}</span><span>${CHIP}+${o.r}</span>${o.bonus?`<span>${icon(o.bonus)}</span>`:''}</div>`;
-    return `<div class="cust${ok?' ok':''}${uniq.length>1?' two':''}${o.show?' show':''}@@" role="group" aria-label="${p.n}: ${o.t.replace(/"/g,'&quot;')}"><div class="cname" aria-hidden="true">${p.n}</div><div class="cpor">${portrait(p,o.p)}</div><div class="cside"><div class="cneeds">${needs}</div>${check}</div>${foot}</div>`;
+    return `<div class="cust${ok?' ok':''}${uniq.length>1?' two':''}${o.show?' show':''}@@" role="group" aria-label="${p.n}: ${o.t.replace(/"/g,'&quot;')}"><div class="cname" aria-hidden="true">${p.sn||p.n}</div><div class="cpor">${portrait(p,o.p)}</div><div class="cside"><div class="cneeds">${needs}</div>${check}</div>${foot}</div>`;
   });
   // a card is only rebuilt when its own markup changes, so the animated portraits aren't reloaded on every tap
   if(moved&&cardH.length===H.length&&$o.children.length===H.length&&new Set(keys).size===keys.length&&keys.every(k=>cardH.some(c=>c.k===k))){
