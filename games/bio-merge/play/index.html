@@ -718,7 +718,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.492';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.493';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -736,7 +736,7 @@ const CH={
   Z:{name:'Wired Fixes',col:'#7DF9C8',items:['Voice Restore','Face Rebuild','Memory Graft','Full Restore']},   // wired up on the Breadboard for screen patients (v0.385; was the Burner until v0.420); never merged
   W:{name:'Dog Treats',col:'#FFC861',pet:'dog',items:['Kibble','Chew Bone','Jerky Strip','Marrow Bone','Stew Tin']},      // the Outlet's rare drops: only dogs ask for these
   P:{name:'Cat Treats',col:'#9FF3E6',pet:'cat',items:['Fish Flake','Fish Tin','Cream Dish','Smoked Eel','Cat Feast']},     // ... and only cats for these
-  R:{name:'Cat Repairs',col:'#9CFFB0',items:['Whisker Relay','Paw Actuator','Tail Gyro','Nine-Life Core']},   // only Meewa needs these: the Whisker Relay is built at the Synth Bench, the rest are coolant + chrome dragged together (see RECIPES)
+  R:{name:'Cat Repairs',col:'#9CFFB0',items:['Whisker Relay','Paw Actuator','Tail Gyro','Nine-Life Core']},   // only Meewa needs these: the Whisker Relay and Tail Gyro are built at the Synth Bench, the other two are coolant + chrome dragged together (see RECIPES)
   B:{name:'Bio',col:'#7CFF8A',items:['Cell Sample','Petri Culture','Skin Patch','Muscle Weave','Nerve Mesh','Neural Cluster']},   // Neural Cluster: a placeholder top tier (v0.314)
   O:{name:'Organs',col:'#7CFF8A',items:['Bio-Heart']},   // built at the Synth Bench, never merged (was B6 until v0.314)
   L:{name:'Synth Fluid',col:'#FF5CF0',items:['Synth Drop','Plasma Pack','Clot Gel','Stem Infusion','Living Fluid','Ichor']},          // the Incubator's second line (v0.296)
@@ -763,7 +763,7 @@ const raresOf=G=>G.rare||[];          // a source's rare drops: [{ch: chain, p: 
 // Organs (v0.298) are made at the Synth Bench from several parts, not dragged together: the Bionic Hand and Night-Eye moved there,
 // and the Bio-Heart (O1) is built there; two Nerve Meshes merge into a Neural Cluster. Synth fluid and wiring go into them.
 const RECIPES=[['B3','C2','A1'],['V3','C3','A2'],
-  ['K3','C4','R2'],['K4','C5','R3'],['K5','C6','R4']];   // R: Meewa's repairs, one per coolant tier; the first, the Whisker Relay, is built at the Synth Bench (v0.430)
+  ['K3','C4','R2'],['K5','C6','R4']];   // R: Meewa's repairs, one per coolant tier; the Whisker Relay (v0.430) and the Tail Gyro (v0.493) are built at the Synth Bench
 const BENCH=[
   {out:'A5',lv:4,t:75,e:5,in:['A1','V3','C3']},
   {out:'A3',lv:4,t:90,in:['B4','C3','H2']},          // Bionic Hand: muscle, a servo, copper coil
@@ -771,6 +771,7 @@ const BENCH=[
   {out:'A4',lv:5,t:120,in:['C4','B5','L2']},         // Night-Eye: lens, nerve, plasma
   {out:'O1',lv:6,t:180,in:['B5','L4','V5','H3']},    // Bio-Heart: nerve, stem infusion, elixir, cable loom
   {out:'A6',lv:6,t:105,in:['B4','V4','L3','H2']},    // Synth Lung
+  {out:'R3',lv:7,t:180,in:['R2','K4','C5','H3']},    // Tail Gyro (v0.493; was Frost Core + Neural Jack dragged together): a Paw Actuator to move it, frost core, neural jack, cable loom
   {out:'A7',lv:7,t:150,in:['B5','C5','V5','A2']},
   {out:'A8',lv:9,t:195,in:['O1','C6','V6','A6']},
   {out:'A9',lv:12,t:240,in:['A3','A4','A7','A8']}
@@ -916,7 +917,7 @@ const BIO=[
 // Energy pacing (v0.332). web: the fast demo. slow: the planned Android pacing, switched on from the Testing section to feel the real curve.
 // regen: ms per point of energy; treat: energy per patient treated; gift: multiplier on level-up, clinic-build and Bio-upgrade energy.
 // times (v0.338): station timers in seconds under Android pacing, by what is being made (bench and rig) or loaded (defrag). Anything not listed keeps its web time.
-const PACE={web:{regen:REGEN,treat:2,gift:1,times:{}},slow:{regen:120000,treat:1,gift:.5,times:{O1:300,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540}}};
+const PACE={web:{regen:REGEN,treat:2,gift:1,times:{}},slow:{regen:120000,treat:1,gift:.5,times:{O1:300,R3:330,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540}}};
 const SLOW_KEY='biomerge.test.slow';
 let slowPace=false;try{slowPace=localStorage.getItem(SLOW_KEY)==='1'}catch(e){}
 const pace=()=>slowPace?PACE.slow:PACE.web,eGift=n=>Math.max(1,Math.round(n*pace().gift));
@@ -1530,7 +1531,7 @@ const MEEWA={who:6,visits:[   // every visit needs a Cat Repair (CH.R) plus high
   {gap:20,lv:4,req:'bench',need:['R1','V4'],pay:1.5,e:5, t:'Mrrp. (Her chrome leg is grinding. She has something in her mouth.)',f:'She drops a sealed part at your feet, still in its Tenderwoven wrap: factory stock from the corporation that made you, the only kind that truly fits. Where a cat gets it, you decide not to ask.'},
   {gap:35,need:['R1','C4','V4'],pay:2,e:8, t:'Mrow. (One ear is torn and the wiring shows. She is sitting on something.)',f:'Something heavy clanks onto the tarp. Tenderwoven casing, serial filed off. She has been somewhere with locked doors.'},
   {gap:50,need:['R2','B4','V5'],req:'gB',pay:2.5,e:10,t:'Mrrp. (Scorch marks down her flank. She will not say from what.)',f:'She smells of smoke and has a part wedged under her collar. Whatever burned, she got this out first.'},
-  {gap:70,need:['R3','B5','V5'],req:'bench',lv:5,pay:3,e:15,t:'Mrow. (Her green eye flickers, goes dark, and comes back.)',f:'The part is too big to carry, so she rolled it here, block by block. She watches you pick it up as if checking your work.'},
+  {gap:70,need:['R3','B5','V5'],req:'bench',lv:7,pay:3,e:15,t:'Mrow. (Her green eye flickers, goes dark, and comes back.)',f:'The part is too big to carry, so she rolled it here, block by block. She watches you pick it up as if checking your work.'},
   {gap:90,need:['R3','B5','V6'],req:'gB',src:'gX',pay:3.5,e:20,t:'Mrrp. (She is limping on three legs and purring anyway.)',f:'A courier drone lies in pieces by the bins. Meewa sits on the part it was carrying and washes a paw.'},
   {gap:120,need:['R4','O1','V6'],req:'gB',src:'gY',pay:4,e:25,t:'Mrow. (Half her casing is gone. She walked here like that.)',f:'She sets it down gently, which she has never done before. It is warm. She stays close while you look at it.'}]};
 function meewaDue(busy){            // her next visit, once she has been away long enough and Bio has no part waiting
@@ -3395,7 +3396,7 @@ function book(){
   if(S.rig)h+=ladder('D','');
   if(S.net)DIG_CH.filter(c=>hasGen('g'+c)||Object.keys(S.seen).some(k=>k[0]===c)).forEach(c=>{h+=ladder(c,' · from the '+GEN['g'+c].name)});   // Act 2's screen work
   h+=`<h3 style="color:${CH.A.col}">Augment recipes</h3>`+RECIPES.filter(r=>r[2][0]==='A').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
-  if(S.seen.K1||S.orders.some(o=>o&&o.mw!=null))h+=`<h3 style="color:${CH.R.col}">Meewa’s repairs</h3>`+BENCH.filter(r=>r.out[0]==='R').map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('')+(BENCH.some(r=>r.out[0]==='R')?'<p class="mute" style="margin:2px 0 6px">The Whisker Relay is built at the Synth Bench. The others are dragged together.</p>':'')+RECIPES.filter(r=>r[2][0]==='R').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
+  if(S.seen.K1||S.orders.some(o=>o&&o.mw!=null))h+=`<h3 style="color:${CH.R.col}">Meewa’s repairs</h3>`+BENCH.filter(r=>r.out[0]==='R').map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('')+(BENCH.some(r=>r.out[0]==='R')?'<p class="mute" style="margin:2px 0 6px">The Whisker Relay and Tail Gyro are built at the Synth Bench. The others are dragged together.</p>':'')+RECIPES.filter(r=>r[2][0]==='R').map(r=>recRow(r[2],[r[0],r[1]],S.rec[r[2]]||S.hint[r[2]]||S.scan)).join('');
   if(S.bench)h+=`<h3 style="color:${CH.A.col}">Synth Bench procedures: augments and organs</h3>`+BENCH.filter(r=>r.out[0]!=='R').map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('');
   Object.keys(COOKS).forEach(g=>{const C=COOKS[g];if(C.on())h+=`<h3 style="color:${colOf(g)}">${C.book}</h3>`+C.list.map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('')});
   if(S.rig)h+=`<h3 style="color:${CH.M.col}">Training Rig programs</h3>`+RIG.map(r=>recRow(r.out,r.in,S.rec[r.out]||S.hint[r.out]||S.scan,S.level<r.lv?r.lv:0)).join('');
