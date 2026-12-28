@@ -70,7 +70,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .drip{animation:drip 1.4s ease-in infinite}
 .blink{animation:blink 1.6s steps(2) infinite}
 .scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
-.scene .bg.room{object-position:center 14%}
+.scene .bg.room{object-position:center 30%}
 #order{position:absolute;inset:0;display:flex;align-items:flex-end;gap:14px;padding:0 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 10px;pointer-events:none}
 #order::-webkit-scrollbar{display:none}
 #order::after{content:'';flex:none;width:1px}   /* keeps the right-hand padding when scrolled to the end */
@@ -743,7 +743,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.509';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.510';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2909,7 +2909,7 @@ const ROOF_TASK=TASKS.findIndex((T,k)=>k>5&&T.ch);
 const placeNow=()=>S.net&&S.task<=ROOF_TASK?'room':'street';
 let scenePlace='';
 function sceneSVG(){
-  if(placeNow()==='room')return '<img class="bg room" src="storeroom.jpg" alt="" draggable="false">';
+  if(placeNow()==='room')return '<img class="bg room" src="storeroom2.jpg" alt="" draggable="false">';
   let r='';for(let k=0;k<44;k++){const x=(hash(k+1)*400).toFixed(1),y=hash(k+50)*220;r+=`<path d="M${x} ${(y-220).toFixed(1)}l-3 12M${x} ${y.toFixed(1)}l-3 12"/>`}
   return `<img class="bg" src="street-loop.jpg" alt="" draggable="false"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="rain" stroke="#9FB0FF" stroke-opacity=".22" stroke-width="1">${r}</g></svg>`;
 }
