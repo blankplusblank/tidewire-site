@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.503';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.504';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -771,7 +771,7 @@ const CH={
   // Act 2 (v0.294): the storeroom's screen work. Bio never jacks in; a pirated feed reaches a monitor, and screen patients need these.
   N:{name:Tx("Bandwidth"),col:'#5BE8FF',items:[Tx("Static Burst"),Tx("Carrier Wave"),Tx("Clean Channel"),Tx("Wideband"),Tx("Backbone"),Tx("Dark Fiber"),Tx("Ghost Trunk")]},   // Signal Splitter
   X:{name:Tx("Patches"),col:'#B6FF5B',items:[Tx("Snippet"),Tx("Hotfix"),Tx("Patch"),Tx("Update"),Tx("Firmware"),Tx("Kernel"),Tx("Source Tree")]},                         // Code Mill
-  Y:{name:Tx("Memory"),col:'#8FB8FF',items:[Tx("Cache"),Tx("Sector"),Tx("Drive"),Tx("Array"),Tx("Vault"),Tx("Mainframe"),Tx("Cold Site")]},                                // Server Stack
+  Y:{name:Tx("Memory"),col:'#8FB8FF',items:[Tx("Cache"),Tx("Sector"),Tx("Drive"),Tx("Array"),Tx("Vault"),Tx("GPU Cluster"),Tx("Cold Site")]},                                // Server Stack
   Q:{name:Tx("Corrupted Files"),col:'#FF4D6D',junk:1,items:[Tx("Corrupt Fragment"),Tx("Corrupt Block"),Tx("Corrupt Image")]}         // rare drop; nobody asks for these: the Defrag Station mends them into memory
 };
 const GEN={gV:{name:Tx("Chem Rack"),ch:'V',rare:[{ch:'K',p:.13,lv:3}]},   // rare: about one tap in eight gives the second chain, from level 3
@@ -841,7 +841,7 @@ gZ:{name:Tx("Breadboard"),verb:Tx("Wiring"),head:Tx("Fixes"),book:Tx("Breadboard
   {out:'Z3',lv:9,t:110,in:['X4','N4','Y3'],who:'dig'},    // Memory Graft: for one that has forgotten its owner
   {out:'Z4',lv:11,t:180,in:['X5','N5','Y4'],who:'dig'},   // Full Restore
   {out:'Z5',lv:10,t:240,in:['Z1','Z2','N5'],who:'dig'},   // Clean Boot (v0.498): a voice and a face wired into one self that starts up whole. Built from two earlier fixes
-  {out:'Z6',lv:12,t:300,in:['Z4','X6','Y6'],who:'dig'}    // Second Life (v0.498): a full restore with a kernel of its own and a mainframe to live on
+  {out:'Z6',lv:12,t:300,in:['Z4','X6','Y6'],who:'dig'}    // Second Life (v0.498): a full restore with a kernel of its own and a GPU cluster to live on
 ]}};
 const burnDue=()=>!S.burn&&!!S.net&&hasGen('gX')&&hasGen('gY');   // the collector's breadboard turns up once the Code Mill and the Server Stack are in
 // ---------- Drone courier (v0.391) ----------
