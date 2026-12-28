@@ -70,6 +70,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .drip{animation:drip 1.4s ease-in infinite}
 .blink{animation:blink 1.6s steps(2) infinite}
 .scene .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%}
+.scene .bg.room{object-position:center 14%}
 #order{position:absolute;inset:0;display:flex;align-items:flex-end;gap:14px;padding:0 10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 10px;pointer-events:none}
 #order::-webkit-scrollbar{display:none}
 #order::after{content:'';flex:none;width:1px}   /* keeps the right-hand padding when scrolled to the end */
@@ -742,7 +743,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.508';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.509';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -2903,7 +2904,12 @@ function hint(id){
   toast(msg);
 }
 
+// v0.509: where the clinic is. The storeroom from the move into it until the move up to the roof; the street before (and after, until the roof has art)
+const ROOF_TASK=TASKS.findIndex((T,k)=>k>5&&T.ch);
+const placeNow=()=>S.net&&S.task<=ROOF_TASK?'room':'street';
+let scenePlace='';
 function sceneSVG(){
+  if(placeNow()==='room')return '<img class="bg room" src="storeroom.jpg" alt="" draggable="false">';
   let r='';for(let k=0;k<44;k++){const x=(hash(k+1)*400).toFixed(1),y=hash(k+50)*220;r+=`<path d="M${x} ${(y-220).toFixed(1)}l-3 12M${x} ${y.toFixed(1)}l-3 12"/>`}
   return `<img class="bg" src="street-loop.jpg" alt="" draggable="false"><svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="rain" stroke="#9FB0FF" stroke-opacity=".22" stroke-width="1">${r}</g></svg>`;
 }
@@ -2928,7 +2934,7 @@ function renderHUD(){
   cb.classList.toggle('bio',!!S.f.t&&bioCan());   // a dot when Bio can take something off the board
   $('lockCount').textContent=S.locker.length+'/'+lockCap();
 }
-function renderScene(){if(sceneTask<0){$('sceneArt').innerHTML=sceneSVG();sceneTask=1}}
+function renderScene(){const w=placeNow();if(sceneTask<0||w!==scenePlace){$('sceneArt').innerHTML=sceneSVG();sceneTask=1;scenePlace=w}}
 // the street behind the cards is a still frame: a looping video cost too much on phones
 // v0.489: how far in each item's art starts beside its dots, as % of the icon, so the dots sit against the art. Measure again when an item's art changes.
 const PIPX={V1:21,V2:34,V3:22,V4:13,V5:16,V6:19,V7:17,C1:36,C2:3,C4:2,C5:18,C6:6,C7:16,K1:19,K2:2,K3:3,K4:24,K5:14,F1:10,F2:2,U2:5,U4:14,U5:14,U6:1,J1:33,Z1:12,Z2:12,Z3:12,Z4:14,W1:3,W2:2,W3:2,W4:2,W5:2,P1:2,P2:2,P3:2,P4:14,P5:8,R1:10,R2:17,R3:16,R4:1,B1:9,B3:3,B4:2,B5:12,B6:6,O1:16,L1:22,L2:28,L3:22,L4:25,L5:10,L6:12,H1:16,H2:12,H4:4,A1:12,A2:3,A3:6,A7:8,A8:18,A9:33,D1:10,D2:14,D3:5,D4:7,D5:2,D6:3,M1:2,M2:14,M3:14,M4:6,N1:9,N2:5,N3:4,N4:4,N5:4,X1:19,X2:6,X3:5,X4:5,X5:5,Y1:3,Y2:21,Y3:3,Y4:3,Y5:16,Q1:3,Q2:22,Q3:3,N6:2,Y6:4};
