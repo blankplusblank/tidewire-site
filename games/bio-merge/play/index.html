@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.505';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.506';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -890,7 +890,7 @@ const PEOPLE=[
   {n:'Vex',aug:1,io:8,from:8,s:'#C68642',h:'#C77DFF',st:1,c:'#C77DFF',imp:'visor',intro:Tx("Mama doesn’t trust me. She trusts you, so here I am. My voicebox keeps saying things I didn’t."),l:[Tx("I sell secrets. Today I’m buying a repair."),Tx("My voicebox whispered your name last night. I never told it your name.")]},
   {n:'Sergeant Kade',sn:'Sgt. Kade',aug:1,io:9,from:9,img:'kade-anim.webp',cut:1,s:'#8D5524',h:'#3B3B55',st:2,c:'#FF6B4D',imp:'eye',intro:Tx("Twelve years of corporate security. The contract ended, and now the company wants its arm back. Mama says you don’t report anything."),l:[Tx("The arm still salutes when a drone flies over."),Tx("Another lease notice came. Third one this week.")]},
   {n:'Rook',aug:1,io:10,from:9,img:'rook-anim2.webp',cut:1,s:'#F1C27D',h:'#1B1030',st:0,c:'#5BE8FF',imp:'eye',intro:Tx("Kade was my sergeant. My targeting eye won’t stop picking targets. It picked you twice on the way in."),l:[Tx("I counted every exit in this room. Twice. Sorry."),Tx("The eye tags the rats now. It used to tag people.")]},
-  {n:'Warden',aug:1,io:11,from:10,s:'#E0AC69',h:'#CFCFE0',st:0,c:'#A9B4FF',imp:'visor',intro:Tx("I watch Mama’s back door at night. Nobody gets past me. Nobody’s tried. Yet."),l:[Tx("Stood guard nine hours. The knees noticed."),Tx("Used to guard a prison. Now I guard soup. Better company.")]}
+  {n:'Warden',aug:1,io:11,from:10,img:'warden-anim.webp',cut:1,s:'#E0AC69',h:'#CFCFE0',st:0,c:'#A9B4FF',imp:'visor',intro:Tx("I watch Mama’s back door at night. Nobody gets past me. Nobody’s tried. Yet."),l:[Tx("Stood guard nine hours. The knees noticed."),Tx("Used to guard a prison. Now I guard soup. Better company.")]}
 ];
 const JAKEY=PEOPLE.findIndex(p=>p.n==='Jakey'),isPet=i=>!!(PEOPLE[i].dog||(PEOPLE[i].cat&&PEOPLE[i].n!=='Meewa'));
 const PET={odds:.22,wound:.35,       // how often a free slot goes to a dog or cat once their treats have dropped; how often they also need a vial or a patch
