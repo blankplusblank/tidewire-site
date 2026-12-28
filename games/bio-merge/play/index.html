@@ -176,8 +176,14 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .cell .grg{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg);pointer-events:none;overflow:visible;filter:drop-shadow(0 0 2px rgba(124,255,138,.8))}   /* a resting source filling back up (v0.494) */
 .cell .grg circle{fill:none;stroke-width:2.6}.cell .grg .gpt{stroke:rgba(124,255,138,.18)}.cell .grg .gpf{stroke:var(--b);stroke-linecap:round;transition:stroke-dasharray 1s linear}
 .board .cell.grest .ic,.board .cell.grest .ic.img{filter:grayscale(.9) brightness(.95) opacity(.6)}
-.cell .gch{right:-2px;bottom:-2px;width:44%;height:50%;filter:drop-shadow(0 0 3px rgba(124,255,138,.9));animation:gchb 1.8s ease-in-out infinite}.cell .gch svg{width:100%;height:100%}
-.cell .gch rect[class]{fill:#7CFF8A;opacity:0;animation:gchf 1.8s steps(1) infinite}.cell .gch rect.c2{animation-name:gchf2}.cell .gch rect.c3{animation-name:gchf3}
+.cell .gwk{right:-2px;bottom:-2px;width:44%;height:44%;filter:drop-shadow(0 0 3px rgba(91,232,255,.9))}.cell .gwk svg{width:100%;height:100%;overflow:visible}
+.cell .gwk ellipse{fill:none;stroke-width:1.5}.cell .gwk .wq{stroke:#5BE8FF;opacity:.55}
+.cell .gwk .wm{stroke:#FF5FD2;transform-box:fill-box;transform-origin:center;animation:gwks 1.1s cubic-bezier(.37,0,.63,1) infinite alternate;animation-delay:var(--ph,0s)}
+.cell .gwk .w2{animation-delay:calc(var(--ph,0s) - .367s);stroke:#B9F6FF}.cell .gwk .w3{animation-delay:calc(var(--ph,0s) - .733s)}
+@keyframes gwks{from{transform:scaleX(1)}to{transform:scaleX(-1)}}
+@media (prefers-reduced-motion:reduce){.cell .gwk .w2{transform:scaleX(.5)}.cell .gwk .w3{transform:scaleX(.1)}}
+.cell .gch{right:-2px;bottom:-2px;width:44%;height:50%;filter:drop-shadow(0 0 3px rgba(124,255,138,.9));animation:gchb 1.8s ease-in-out infinite;animation-delay:var(--ph,0s)}.cell .gch svg{width:100%;height:100%}
+.cell .gch rect[class]{fill:#7CFF8A;opacity:0;animation:gchf 1.8s steps(1) infinite;animation-delay:var(--ph,0s)}.cell .gch rect.c2{animation-name:gchf2}.cell .gch rect.c3{animation-name:gchf3}
 @keyframes gchf{0%{opacity:0}12%{opacity:1}92%{opacity:0}}@keyframes gchf2{0%{opacity:0}38%{opacity:1}92%{opacity:0}}@keyframes gchf3{0%{opacity:0}64%{opacity:1}92%{opacity:0}}
 @keyframes gchb{0%,60%{transform:scale(1)}72%{transform:scale(1.16)}86%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.cell .gch rect[class]{opacity:1}}.cell.glo .gb .bolt{filter:hue-rotate(-78deg) saturate(1.4) brightness(1.25)}
@@ -726,7 +732,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.495';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.496';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -3014,7 +3020,8 @@ function renderBoard(){
     if(x.seal)gb=ring(100-Math.max(0,(x.seal-Date.now())/(GENUP.seal*1000))*100);
     const rest=genRest(x);if(rest){c+=' grest';gb=`<svg class="grg" viewBox="0 0 40 40" aria-hidden="true"><circle class="gpt" cx="20" cy="20" r="18"/><circle class="gpf" cx="20" cy="20" r="18" stroke-dasharray="${ringDash(100-genLeft(x)/pace().rest*100)}"/></svg>`}
     else if(isGen(x.id)&&genUp(x.id)&&!x.cryo&&x.q!==undefined&&capOn()&&genNow(x)<=genCap(x)*GENCAP.low)c+=' glo';   // nearly out: its battery turns amber
-    gb+=rest?CHG:batt;
+    const working=!x.cryo&&((x.id==='gS'&&!!S.benchJob)||(x.id==='gT'&&!!S.rigJob&&!rigState().done)||(!!COOKS[x.id]&&!!ck(x.id).job)||(x.id==='gQ'&&!!S.defrag&&!dfDone()));
+    gb+=rest?CHG():working?WORK():batt;
     if(x.lv>1)gb+=`<span class="glv">${x.lv}</span>`;
     const tk=!x.cryo&&!x.seal&&need.has(x.id)?'<span class="tick">✓</span>':'';
     return `<button class="${c}" data-i="${i}" style="--c:${colOf(x.id)}" aria-label="${x.cryo?'Cryo-sealed ':x.seal?'Vacuum-sealed ':''}${nameOf(x.id)}">${icon(x.id)}${pips}${gb}${tk}${sb}${bub}</button>`;
@@ -3053,7 +3060,9 @@ function placeHand(){
   $hand.className='hand '+mode;$hand.hidden=false;
 }
 // v0.495: a resting source wears a battery that fills cell by cell, then starts again (our own take on the genre's two turning arrows)
-const CHG='<span class="gb gch"><svg viewBox="0 0 24 30" aria-hidden="true"><rect x="8.5" y="1" width="7" height="3.4" rx="1" fill="#7CFF8A"/><rect x="2.2" y="4" width="19.6" height="24.6" rx="3.6" fill="#0B0820" stroke="#7CFF8A" stroke-width="2.2"/><rect class="c1" x="5.6" y="20.6" width="12.8" height="5" rx="1"/><rect class="c2" x="5.6" y="13.8" width="12.8" height="5" rx="1"/><rect class="c3" x="5.6" y="7" width="12.8" height="5" rx="1"/></svg></span>';
+const CHG=()=>'<span class="gb gch" style="--ph:-'+Date.now()%1800+'ms"><svg viewBox="0 0 24 30" aria-hidden="true"><rect x="8.5" y="1" width="7" height="3.4" rx="1" fill="#7CFF8A"/><rect x="2.2" y="4" width="19.6" height="24.6" rx="3.6" fill="#0B0820" stroke="#7CFF8A" stroke-width="2.2"/><rect class="c1" x="5.6" y="20.6" width="12.8" height="5" rx="1"/><rect class="c2" x="5.6" y="13.8" width="12.8" height="5" rx="1"/><rect class="c3" x="5.6" y="7" width="12.8" height="5" rx="1"/></svg></span>';
+// v0.496: a station that is cooking wears a small wireframe ball that turns in 3D (our take on the genre's two turning arrows)
+const WORK=()=>'<span class="gb gwk" style="--ph:-'+Date.now()%2200+'ms"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#0B0820" stroke="#5BE8FF" stroke-width="1.8"/><g transform="rotate(-22 12 12)"><ellipse class="wq" cx="12" cy="12" rx="10" ry="3.6"/><ellipse class="wm" cx="12" cy="12" rx="9" ry="9.6"/><ellipse class="wm w2" cx="12" cy="12" rx="9" ry="9.6"/><ellipse class="wm w3" cx="12" cy="12" rx="9" ry="9.6"/></g></svg></span>';
 const RING_C=2*Math.PI*18;          // neon progress ring on the bench cell
 const ringDash=p=>`${(RING_C*Math.min(100,p)/100).toFixed(2)} ${RING_C.toFixed(2)}`;
 const ring=p=>`<svg class="prog" viewBox="0 0 40 40" aria-hidden="true"><circle class="pt" cx="20" cy="20" r="18"/><circle class="pf" cx="20" cy="20" r="18" stroke-dasharray="${ringDash(p)}"/></svg>`;
