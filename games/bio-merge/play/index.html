@@ -742,7 +742,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.499';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.500';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -869,7 +869,7 @@ const PEOPLE=[
   {n:'Hearth',dig:1,face:4,img:'hearth-anim2.webp',cut:1,c:'#FFB36B',l:[Tx("They moved out in March. I still dim the lights at nine."),Tx("The thermostat is set for four people. There is no one to tell.")]},   // was Sir Aldric until v0.294
   {n:'Tomas',dig:1,face:3,img:'tomas-anim2.webp',cut:1,c:'#9FF3E6',l:[Tx("I’m a backup. Whoever I was never came back for me."),Tx("There’s a gap where a summer should be.")]}
   // Dogs: only ever want dog treats. Jakey is the first, and he stays. (d: what each one is, for the portraits still to come)
-  ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1},{n:'Maple',dog:1,c:'#FF9E6B',d:Tx("large mountain cur")},{n:'Charlie',dog:1,c:'#7FD1FF',d:Tx("larger Jack Russell")},
+  ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1},{n:'Maple',dog:1,c:'#FF9E6B',d:Tx("large mountain cur"),img:'maple-anim.webp',cut:1,wide:1,up:1},{n:'Charlie',dog:1,c:'#7FD1FF',d:Tx("larger Jack Russell")},
   {n:'Maddie',dog:1,c:'#FFB36B',d:Tx("orange short-nosed mutt")},{n:'Ella',dog:1,c:'#C9B8FF',d:Tx("treeing walker hound")},
   // Alley cats: only ever want cat treats. Meewa is a cat too, but she keeps her own schedule
   {n:'Da-Da',cat:1,c:'#D8DCE8',d:Tx("white and grey mix"),img:'dada-anim.webp',cut:1,wide:1,up:1},{n:'Ley-a',cat:1,c:'#B9C2D6',d:Tx("white and grey mix"),img:'leya-anim.webp',cut:1,wide:1},{n:'Arrietty',cat:1,c:'#9AA3B5',d:'grey'},
