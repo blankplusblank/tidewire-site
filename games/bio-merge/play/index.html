@@ -743,7 +743,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.512';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.513';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1437,7 +1437,7 @@ function digPool(){
   if(S.burn)COOKS.gZ.list.forEach(r=>{if(S.level>=r.lv&&canAsk(r.out))pool.push([r.out,COOK_ASK.dig*(deep?1.5:1)])});   // fixes from the Breadboard (v0.385)
   const lately={};(S.recent||[]).forEach((r,k)=>r.s.split('+').forEach(n=>{lately[n]=Math.max(lately[n]||0,k<3?1:.5)}));S.orders.filter(Boolean).forEach(x=>x.need.forEach(n=>{lately[n]=1}));
   pool.forEach(e=>{if(lately[e[0]])e[1]*=lately[e[0]]===1?.2:.5});
-  return pool;
+  return dropOutgrown(pool);
 }
 const met=i=>!!(S.met&&S.met[i]);
 function meet(i){if(!S.met)S.met={};if(!S.met[i]){S.met[i]=1;S.lastIntro=S.treats||0}}
@@ -1477,7 +1477,20 @@ function tasteLine(p,need){const T=tasteOf(p);if(!T||!T.say)return null;for(cons
 // of a list. It pays SHOW.pay times as much (SHOW.xp for XP) and gets a glowing card. Never on a first visit or a story visit.
 const SHOW={lv:6,odds:.12,pay:1.6,xp:1.3,lines:[Tx("I need the real thing this time. Can you build it?"), Tx("Skip the parts. I need it whole."), Tx("Word is you can make this. Can you?")]};
 const crafted=id=>'UAZM'.includes(id[0]);
-function showpiece(pool){if(S.level<SHOW.lv||Math.random()>=SHOW.odds)return null;const c=pool.filter(e=>crafted(e[0])&&e[1]>0);return c.length?wpick(c):null}
+// Outgrown builds (v0.513): crafted things used to stay in the pool for good, so a level 10 special could be a Nerve Mesh (two small things dragged
+// together). Each row is [from level, least value a crafted thing needs to be asked for at all, least value to be a special or an order on its own].
+// Anything that unlocked within the last CRAFT_NEW levels can still be asked for, but it doesn't get to be a special below the line.
+const CRAFT_LO=[[12,90,170],[10,60,120],[8,40,80],[6,0,40],[0,0,0]],CRAFT_NEW=2;
+const craftLo=()=>CRAFT_LO.find(r=>S.level>=r[0]);
+const craftLv=id=>(benchOf(id)||rigOf(id)||cookOf(id)||{lv:0}).lv;
+const outgrown=id=>spec(id)&&value(id)<craftLo()[1]&&S.level-craftLv(id)>=CRAFT_NEW;
+const bigBuild=id=>spec(id)&&value(id)>=craftLo()[2];
+const dropOutgrown=pool=>{const k=pool.filter(e=>!outgrown(e[0]));return k.length?k:pool};
+function showpiece(pool){if(S.level<SHOW.lv||Math.random()>=SHOW.odds)return null;const c=pool.filter(e=>crafted(e[0])&&bigBuild(e[0])&&e[1]>0);return c.length?wpick(c):null}
+// A special already waiting in an older save moves up to a build that fits the level, unless the player has the thing made already
+S.orders.forEach(o=>{if(!o||!o.show||o.need.length!==1||bigBuild(o.need[0]))return;const was=o.need[0];if(S.board.some(x=>x&&x.id===was)||S.locker.includes(was))return;
+  const dig=!!PEOPLE[o.p].dig,ids=(dig?[...RIG,...COOKS.gZ.list]:[...BENCH,...COOKS.gH.list.filter(r=>r.who==='aug'&&PEOPLE[o.p].aug)]).filter(r=>crafted(r.out)&&S.level>=r.lv&&canAsk(r.out)&&bigBuild(r.out)).map(r=>r.out).sort((a,b)=>value(a)-value(b));
+  if(!ids.length)return;o.need=[ids[0]];S.hint[ids[0]]=1;o.r=Math.round(value(ids[0])*(1+.1*(S.payX||0))*SHOW.pay);o.xp=Math.round(xpOf(ids[0])*(1+.1*(S.xpX||0))*SHOW.xp)});
 function rollOrder(){
   let o;
   const busy=S.orders.filter(Boolean).map(x=>x.p);   // nobody is ever in the row twice
@@ -1533,7 +1546,7 @@ function rollOrder(){
     let free=cand.filter(i=>met(i)&&!away.includes(i));if(!free.length)free=cand.filter(met);
     const p=nw!==null?nw:free.length?free[Math.floor(Math.random()*free.length)]:(cand[0]??2),lines=p===6?CAT:PEOPLE[p].l&&Math.random()<.5?PEOPLE[p].l:LINES,first=!met(p);meet(p);
     const eats=!!PEOPLE[p].aug;       // only the augmented humans eat: the androids have no use for noodles
-    const chains=S.gB?['V','C','B']:['V','C'],top=topTier(),pool=[];
+    const chains=S.gB?['V','C','B']:['V','C'],top=topTier();let pool=[];
     const alts=Object.values(GEN).filter(G=>G.alt&&altOn(G)&&hasGen(Object.keys(GEN).find(g=>GEN[g]===G))).map(G=>G.alt.ch);   // second lines: a patient asks first, then the source starts making it
     const L=S.level,hard=L>=5||!!(S.bench&&S.seen.A5),lo=c=>Math.min(maxT(c),L>=BIG_ASK?4:hard?3:2),hi=c=>Math.max(lo(c)+(hard?1:0),Math.min(maxT(c),top+1));   // hard: level 5, or as soon as the first Field Kit is built   // the easiest thing a patient asks for rises with level
     chains.forEach(c=>{for(let t=lo(c);t<=hi(c);t++)if(!spec(c+t))pool.push([c+t,hard?[0,0,0,2,3,2.5,1.5,.8][t]:[0,0,3,3,2,1,.5,.3][t]])});
@@ -1545,6 +1558,7 @@ function rollOrder(){
     if(S.gB)RECIPES.forEach(r=>{if(r[2][0]==='A'&&canAsk(r[2]))pool.push([r[2],1.2])});
     if(S.hot&&eats)COOKS.gH.list.forEach(r=>{if(r.who==='aug'&&S.level>=r.lv&&canAsk(r.out))pool.push([r.out,COOK_ASK.aug])});   // Induction Burner dishes for the netrunners (v0.384)
     if(S.gB&&S.bench)BENCH.forEach(r=>{if(r.out[0]!=='R'&&S.level>=r.lv&&canAsk(r.out))pool.push([r.out,.8])});   // never the cat repairs: only Meewa asks for those (v0.507)
+    pool=dropOutgrown(pool);
     const lately={};(S.recent||[]).forEach((r,k)=>r.s.split('+').forEach(n=>{lately[n]=Math.max(lately[n]||0,k<3?1:.5)}));S.orders.filter(Boolean).forEach(x=>x.need.forEach(n=>{lately[n]=1}));
     pool.forEach(e=>{if(lately[e[0]])e[1]*=lately[e[0]]===1?.15:.45});     // variety: what was just asked for, or is being asked for now, rarely comes straight back
     const TT=tasteOf(p);if(TT)pool.forEach(e=>{e[1]*=TT.likes[e[0]]||TT.likes[e[0][0]]||1});   // what this patient cares about weighs more (v0.428)
@@ -1552,7 +1566,7 @@ function rollOrder(){
     const need=[sp||wpick(pool)];
     if(!sp){
     const easy=n=>!spec(n)&&tier(n)<=(L>=9?5:4);   // v0.329: tier 4 counts as easy too, so 'just an eye' never comes alone from level 5
-    const lone=hard?easy(need[0]):L>=3&&!spec(need[0])&&tier(need[0])<=2;   // v0.339: from level 3 nobody asks for one tier 1-2 item on its own; from level 5, nothing up to tier 4
+    const lone=hard?easy(need[0])||(spec(need[0])&&!bigBuild(need[0])):L>=3&&!spec(need[0])&&tier(need[0])<=2;   // v0.339: from level 3 nobody asks for one tier 1-2 item on its own; from level 5, nothing up to tier 4
     if(Math.random()<(hard?.65:.4)||lone){let b=wpick(pool);for(let k=0;k<6&&b===need[0];k++)b=wpick(pool);if(b!==need[0])need.push(b);else if(lone)need.push(b)}   // from level 5, a lone easy item always comes with a second (a second of the same if nothing else turns up)
     need.slice().forEach(n=>{if(spec(n))return;                      // multiples: the rare chain usually comes in twos and threes, ordinary low items sometimes do
       const t=tier(n),rare=rareOf(n[0]),r=Math.random();let q=1;
