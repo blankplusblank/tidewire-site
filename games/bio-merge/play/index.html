@@ -743,7 +743,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.511';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.512';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -830,7 +830,7 @@ const COOKS={gH:{name:Tx("Induction Burner"),verb:Tx("Cooking"),head:Tx("Dishes"
   {out:'U3',lv:7,t:25,in:['P2','V4'],who:'cat'},         // Tonic Tin: glow tonic in a fish tin, the same trick for cats
   {out:'U4',lv:8,t:60,in:['F2','V4','H2'],who:'aug'},    // Iron Noodles: for a graft that won't take (glow tonic replaced the clot gel in v0.395)
   {out:'U5',lv:9,t:75,in:['W4','V5','F1'],who:'dog'},    // Marrow Broth
-  {out:'U6',lv:9,t:90,in:['F4','V5','K2'],who:'aug'}     // Night Shift Box: for a netrunner who hasn't slept in days
+  {out:'U6',lv:9,t:90,in:['F5','V5','K2'],who:'aug'}     // Night Shift Box (a Feast Tray since v0.512, was a Meal Box): for a netrunner who hasn't slept in days
 ]},
 // The Breadboard (was the Burner until v0.420, renamed so it no longer clashes with the Induction Burner): the collector's breadboard rig.
 // A patch, bandwidth and memory are wired in; one fix the feed can carry to a screen patient comes out.
@@ -1326,6 +1326,7 @@ if(!S.v3){                          // older saves: crates become visible frozen
 let lastCust='';
 S.benchLoad=S.benchLoad||[];S.rigLoad=S.rigLoad||[];S.ck=S.ck||{};Object.keys(COOKS).forEach(g=>{S.ck[g]=S.ck[g]||{load:[],job:null,ready:null}});S.fix=S.fix||{};S.bio=S.bio||{k:0,got:{}};
 S.orders.forEach(o=>{if(o&&o.t)o.t=o.t.replace('(He ',Tx("(She ")).replace(Tx("(His "),Tx("(Her ")).replace(Tx(" his fur"),Tx(" her fur")).replace(Tx("chasing Glitch"),Tx("chasing Meewa"))});
+{const c=ck('gH');if(c&&c.load&&c.load.includes('F4'))c.load=c.load.map(n=>n==='F4'?'F5':n)}   // v0.512: a Meal Box already on the burner becomes the Feast Tray the recipe now takes
 S.orders.forEach(o=>{if(o&&o.need&&PEOPLE[o.p]&&PEOPLE[o.p].n!=='Meewa'&&o.need.some(n=>n[0]==='R')){o.need=o.need.filter(n=>n[0]!=='R');if(!o.need.length)o.need=['V4']}});   // v0.507: older saves can hold a person asking for a cat repair; that item is dropped, the pay stays
 S.hint=S.hint||{};BENCH.forEach(r=>{if(S.level>=r.lv)S.hint[r.out]=1});S.orders.forEach(o=>o&&o.need.forEach(n=>{if(spec(n))S.hint[n]=1}));RIG.forEach(r=>{if(S.level>=r.lv)S.hint[r.out]=1});
 
