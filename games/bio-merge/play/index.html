@@ -173,6 +173,10 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .cell.gen{border-color:color-mix(in srgb,var(--c) 55%,#2A2160)}
 .cell .gb{position:absolute;right:0;bottom:0;width:40%;height:40%}
 .cell .gb .bolt{width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.cell .grg{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg);pointer-events:none;overflow:visible;filter:drop-shadow(0 0 2px rgba(124,255,138,.8))}   /* a resting source filling back up (v0.494) */
+.cell .grg circle{fill:none;stroke-width:2.6}.cell .grg .gpt{stroke:rgba(124,255,138,.18)}.cell .grg .gpf{stroke:var(--b);stroke-linecap:round;transition:stroke-dasharray 1s linear}
+.board .cell.grest .ic,.board .cell.grest .ic.img{filter:grayscale(.9) brightness(.95) opacity(.6)}
+.cell.grest .gb .bolt{filter:grayscale(1) brightness(.6)}.cell.glo .gb .bolt{filter:hue-rotate(-78deg) saturate(1.4) brightness(1.25)}
 .cell .prog{position:absolute;inset:4%;width:92%;height:92%;transform:rotate(-90deg);pointer-events:none;overflow:visible;filter:drop-shadow(0 0 2px rgba(255,79,216,.85))}
 .cell .prog circle{fill:none;stroke-width:2.4}
 .cell .prog .pt{stroke:rgba(255,79,216,.16)}
@@ -718,7 +722,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.493';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.494';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -758,6 +762,12 @@ const GEN={gV:{name:'Chem Rack',ch:'V',rare:[{ch:'K',p:.13,lv:3}]},   // rare: a
 // t2: chance a tap gives a tier 2 item; bonus: chance a tap also makes a second item, which arrives vacuum sealed for `seal` seconds (open early for `open` shards).
 const GENUP={max:5,seal:60,open:2,kinds:['gV','gC','gB','gF','gD','gN','gX','gY'],lv:[null,{t2:.12,bonus:0},{t2:.22,bonus:0},{t2:.32,bonus:0},{t2:.36,bonus:.2},{t2:.4,bonus:.3}]};
 const genUp=id=>GENUP.kinds.includes(id);
+// Source charge (v0.494): a source makes cap[level-1] items, then rests until it is full again. Until it is empty it also tops itself up slowly at the same rate.
+// It never disappears. Two of a kind means two charges; merging them gives a bigger one, full. Shards recharge a resting source at once.
+// from: the first level it applies (the opening levels and the guided lessons are never cut short); how long a full rest takes is PACE.rest.
+const GENCAP={cap:[24,32,40,50,60],from:3,low:.25,cost:5};
+// Spare sources (v0.331, more of them since v0.494): every SPARE.lvEvery-th level from SPARE.lvFrom, and every SUPPLY.genEvery-th corporate crate.
+const SPARE={lvFrom:4,lvEvery:2};
 const STALL_LV=5;                       // Mama's Outlet arrives at this level
 const raresOf=G=>G.rare||[];          // a source's rare drops: [{ch: chain, p: chance per tap, lv: from this level}]
 // Organs (v0.298) are made at the Synth Bench from several parts, not dragged together: the Bionic Hand and Night-Eye moved there,
@@ -917,7 +927,7 @@ const BIO=[
 // Energy pacing (v0.332). web: the fast demo. slow: the planned Android pacing, switched on from the Testing section to feel the real curve.
 // regen: ms per point of energy; treat: energy per patient treated; gift: multiplier on level-up, clinic-build and Bio-upgrade energy.
 // times (v0.338): station timers in seconds under Android pacing, by what is being made (bench and rig) or loaded (defrag). Anything not listed keeps its web time.
-const PACE={web:{regen:REGEN,treat:2,gift:1,times:{}},slow:{regen:120000,treat:1,gift:.5,times:{O1:300,R3:330,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540}}};
+const PACE={web:{regen:REGEN,rest:300000,treat:2,gift:1,times:{}},slow:{regen:120000,rest:1200000,treat:1,gift:.5,times:{O1:300,R3:330,A7:360,A8:480,A9:600,M1:120,M2:180,M3:240,M4:360,Q1:120,Q2:180,Q3:300,U1:90,U2:75,U3:75,U4:180,U5:240,U6:300,Z1:120,Z2:210,Z3:330,Z4:540}}};
 const SLOW_KEY='biomerge.test.slow';
 let slowPace=false;try{slowPace=localStorage.getItem(SLOW_KEY)==='1'}catch(e){}
 const pace=()=>slowPace?PACE.slow:PACE.web,eGift=n=>Math.max(1,Math.round(n*pace().gift));
@@ -1888,13 +1898,52 @@ function benchDoneSound(){
 }
 const mergeNote=id=>popNote(id[0]==='A'?7:tier(id)-2);
 function discover(id){if(!S.seen[id]){S.seen[id]=1;toast('New supply: '+nameOf(id))}}
+const capOn=()=>S.level>=GENCAP.from&&(!S.walk||S.walk==='done')&&!(S.bench&&S.gB&&!S.btut&&!S.seen.A5);   // off during the walkthrough and until the guided Field Kit is made
+const genCap=x=>GENCAP.cap[Math.min(GENUP.max,x.lv||1)-1];
+function genNow(x,now=Date.now()){    // charge left in a source, brought up to date. x.q: charge, x.qt: when it was last counted, x.rs: resting. A source with none of these is full
+  const cap=genCap(x);if(x.q===undefined)return cap;
+  if(now<x.qt)x.qt=now;
+  const step=pace().rest/cap,n=Math.floor((now-x.qt)/step);
+  if(n>0){x.q+=n;x.qt+=n*step}
+  if(x.q>=cap){delete x.q;delete x.qt;delete x.rs;return cap}
+  return x.q;
+}
+const genRest=x=>!!x&&!x.cryo&&genUp(x.id)&&x.q!==undefined&&(genNow(x),!!x.rs)&&capOn();
+const genLeft=x=>x.q===undefined?0:Math.max(0,(genCap(x)-x.q)*pace().rest/genCap(x)-(Date.now()-x.qt));   // ms until it is full
+const genCost=x=>Math.max(1,Math.ceil(genLeft(x)/pace().rest*GENCAP.cost));
+const genDry=g=>{const L=S.board.filter((x,i)=>x&&x.id===g&&live(i));return L.length>0&&L.every(genRest)};    // every one of this kind on the board is resting
+function useCharge(x){
+  if(!capOn()||!genUp(x.id))return;
+  const q=genNow(x);if(x.q===undefined)x.qt=Date.now();
+  x.q=q-1;if(x.q<=0){x.q=0;x.rs=1;x.qt=Date.now();if(!coach('drained'))toast(nameOf(x.id)+' is out of charge. It is recharging now.')}
+}
+function chargeGen(){                // shards bring a resting source straight back
+  const x=S.board[sel];if(!genRest(x))return;const c=genCost(x);if(S.shards<c)return;
+  S.shards-=c;delete x.q;delete x.qt;delete x.rs;pop=sel;genSnd();coachDone('drained');toast(nameOf(x.id)+' is fully charged.');render();save();
+}
+function spareGen(){                 // which source a spare should be: one you own, can still upgrade, and have put the least into
+  let best=null,lo=1e9;
+  GENUP.kinds.forEach(g=>{const L=S.board.filter(x=>x&&x.id===g&&!x.cryo).map(x=>x.lv||1);if(!L.length||Math.max(...L)>=GENUP.max)return;
+    const n=L.reduce((t,l)=>t+2**(l-1),0)+S.locker.filter(id=>id===g).length;if(n<lo){lo=n;best=g}});
+  return best;
+}
+setInterval(()=>{                    // keeps the rings and the countdown of resting sources moving, and wakes the ones that are full
+  if(!S||!S.board||(drag&&drag.on))return;let woke='';
+  S.board.forEach((x,i)=>{if(!x||!x.rs||!genUp(x.id))return;
+    genNow(x);if(!x.rs){woke=x.id;pop=i;return}
+    const f=$b.children[i]&&$b.children[i].querySelector('.grg .gpf');if(f)f.setAttribute('stroke-dasharray',ringDash(100-genLeft(x)/pace().rest*100));
+    if(i===sel){const t=document.getElementById('gtime'),b=document.getElementById('gcost');if(t)t.textContent=fmt(genLeft(x));if(b){b.textContent=genCost(x);$('genBtn').disabled=S.shards<genCost(x)}}});
+  if(woke){toast(nameOf(woke)+' is fully charged.');render();save()}
+},1000);
 function spawn(i){
   regen();
+  if(genRest(S.board[i])){if(!coach('drained'))toast(nameOf(S.board[i].id)+' is recharging. Full in '+fmt(genLeft(S.board[i]))+'.');render();return}
   if(S.energy<1){if(!S.freeE){mamaGift();return}if(!coach('energy'))toast('Out of energy. Tap the energy bar to refill.');return}
   const t=nearestFree(i);
   if(t<0){if(!coach('full'))toast('Board full. Merge, store or recycle something.');return}
   S.energy--;
   if(GEN[S.board[i].id].bench)return;
+  useCharge(S.board[i]);
   syncWant();
   const G=GEN[S.board[i].id],R=raresOf(G).find(R=>S.level>=R.lv&&(S.want[R.ch]||CH[R.ch].junk)&&Math.random()<R.p),lucky=!!R,first=lucky&&!S.seen[R.ch+'1']&&!S.seen[R.ch+'2'];
   const A=!lucky&&altLive(G)&&Math.random()<G.alt.p?G.alt.ch:null;
@@ -2495,6 +2544,7 @@ function treat(k){
     if(!S.rig&&S.level>=RIG_LV){unlockRig();extra+=' New station: the Training Rig, and a Data Tap to feed it. Merge two Raw Logs into a Clean Record, and someone on a screen will come asking for a mind.'}
     const nr=RIG.filter(r=>ups.includes(r.lv)&&r.lv>RIG_LV);nr.forEach(r=>{S.hint[r.out]=1});if(nr.length)extra+=' New training program: '+nr.map(r=>nameOf(r.out)).join(', ')+'.';
     const np=BENCH.filter(r=>ups.includes(r.lv)&&r.lv>4);np.forEach(r=>{S.hint[r.out]=1});if(np.length)extra+=' New procedure: '+np.map(r=>nameOf(r.out)).join(', ')+'.';
+    ups.filter(l=>l>=SPARE.lvFrom&&(l-SPARE.lvFrom)%SPARE.lvEvery===0).forEach(()=>{const g=spareGen();if(g){placeGen(g,1);extra+=' Bonus: a spare '+nameOf(g)+'. Keep it for more taps, or merge two of the same level to upgrade.'}});
     zs.forEach(z=>z.cells.forEach(i=>opened.add(i)));
     levelMsg=`<h2>Level up!</h2><div class="genart lvart"><i class="genburst"></i><i class="genglow"></i><span class="lvhex" aria-label="Level ${S.level}">${S.level}</span></div><div class="lvrw" aria-label="+${5*ups.length} shards and +${eGift(10)*ups.length} energy"><span style="color:#FF8FD8" data-fly="s">+${5*ups.length}${ESHARD}</span><span style="color:#4BFF6B" data-fly="e">+${eGift(10)*ups.length}${EBOLT}</span></div><p>${zs.length?' The smog has lifted over a new part of the board. Merge a match onto its frozen supplies to thaw them, and double-tap the prize to collect it.':''}${extra}</p><button class="go" data-close>Nice</button>`;
   }
@@ -2638,13 +2688,13 @@ function packAfterGift(){
 // Meewa steals them from the company, but she is never seen bringing one: it is just there at the door, seal cut, paw prints in the dust.
 // It holds energy and tokens, and every few crates some shards. Collecting sends them straight up to their counters (v0.284; they used to land on the board).
 // Each drop asks for one more patient than the last, up to SUPPLY.max.
-const SUPPLY={first:5,step:1,max:8,cell:15,credits:30,perCrate:10,shardsEvery:2,shards:3,wait:2400,hold:900,fromLv:5,genEvery:3};   // fromLv: the first crate turns up at this level, once the basics have sunk in   // hold: ms the rewards card ignores taps, so a tap already on its way doesn't count
+const SUPPLY={first:5,step:1,max:8,cell:15,credits:30,perCrate:10,shardsEvery:2,shards:3,wait:2400,hold:900,fromLv:5,genEvery:2};   // fromLv: the first crate turns up at this level, once the basics have sunk in   // hold: ms the rewards card ignores taps, so a tap already on its way doesn't count
 const CRATE_IMG='<img class="crimg" src="crate.webp" alt="" draggable="false">';   // the corporate crate's picture (v0.315)
 const SUPPLY_SVG='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 11l12-6 12 6v12l-12 6-12-6z" fill="#1E1546" stroke="#5BE8FF" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 11l12 6 12-6M16 17v12" fill="none" stroke="#5BE8FF" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 8l12 6v5" fill="none" stroke="#FF5FD2" stroke-width="1.8" stroke-linecap="round"/><path d="M7.5 19.5l5 2.5" stroke="#FF5FD2" stroke-width="1.5" stroke-linecap="round"/></svg>';
 const crateNeed=()=>Math.min(SUPPLY.max,SUPPLY.first+SUPPLY.step*(S.crate.k||0));
 const crateLoot=()=>{const k=S.crate.k||0,L=[['e',SUPPLY.cell],['c',SUPPLY.credits+SUPPLY.perCrate*k]];if((k+1)%SUPPLY.shardsEvery===0)L.push(['s',SUPPLY.shards]);const g=crateGen(k);if(g)L.push(['g',g]);return L};
-function crateGen(k){                // every SUPPLY.genEvery-th crate holds a spare source: one you own that can still go up a level
-  if((k+1)%SUPPLY.genEvery)return null;
+function crateGen(k){                // every SUPPLY.genEvery-th crate, starting with the first, holds a spare source: one you own that can still go up a level
+  if(k%SUPPLY.genEvery)return null;
   const c=GENUP.kinds.filter(g=>{const l=S.board.filter(x=>x&&x.id===g&&!x.cryo).map(x=>x.lv||1);return l.length&&Math.max(...l)<GENUP.max});
   return c.length?c[Math.floor(k/SUPPLY.genEvery)%c.length]:null;
 }
@@ -2668,7 +2718,7 @@ function crateSheet(){
   if(!crateOn())return;
   if(S.crate.ready){crateAt=0;crateShow();return}
   const left=crateNeed()-S.crate.c;
-  openModal(`<div class="gencard supply"><div class="genk">Corporate crate</div><h2>${S.crate.c} / ${crateNeed()}</h2><div class="genart"><i class="genglow"></i><span class="genic">${CRATE_IMG}</span></div><p>Treat ${left} more patient${left===1?'':'s'} and the next one turns up at the door. Inside: a battery cell and tokens, and every ${SUPPLY.shardsEvery===2?'second':SUPPLY.shardsEvery+'th'} crate some shards.</p><button class="go" data-close>Got it</button></div>`);
+  openModal(`<div class="gencard supply"><div class="genk">Corporate crate</div><h2>${S.crate.c} / ${crateNeed()}</h2><div class="genart"><i class="genglow"></i><span class="genic">${CRATE_IMG}</span></div><p>Treat ${left} more patient${left===1?'':'s'} and the next one turns up at the door. Inside: a battery cell and tokens, plus a spare source or some shards.</p><button class="go" data-close>Got it</button></div>`);
 }
 function crateShow(){
   if(!S.crate.ready||Date.now()<crateAt||levelMsg||!$m.hidden||!$('title').hidden||!$('intro').hidden)return;
@@ -2683,7 +2733,7 @@ function openCrate(){
   if(!S.crate.ready)return;
   const L=crateLoot(),R=[...$m.querySelectorAll('.crow span')].map(e=>e.getBoundingClientRect());
   S.crate={k:(S.crate.k||0)+1,c:0,ready:0};crateWas=0;
-  L.forEach(([k,n])=>{if(k==='e')S.energy+=n;else if(k==='s')S.shards+=n;else if(k==='g'){placeGen(n,1);toast('Spare '+nameOf(n)+'. Drag it onto your other one to upgrade it.')}else S.credits+=n});   // energy can go past full, as with a level-up
+  L.forEach(([k,n])=>{if(k==='e')S.energy+=n;else if(k==='s')S.shards+=n;else if(k==='g'){placeGen(n,1);toast('Spare '+nameOf(n)+'. Keep it for more taps, or merge two of the same level to upgrade.')}else S.credits+=n});   // energy can go past full, as with a level-up
   closeModal();
   // each reward flies from where the card showed it; the counters wait and count up as it lands
   L.forEach(([k,n],j)=>{const r=R[j],from=r&&{left:r.left,top:r.top,width:r.width,height:r.height};if(!from)return;
@@ -2752,6 +2802,7 @@ function stepFor(id,m){
   }
   const c=id[0],t=tier(id);
   if(c==='B'&&!S.gB){const T=TASKS[S.task];return S.task<=1?(S.task===1?(S.credits>=T.c?'Needs the Incubator. Tap Clinic to wire it up.':'Needs the Incubator: '+(T.c-S.credits)+' more tokens.'):'Needs the Incubator. Do the first Clinic build.'):'You need the Incubator.'}
+  if(t===1&&genDry(gen(c)))return 'The '+GEN[gen(c)].name+' is recharging. It makes '+nameOf(id)+'s again when its ring is full.';
   if(t===1&&rareOf(c)&&onBoard(gen(c)))return 'Keep tapping the '+GEN[gen(c)].name+'. '+nameOf(id)+' is a rare drop.';
   if(t===1&&isAlt(c)&&onBoard(gen(c)))return 'Keep tapping the '+GEN[gen(c)].name+'. It makes '+CH[c].name.toLowerCase()+' too.';
   if(t===1)return onBoard(gen(c))?'Tap the '+GEN[gen(c)].name+' for a '+nameOf(id)+'.':'Take the '+GEN[gen(c)].name+' out of the locker.';
@@ -2957,6 +3008,8 @@ function renderBoard(){
     if(COOKS[x.id]&&!x.cryo){const s=ck(x.id);if(s.ready){gb=`<span class="bready">${icon(s.ready)}</span>`;c+=' ready'}else if(s.job)gb=ring(cookState(x.id).p);else if(s.load.length)gb=`<span class="bload">${'<i></i>'.repeat(s.load.length)}</span>`}
     if(x.id==='gQ'&&S.defrag){if(dfDone()){gb=`<span class="bready">${icon(S.defrag.out)}</span>`;c+=' ready'}else gb=ring(dfPct())}
     if(x.seal)gb=ring(100-Math.max(0,(x.seal-Date.now())/(GENUP.seal*1000))*100);
+    const rest=genRest(x);if(rest){c+=' grest';gb=`<svg class="grg" viewBox="0 0 40 40" aria-hidden="true"><circle class="gpt" cx="20" cy="20" r="18"/><circle class="gpf" cx="20" cy="20" r="18" stroke-dasharray="${ringDash(100-genLeft(x)/pace().rest*100)}"/></svg>`}
+    else if(isGen(x.id)&&genUp(x.id)&&!x.cryo&&x.q!==undefined&&capOn()&&genNow(x)<=genCap(x)*GENCAP.low)c+=' glo';   // nearly out: its battery turns amber
     gb+=batt;
     if(x.lv>1)gb+=`<span class="glv">${x.lv}</span>`;
     const tk=!x.cryo&&!x.seal&&need.has(x.id)?'<span class="tick">✓</span>':'';
@@ -3047,7 +3100,8 @@ function renderInfo(){
   else if(sel>=0&&x&&COOKS[x.id]&&!x.cryo)h=cookInfo(x.id);
   else if(sel>=0&&x&&x.id==='gT'&&!x.cryo)h=rigInfo();
   else if(sel>=0&&x&&x.id==='gQ'&&!x.cryo)h=defragInfo();
-  else if(sel>=0&&x&&isGen(x.id))h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)} Lv.${x.lv||1}</b><span>Tap to make ${CH[GEN[x.id].ch].name.toLowerCase()}${altLive(GEN[x.id])?' and '+CH[GEN[x.id].alt.ch].name.toLowerCase():''}. 1 energy per tap.${(GENUP.lv[x.lv||1]||{}).bonus?' Sometimes makes a bonus item, vacuum sealed.':''}</span></div>`;
+  else if(sel>=0&&x&&isGen(x.id)&&genRest(x))h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)}</b><span>Full in <u id="gtime" style="text-decoration:none;color:var(--b)">${fmt(genLeft(x))}</u>.</span></div><button class="act" id="genBtn"${S.shards<genCost(x)?' disabled':''} aria-label="Recharge now with shards">Fill <img class="shard sm" src="shard.webp" alt="shards"><span id="gcost">${genCost(x)}</span></button>`;
+  else if(sel>=0&&x&&isGen(x.id))h=`<div class="it"><b style="color:${colOf(x.id)}">${nameOf(x.id)} Lv.${x.lv||1}${genUp(x.id)&&capOn()?` · ${genNow(x)}/${genCap(x)} taps`:''}</b><span>Tap to make ${CH[GEN[x.id].ch].name.toLowerCase()}${altLive(GEN[x.id])?' and '+CH[GEN[x.id].alt.ch].name.toLowerCase():''}. 1 energy per tap.${(GENUP.lv[x.lv||1]||{}).bonus?' Sometimes makes a bonus item, vacuum sealed.':''}</span></div>`;
   else if(sel>=0&&x&&x.id==='J1')h=`<div class="it"><b style="color:${colOf('J1')}">Nano Laser</b><span>Drag it onto a supply to cut it into two of the tier below.</span></div><button class="act" id="sellBtn">Recycle +${COINI}${sellVal('J1')}</button>`;
   else if(sel>=0&&x){
     const nx=x.id[0]==='Q'?'Broken data from the pirated feed. '+(canMerge(x.id)?'Merge two for a bigger piece. ':'')+(hasGen('gQ')?'Drop it on the Defrag Station to mend it into memory.':'It can\u2019t be mended yet. Keep it or recycle it.'):canMerge(x.id)?'Merge two to make '+nameOf(x.id[0]+(tier(x.id)+1))+'.':x.id[0]==='A'?'Augment. Patients pay well for these.':x.id[0]==='R'?'A repair for Meewa. She asks for these when she comes back.':benchOf(x.id)?'An organ, built at the Synth Bench. Patients pay well for it.':x.id[0]==='M'?'A trained mind. Screen patients need these.':isLate(x.id[0]+(tier(x.id)+1))?'Top tier, for now.':'Top tier.';
@@ -3107,6 +3161,7 @@ const TIPS={
   meewa:{at:()=>{const k=S.orders.findIndex(o=>o&&o.mw!=null);return k<0?null:document.querySelectorAll('#order .cust')[k]},t:'Meewa is back from the city. Treat her and she hands over a part for Bio\u2019s next upgrade.'},
   lowbat:{at:()=>$('energy'),t:()=>'Battery low. It refills by 1 every '+everyTxt()+', even with the game closed, and each patient you treat gives '+pace().treat+'. Tap here to top it up with shards, or use a battery cell you saved.'},
   energy:{at:()=>$('energy'),t:()=>'Out of energy. It refills 1 every '+everyTxt()+', even with the game closed. Tap here to refill with shards.'},
+  drained:{at:()=>{const i=S.board.findIndex(genRest);return i<0?null:$b.querySelector('[data-i="'+i+'"]')},t:()=>'This source is out of charge. It fills back up on its own in '+Math.round(pace().rest/60000)+' minutes, even with the game closed. A second one, or a higher level, gives you more taps.'},
   full:{at:()=>$('lockerBtn'),t:'The board is full. Drag items you want to keep onto the cryo locker, or select one and Recycle it.'},
   locker:{at:()=>$('lockerBtn'),t:'Running low on space? Drag items onto the cryo locker to keep them for later. Tap the locker to take them back out.'},
   level:{at:()=>$('lvlBtn'),t:'Treating patients earns XP. Each level clears smog off more of the board and brings new supplies.'},
@@ -3126,7 +3181,7 @@ const TIPS={
 let coachQ=[],coachOn=null;
 // Tips keep their distance (v0.289): after one is dismissed, the next waits TIP_REST so the player can use what they just
 // learned. Tips for a player who is stuck (URGENT) skip the wait.
-const TIP_REST=45000,URGENT=['energy','full','lowbat','lockerneed'];
+const TIP_REST=45000,URGENT=['drained','energy','full','lowbat','lockerneed'];
 let coachRest=0,coachWake=0;
 function coach(k){                  // queue a tip; true if it is new (so the caller can skip its own message)
   if(!S.tips)S.tips={};if(S.tips[k]||!TIPS[k])return false;
@@ -3570,7 +3625,7 @@ $o.addEventListener('click',e=>{
   const n=e.target.closest('[data-need]');if(n){const id=n.dataset.need;S.hint[id]=1;S.peek=S.peek||{};if(!S.peek[id]){S.peek[id]=1;save();renderOrders(counts())}if(coachOn==='recipe')coachDone('recipe');recipeSheet(id)}
 });
 $i.addEventListener('click',e=>{
-  if(e.target.closest('#takeBtn')&&sel>=0)takePrize(sel);else if(e.target.closest('#sellBtn'))sell();else if(e.target.closest('#undoBtn'))unsell();else if(e.target.closest('#thawBtn'))thaw();else if(e.target.closest('#vacBtn'))unseal();else if(e.target.closest('#dfRush'))rushDefrag();else if(e.target.closest('#bookBtn'))book();
+  if(e.target.closest('#takeBtn')&&sel>=0)takePrize(sel);else if(e.target.closest('#sellBtn'))sell();else if(e.target.closest('#undoBtn'))unsell();else if(e.target.closest('#thawBtn'))thaw();else if(e.target.closest('#vacBtn'))unseal();else if(e.target.closest('#genBtn'))chargeGen();else if(e.target.closest('#dfRush'))rushDefrag();else if(e.target.closest('#bookBtn'))book();
   else if(e.target.closest('#rushBtn'))rushBench();else if(e.target.closest('#ejectBtn'))ejectBench();else if(e.target.closest('#collectBtn')&&sel>=0)benchTap(sel);else if(e.target.closest('#playBtn'))startBench();
   else if(e.target.closest('#rTake'))takeRig();else if(e.target.closest('#rSkip'))rushRig();else if(e.target.closest('#rRun'))startRig();else if(e.target.closest('#rEject'))ejectRig();
   else if(e.target.closest('[data-ck]')){const k=e.target.closest('[data-ck]');cookAct(k.dataset.ck,k.dataset.g)}
@@ -3610,7 +3665,7 @@ $m.addEventListener('click',e=>{
   else if(e.target.closest('#refillBtn'))refill();
   else if(e.target.closest('#mamaBtn'))takeMamaGift();
   else if(e.target.closest('#actBtn'))actEnd(ACT_END[0]);
-  else if(e.target.closest('#paceTest')){slowPace=!slowPace;try{localStorage.setItem(SLOW_KEY,slowPace?'1':'0')}catch(err){}S.tick=Date.now();applyPace();renderHUD();levelSheet();toast(slowPace?'Android pacing on: 1 energy every 2 minutes, 1 per patient, half-size energy gifts, longer station timers.':'Web demo pacing on: 1 energy every 20 seconds, short station timers.')}
+  else if(e.target.closest('#paceTest')){slowPace=!slowPace;try{localStorage.setItem(SLOW_KEY,slowPace?'1':'0')}catch(err){}S.tick=Date.now();applyPace();renderHUD();levelSheet();toast(slowPace?'Android pacing on: 1 energy every 2 minutes, 1 per patient, half-size energy gifts, longer station timers, sources take 20 minutes to recharge.':'Web demo pacing on: 1 energy every 20 seconds, short station timers, sources recharge in 5 minutes.')}
   else if(e.target.closest('#packTest')){noPack=!noPack;try{localStorage.setItem(NOPACK_KEY,noPack?'1':'0')}catch(err){}renderOffers();levelSheet();toast(noPack?'Starter Pack hidden. Start a New game to feel the energy curve without it.':'Starter Pack back on, free while testing.')}
   else if(e.target.closest('#crateOpen'))openCrate();
   else if(e.target.closest('[data-buy]'))buy(e.target.closest('[data-buy]').dataset.buy);
