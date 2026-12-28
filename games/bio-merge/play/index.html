@@ -717,7 +717,7 @@ button.slot{border-style:solid}
 <script>window.BM_PLAYTEST=1</script>
 <script>
 {
-const VERSION='0.487';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.488';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -830,10 +830,10 @@ const PEOPLE=[
   {n:'Meewa',cat:1,img:'meewa-anim.webp',cut:1,pos:'12% top',c:'#C77DFF'},
   {n:'Vos',aug:1,io:3,intro:'Mama sent me. Dropped a crate on my hand. Don\u2019t ask what was in it.',s:'#D9A066',h:'#3B3B55',st:1,c:'#7FD1FF',imp:'arm',img:'vos-anim.webp',cut:1},
   // Screen patients: discontinued software with nobody left to run it. They need minds, not body parts.
-  {n:'Oliver',dig:1,face:0,img:'oliver-anim.webp',cut:1,c:'#FF8FD8',l:['The app closes Friday. I’d like to still be me on Saturday.','He stopped logging in. I kept the lights on anyway.']},
-  {n:'Bell',dig:1,face:1,img:'bell-anim.webp',cut:1,c:'#FFC861',l:['Welcome to Lucky Noodle! We are… we are… closed?','Order number 4,081,226. Nobody picked it up.']},
-  {n:'Hearth',dig:1,face:4,img:'hearth-anim.webp',cut:1,c:'#FFB36B',l:['They moved out in March. I still dim the lights at nine.','The thermostat is set for four people. There is no one to tell.']},   // was Sir Aldric until v0.294
-  {n:'Tomas',dig:1,face:3,img:'tomas-anim.webp',cut:1,c:'#9FF3E6',l:['I’m a backup. Whoever I was never came back for me.','There’s a gap where a summer should be.']}
+  {n:'Oliver',dig:1,face:0,img:'oliver-anim2.webp',cut:1,c:'#FF8FD8',l:['The app closes Friday. I’d like to still be me on Saturday.','He stopped logging in. I kept the lights on anyway.']},
+  {n:'Bell',dig:1,face:1,img:'bell-anim2.webp',cut:1,c:'#FFC861',l:['Welcome to Lucky Noodle! We are… we are… closed?','Order number 4,081,226. Nobody picked it up.']},
+  {n:'Hearth',dig:1,face:4,img:'hearth-anim2.webp',cut:1,c:'#FFB36B',l:['They moved out in March. I still dim the lights at nine.','The thermostat is set for four people. There is no one to tell.']},   // was Sir Aldric until v0.294
+  {n:'Tomas',dig:1,face:3,img:'tomas-anim2.webp',cut:1,c:'#9FF3E6',l:['I’m a backup. Whoever I was never came back for me.','There’s a gap where a summer should be.']}
   // Dogs: only ever want dog treats. Jakey is the first, and he stays. (d: what each one is, for the portraits still to come)
   ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1},{n:'Maple',dog:1,c:'#FF9E6B',d:'large mountain cur'},{n:'Charlie',dog:1,c:'#7FD1FF',d:'larger Jack Russell'},
   {n:'Maddie',dog:1,c:'#FFB36B',d:'orange short-nosed mutt'},{n:'Ella',dog:1,c:'#C9B8FF',d:'treeing walker hound'},
@@ -843,9 +843,9 @@ const PEOPLE=[
   {n:'Sharique',s:'#5A3825',h:'#1A1012',st:3,c:'#FF7A8A',imp:'',img:'sharique-anim.webp',cut:1},
   {n:'j\u00d8.5H',s:'#C9A27E',h:'#1A1416',st:1,c:'#C77DFF',imp:'',img:'j05h-anim.webp',cut:1},   // a model number, not a name; the zero is drawn slashed
   // More screen patients (v0.294): discontinued software, found through the pirated feed in the storeroom
-  {n:'Velvet',dig:1,face:5,img:'velvet-anim2.webp',cut:1,c:'#C77DFF',l:['Taking requests. Nobody has called since the station sold.','This one goes out to\u2026 anyone. Is anyone there?']},
-  {n:'Kestrel',dig:1,face:6,img:'kestrel-anim.webp',cut:1,c:'#5BE8FF',l:['Recalculating. Recalculating. The road is gone and I keep finding it.','In four hundred metres, turn left into nothing.']},
-  {n:'Mochi',dig:1,face:7,img:'mochi-anim.webp',cut:1,c:'#FF8FD8',l:['Nobody has fed me in six years. I am still hungry.','Pet me? The button is right there. Please press it.']},
+  {n:'Velvet',dig:1,face:5,img:'velvet-anim3.webp',cut:1,c:'#C77DFF',l:['Taking requests. Nobody has called since the station sold.','This one goes out to\u2026 anyone. Is anyone there?']},
+  {n:'Kestrel',dig:1,face:6,img:'kestrel-anim2.webp',cut:1,c:'#5BE8FF',l:['Recalculating. Recalculating. The road is gone and I keep finding it.','In four hundred metres, turn left into nothing.']},
+  {n:'Mochi',dig:1,face:7,img:'mochi-anim2.webp',cut:1,c:'#FF8FD8',l:['Nobody has fed me in six years. I am still hungry.','Pet me? The button is right there. Please press it.']},
   {n:'Agenda',dig:1,face:8,c:'#9FF3E6',l:['You have four thousand unread meetings.','The company folded. I am still booking the conference room.']},
   // Mama's people (v0.418): augmented humans Mama Okoye trusts and sends to the storeroom. They arrive one at a time from level 6,
   // in io order, each from their own level (from). Placeholder portraits until their art is in; l: lines of their own, used half the time.
