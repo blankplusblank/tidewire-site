@@ -463,6 +463,7 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .drone{position:fixed;left:0;top:0;width:128px;height:74px;z-index:60;pointer-events:none;filter:drop-shadow(0 0 8px rgba(91,232,255,.45))}.drone img{width:100%;height:100%;display:block}
 .crateb{position:absolute;top:8px;left:8px;z-index:5;width:46px;height:46px;border-radius:13px;border:1px solid #4A3C8C;background:rgba(14,10,34,.82);display:grid;place-items:center;padding:0}
 .crateb[hidden]{display:none}
+.packb{position:absolute;top:13px;left:112px;right:104px;z-index:5;width:fit-content;margin:0 auto;padding:6px 11px;border-radius:12px;border:1px solid #C9973A;background:rgba(14,10,34,.9);color:#FFD27A;font:700 12px/1.25 'Chakra Petch',sans-serif;text-align:center;pointer-events:none}.packb[hidden]{display:none}@media (max-width:380px){.packb{top:6px;padding:4px 8px;font-size:11px}}
 .crateb svg{width:32px;height:32px}
 .crateb .crimg{width:40px;height:40px;object-fit:contain;margin-top:-3px;pointer-events:none}
 .supply .genic .crimg{width:112%;height:112%;object-fit:contain;pointer-events:none}
@@ -693,6 +694,7 @@ button.slot{border-style:solid}
     <div class="offers" id="offers"></div>
     <button class="crateb" id="crate" hidden></button>
     <button class="shopb" id="shopBtn" hidden aria-label="Drone courier"></button>
+    <div class="packb" id="packing" role="status" hidden></div>
     <button class="musb" id="musicBtn" aria-pressed="true"></button>
     <div class="rays" id="rays" aria-hidden="true"><i class="rb"></i><i class="rf"></i></div>
     <div id="order" aria-label="Current patient"></div>
@@ -743,7 +745,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.516';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.517';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -920,9 +922,9 @@ const TASKS=[
   {n:Tx("Wire up a salvaged incubator"),c:60,fx:'gB',t:Tx("You pull an incubator out of the waste and splice it into the streetlight. It hums awake, warm and green. Grown tissue means real patching, not tape and prayers. New source unlocked: the Incubator.")},
   {n:Tx("Drag in a broken salon chair"),c:120,fx:'chair',t:Tx("It reclines, mostly. Patients stop perching on crates, and your own chrome stops aching by midnight. Max energy +20.")},
   {n:Tx("Rig a scanner from scrap"),c:200,fx:'scan',t:Tx("A cracked projector and a lens off a dead drone. It throws a blue ghost of every patient into the rain. Now you can see what they need before they say it. Every augment recipe is now in the Book.")},
-  {n:Tx("Paint the sign"),c:350,t:Tx("You paint it on a sheet of scrap and hang it from the tarp: CLINIC 404. It’s the first thing you have ever named. That night Mama Okoye crosses the alley with a key. The storeroom behind her noodle shop has been dead for years. “You fix people in the rain,” she says. “Fix them indoors.” That’s the end of Chapter 1.")},
-  {ch:Tx("Chapter 2 · The empty room"),n:Tx("Clear out the storeroom"),net:1,gen:'gN',c:500,t:Tx("Twenty years of broken stools and rusted woks go out the back. Underneath: four walls, a floor and a door. Yours. Along one wall sit crates that aren’t Mama’s: old tapes, floppies and burned discs, each labelled in the same careful hand. The last tenant collected them, she says, until one winter they stopped coming back. Meewa is waiting on the bare floor with a cable in her teeth: a Tenderwoven jack, tag chewed off. Spliced into the old line, it pirates a signal onto a cracked monitor. You never plug yourself in. The ones who live on screens start finding you anyway.")},
-  {n:Tx("Rewire the fuse box"),c:700,fx:'e10',t:Tx("The lights stop dimming every time the incubator kicks in. There’s power to spare now. Max energy +10.")},
+  {n:Tx("Paint the sign"),c:350,t:Tx("You paint it on a sheet of scrap and hang it from the tarp: CLINIC 404. It’s the first thing you have ever named. That night Mama Okoye crosses the alley with a key. The storeroom behind her noodle shop has been dead for years. “You fix people in the rain,” she says. “Fix them indoors.” It has to be cleared out before you can move in.")},
+  {n:Tx("Clear out the storeroom"),move:1,net:1,gen:'gN',c:500,t:Tx("Twenty years of broken stools and rusted woks go out the back. Underneath: four walls, a floor and a door. Yours. Along one wall sit crates that aren’t Mama’s: old tapes, floppies and burned discs, each labelled in the same careful hand. The last tenant collected them, she says, until one winter they stopped coming back. Meewa is waiting on the bare floor with a cable in her teeth: a Tenderwoven jack, tag chewed off. Spliced into the old line, it pirates a signal onto a cracked monitor. You never plug yourself in. The ones who live on screens start finding you anyway. That’s the end of Chapter 1.")},
+  {ch:Tx("Chapter 2 · The empty room"),n:Tx("Rewire the fuse box"),c:700,fx:'e10',t:Tx("The lights stop dimming every time the incubator kicks in. There’s power to spare now. Max energy +10.")},
   {n:Tx("Hang a cryo rack"),c:900,fx:'lock',t:Tx("Cold storage, bolted to the wall where the mould used to be. Cryo locker +1 slot.")},
   {n:Tx("Fix the alley door"),gen:'gX',c:1200,t:Tx("It locks. It actually locks. Mama Okoye tests it twice with her shoulder and nods. Behind the fuse panel by the door, the collector’s old terminal still compiles if you feed it power. It writes what it makes onto their crates of media: tape, floppies, burned discs. Nothing goes online, so there is nothing for Tenderwoven to follow. You carry each fix to the old deck under the screen, and it plays into the monitor down a short coax cable, like a VCR on channel three. A Code Mill, for patches.")},
   {n:Tx("Fit a water filter"),c:1500,fx:'regen',t:Tx("Clean water on tap. Your coolant runs clear and you stop overheating by noon. Energy recharges 2 seconds faster.")},
@@ -930,7 +932,7 @@ const TASKS=[
   {n:Tx("Replace the surgical lamp"),c:2400,fx:'e10',t:Tx("White light, no flicker. You can finally see what you’re stitching. Max energy +10.")},
   {n:Tx("Open the painted-over door"),gen:'gQ',c:3000,fx:'lock',t:Tx("Behind it: the collector’s workroom. Shelves, a sink, and a cold cabinet that still works. Cryo locker +1 slot. On the bottom shelf sits an old diagnostic bay, scratched with tally marks. Wired to the monitor, it pieces corrupted files back together: a Defrag Station.")},
   {n:Tx("Soundproof the walls"),c:3800,t:Tx("Some patients don’t want the alley hearing what was done to them. Now it can’t. That’s the end of Chapter 2.")},
-  {ch:Tx("Chapter 3 · The roof"),n:Tx("Lay solar skin on the roof"),c:4800,fx:'regen',t:Tx("The roof drinks what little light gets down here. Energy recharges 2 seconds faster.")},
+  {ch:Tx("Chapter 3 · The roof"),n:Tx("Lay solar skin on the roof"),move:1,c:4800,fx:'regen',t:Tx("The roof drinks what little light gets down here. Energy recharges 2 seconds faster.")},
   {n:Tx("Raise the uplink dish"),c:6000,t:Tx("The dish finds a signal. The ones who live on screens can reach you now without begging a relay.")},
   {n:Tx("Reinforce the front shutter"),c:7500,fx:'e10',t:Tx("Steel, new rollers, your sign painted across it. Whoever comes looking has to knock now. Max energy +10. That’s the end of Chapter 3.")}
 ];
@@ -1597,7 +1599,7 @@ function meewaDue(busy){            // her next visit, once she has been away lo
   const V=S.bio&&MEEWA.visits[S.bio.k];
   return V&&BIO[S.bio.k]&&!S.bio.part&&!benchLesson()&&S.f.cell&&!quietNow()&&(S.mw||0)>=V.gap&&S.level>=(V.lv||0)&&(!V.req||S[V.req])&&(!V.src||hasGen(V.src))&&!busy.includes(MEEWA.who)?V:null}   // src: the source the matching upgrade needs
 const QUEUE={early:2,late:4};        // patients waiting at once (each has a card): two in the alley, four once chapter 2 starts (the row scrolls sideways)
-const maxP=()=>chapterOf(S.task)>=1?QUEUE.late:QUEUE.early;
+const maxP=()=>chapterOf(S.task)>=1||(S.acts&&S.acts[1])?QUEUE.late:QUEUE.early;   // acts[1]: saves from before v0.517 got the longer queue one build earlier, and keep it
 const human=i=>{const q=PEOPLE[i];return !q.dig&&!q.cat&&!q.dog&&(!q.aug||S.stall)&&met(i)};   // a walk-in who can stand in for anyone: no screens, no animals, and no netrunners before Mama's stall sends them
 function dedupeOrders(){            // older saves could hold the same patient twice: the later visit goes to someone who isn't waiting
   const used=new Set();
@@ -2678,14 +2680,14 @@ function genSnd(){                   // a bright two-note rise with a soft shimm
 }
 function lateNews(){                // the act's new top tiers, shown once, after the story and any new-source card
   if(!S.lateDue)return;
-  if(genQ.length||digiPending||performance.now()<flashUntil){setTimeout(()=>whenFree(lateNews),400);return}
+  if(genQ.length||actDue||digiPending||performance.now()<flashUntil){setTimeout(()=>whenFree(lateNews),400);return}
   delete S.lateDue;save();
   const ids=Object.keys(LATE).filter(id=>!isLate(id));if(!ids.length)return;
   openModal(Tf("<div class=\"gencard\"><div class=\"genk\">Higher tiers<\/div><h2>The collector’s notes<\/h2><p>At the bottom of a crate: notebooks in that same careful hand. Tenderwoven formulas, copied out line by line, and pages about minds kept here on tape and disc. Some pages read like a rescue. Some read like an experiment.<\/p><p>Your best supplies can go one tier higher now.<\/p>{0}<button class=\"go\" data-close style=\"margin-top:14px\">Got it<\/button><\/div>",ids.map(id=>recRow(id,[id[0]+(tier(id)-1),id[0]+(tier(id)-1)],true)).join('')));
   bigSheet();
 }
 function genShow(){
-  if(!genQ.length||levelMsg||!$m.hidden||!$('title').hidden||!$('intro').hidden)return;
+  if(!genQ.length||actDue||levelMsg||!$m.hidden||!$('title').hidden||!$('intro').hidden)return;
   const g=genQ.shift(),G=GEN[g];if(!G)return;
   const stored=S.locker.includes(g);
   openModal(Tf("<div class=\"gencard\"><div class=\"genart\"><i class=\"genburst\"><\/i><i class=\"genglow\"><\/i><span class=\"genic\">{0}<\/span><\/div>\n    <div class=\"genk\">{1}<\/div><h2>{2}<\/h2>\n    <p>{3}{4}<\/p>\n    <button class=\"go\" data-close>Got it<\/button><\/div>",icon(g),G.bench||G.rig||G.cook?Tx("New station"):Tx("New source"),G.name,GEN_NEW[g]||'',stored?Tx(" The board was full, so it is in your cryo locker."):''));
@@ -2783,6 +2785,7 @@ const CLINIC_ENERGY=10;              // every clinic build hands back a little c
 // Packing (v0.417): moving the clinic waits for the queue. Once the player confirms a move while patients are waiting, the build is
 // paid, nobody new arrives, and the move happens as soon as the last one is treated, so no one from the old place follows Bio in.
 const packLeft=()=>S.orders.filter(Boolean).length;
+const packText=()=>{const n=packLeft();return n>1?Tf("Packing: {0} patients left",n):n?Tx("Packing: 1 patient left"):Tx("Packed. Moving…")};
 function packingToast(){const n=packLeft();toast(n?Tf("Packing. Treat the {0}, then you move.",n===1?Tx("last patient"):Tf("{0} patients still waiting",n)):Tx("Packed. Moving the clinic…"))}
 function startPacking(){const T=TASKS[S.task];if(!T||S.credits<T.c)return;S.credits-=T.c;S.packing=S.task;closeModal();renderHUD();save();render();packingToast();checkPacked()}
 function checkPacked(){if(S.packing!=null&&!packLeft())setTimeout(()=>whenFree(()=>{if(S.packing!=null&&!packLeft()){S.packing=null;doTask('packed')}}),900)}
@@ -2791,11 +2794,11 @@ function doTask(go){
   if(S.packing!=null&&!packed){packingToast();return}
   const T=TASKS[S.task];if(!T||(!packed&&S.credits<T.c))return;
   if(PT&&ptOver()){closeModal();toast(Tx("That is the end of the playtest. Thank you for playing!"));return}
-  const move=!!T.ch&&S.task>0;
+  const move=!!T.move;
   const wait=packLeft();
   if(move&&go!==true&&!packed){openModal(Tf("<h2>Move the clinic?<\/h2><p>This build moves the clinic to a new place. Everything loose on the board stays behind, and a new board is dealt with fresh frozen supplies.<\/p><p>You keep your level, shards, tokens, energy, Bio’s upgrades, every source and station, and everything in the cryo locker. Put anything you want to keep in the locker first.<\/p>{0}<button class=\"go\" id=\"moveBtn\">{1} {2}{3}<\/button><button class=\"go quiet\" data-close style=\"margin-top:8px\">Not yet<\/button>",wait?Tf("<p><b>First, pack up.<\/b> Treat the {0} still waiting. Nobody new comes while you pack, and you move as soon as the last one is treated.<\/p>",wait===1?'patient':Tf("{0} patients",wait)):'',wait?Tx("Start packing"):Tx("Move in"),COINI,T.c));return}
   if(!packed)S.credits-=T.c;S.task++;
-  let more='';if(move){dealBoard(chapterOf(S.task-1));more=Tx(" The board is new: fresh supplies, frozen and waiting.")}
+  let more='';if(move){dealBoard(chapterOf(S.task));more=Tx(" The board is new: fresh supplies, frozen and waiting.")}
   if(T.net&&!S.net)S.lateDue=1;if(T.net){S.net=1;digiCheck()}if(T.gen&&!hasGen(T.gen))placeGen(T.gen);if(burnDue())unlockBurn();   // Act 2: the pirated feed, and the screen-work sources that follow it
   if(T.fx==='gB'){S.gB=true;S.seen.B1=1;placeGen('gB');restockB();if(benchDue()){S.bench=true;placeGen('gS');S.hint.A5=1}}
   tutOrder();
@@ -2804,16 +2807,18 @@ function doTask(go){
   perk(T.fx);S.energy+=eGift(CLINIC_ENERGY);
   fillOrders();render();save();story(T.n,T.t+more+Tf("<span class=\"sene\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(CLINIC_ENERGY)));
   const A=ACT_END.find(a=>a.after()===S.task-1&&!(S.acts||{})[a.act]);   // the last build of an act: its finale card follows the story
-  if(A){S.acts=S.acts||{};S.acts[A.act]=1;save();whenFree(()=>actEnd(A))}
-  else if(PT)ptNudge();
+  if(PT){if(S.task-1===ptLast())whenFree(ptEnd);else ptNudge()}
+  else if(A){S.acts=S.acts||{};S.acts[A.act]=1;save();actDue=true;whenFree(()=>{actDue=false;actEnd(A)})}
   if(S.lateDue)setTimeout(()=>whenFree(lateNews),600);
 }
+let actDue=false;                    // an act's end card is waiting for the story to close: new-source cards let it go first
 // ---------- act finales (placeholder, v0.280) ----------
 // Each act will end on one board that is only about Bio: no patients, every order a part of her. Until that board is built,
 // a full-screen card marks the spot. Each act has its own place (decided 5 Dec): Act 1, her body, is the alley and ends with the
-// last build of Chapter 1; Act 2, her mind, is Mama Okoye's storeroom; Act 3, her heart, is the roof. The playtest ends with Act 1.
+// move out of it, the last build of Chapter 1 (v0.517: was the build before the move); Act 2, her mind, is Mama Okoye's storeroom;
+// Act 3, her heart, is the roof. The playtest stops one build earlier, before the move (ptLast).
 const ACT_END=[
-  {act:1,title:Tx("Hands"),after:()=>TASKS.findIndex(t=>t.ch&&t.ch.startsWith(Tx("Chapter 2")))-1,
+  {act:1,title:Tx("Hands"),after:()=>TASKS.findIndex(t=>t.net),
    t:Tx("Coming soon: one board that is only about Bio. No patients this time. Every order is a part of her own body, and when the last one goes in, she is whole.")}
 ];
 function actEnd(A){
@@ -2940,9 +2945,11 @@ function renderHUD(){
   $('energy').classList.toggle('low',EN/S.maxE<.2);   // red battery: the whole pill pulses
   $('credits').innerHTML=`${CHIP}<span class="num">${dispCred??S.credits}</span>`;
   $('shards').innerHTML=`${SHARD}<span class="num">${sShown()}</span><span class="plus">+</span>`;
-  const T=TASKS[S.task],cb=$('clinicBtn');
-  cb.classList.toggle('glow',!!T&&S.credits>=T.c);
-  cb.classList.toggle('point',(!!T&&S.credits>=T.c&&!!S.f.t)||S.guide==='bio');   // also while Meewa's part waits to be fitted   // a finger points at Clinic the moment a repair is affordable
+  const T=TASKS[S.task],cb=$('clinicBtn'),pk=S.packing!=null,can=!!T&&!pk&&S.credits>=T.c;   // a build being packed for is already paid
+  if($('packing').hidden===pk)$('packing').hidden=!pk;
+  if(pk&&$('packing').textContent!==packText())$('packing').textContent=packText();
+  cb.classList.toggle('glow',can);
+  cb.classList.toggle('point',(can&&!!S.f.t)||S.guide==='bio');   // also while Meewa's part waits to be fitted   // a finger points at Clinic the moment a repair is affordable
   $('clinicCount').textContent=S.task+'/'+TASKS.length;
   lockerPoint();
   cb.classList.toggle('bio',!!S.f.t&&bioCan());   // a dot when Bio can take something off the board
@@ -3151,8 +3158,8 @@ function renderInfo(){
     const bt=benchTut();
     h=Tf("<div class=\"it\"><b style=\"color:{0}\">{1}<\/b><span>{2}<\/span><\/div><button class=\"act\" id=\"sellBtn\"{3}>Recycle +{4}{5}<\/button>",colOf(x.id),nameOf(x.id),bt?Tf("Field Kit, step {0} of 5: {1}",bt.n,bt.txt):nx,bt?' hidden':'',COINI,sellVal(x.id));
   }else{
-    const tip=!S.f.m?Tx("Drag one Saline Drop onto the other to merge them."):!S.f.s?Tx("Tap the Chem Rack to make supplies. 1 energy per tap."):!S.f.t?Tx("When a patient’s items are on the board, tap Treat."):S.task<TASKS.length&&S.credits>=TASKS[S.task].c?Tx("You can afford the next build. Tap the Clinic button."):Tx("Frozen supplies thaw when you merge a match onto them. Drag items onto the locker to store them.");
-    const bt=benchTut(),ns=bt?[Tf("Field Kit · step {0} of 5",bt.n),bt.txt]:S.f.m&&S.f.s&&S.f.t?nextStep():null,can=S.task<TASKS.length&&S.credits>=TASKS[S.task].c;
+    const tip=!S.f.m?Tx("Drag one Saline Drop onto the other to merge them."):!S.f.s?Tx("Tap the Chem Rack to make supplies. 1 energy per tap."):!S.f.t?Tx("When a patient’s items are on the board, tap Treat."):S.task<TASKS.length&&S.packing==null&&S.credits>=TASKS[S.task].c?Tx("You can afford the next build. Tap the Clinic button."):Tx("Frozen supplies thaw when you merge a match onto them. Drag items onto the locker to store them.");
+    const bt=benchTut(),ns=bt?[Tf("Field Kit · step {0} of 5",bt.n),bt.txt]:S.f.m&&S.f.s&&S.f.t?nextStep():null,can=S.task<TASKS.length&&S.packing==null&&S.credits>=TASKS[S.task].c;
     h=ns?`<div class="it"><b>${ns[0]}</b><span>${ns[1]}</span></div>`:Tf("<div class=\"it\"><b>Clinic 404<\/b><span>{0}<\/span><\/div>",tip);
     if(!bt&&!S.f.pz&&S.board.some((x,i)=>x&&x.prize&&!fogged(i)))h=Tx("<div class=\"it\"><b style=\"color:var(--gold)\">Prize on the board<\/b><span>Double-tap the glowing prize to collect it.<\/span><\/div>");   // until the first one is collected
   }
@@ -3406,7 +3413,7 @@ function surgeEnd(){const $s=$('surge');if($s.hidden)return;clearTimeout(surgeT)
 let digiPending=false;
 function digiCheck(){if(S.net&&!S.f.digi){S.f.digi=1;digiPending=true;setTimeout(digiIntro,1800)}}
 function digiIntro(){
-  if(!$m.hidden||levelMsg||genQ.length||performance.now()<flashUntil||!$('surge').hidden||!$('intro').hidden||!$('title').hidden){setTimeout(digiIntro,700);return}   // wait for the build's story, the new-source card and its landing flash
+  if(!$m.hidden||actDue||levelMsg||genQ.length||performance.now()<flashUntil||!$('surge').hidden||!$('intro').hidden||!$('title').hidden){setTimeout(digiIntro,700);return}   // wait for the build's story, the new-source card and its landing flash
   digiPending=false;
   openModal(Tx("<div class=\"gencard digintro\"><div class=\"genk\">Cutscene · placeholder<\/div><h2>Someone on the screen<\/h2>\n    <img src=\"screenface.webp\" alt=\"A blurred face forming out of coloured static on an old monitor\" draggable=\"false\">\n    <p>Meewa’s jack bites into the old line and the cracked monitor wakes up. A face tries to form in the static, loses its shape, and tries again.<\/p>\n    <p class=\"say\">“Is anyone there? They are switching us off.”<\/p>\n    <p>They are minds with no bodies: assistants, mascots and voices whose owners stopped paying for them. You never plug yourself in. If you went online, Tenderwoven would find you. So the feed runs to the screen, and you treat them through it.<\/p>\n    <p>They don’t need chrome or bandages. They need bandwidth, patches and memory. The Signal Splitter makes the first of those.<\/p>\n    <button class=\"go\" data-close>Continue<\/button><\/div>"));
   bigSheet();
@@ -3443,7 +3450,7 @@ function clinic(tab){
     const c=chOfTask(k),done=k<S.task,now=k===S.task;
     if(c!==ch){ch=c;const end=(starts[c+1]||TASKS.length),all=S.task>=end;h+=`<h3 class="chh">${TASKS[starts[c]].ch}${all?' <em>✓</em>':c>curCh?Tx(' · locked'):''}</h3>`}
     if(c!==curCh)return;                        // finished and future chapters fold down to their heading
-    h+=`<div class="task${done?' done':''}"><div><b>${T.n}</b><span>${done?Tx("Done"):now?Tf("Costs {0}{1}",COINI,T.c):Tx("Locked")}</span></div>${now?Tf("<button class=\"go\" id=\"taskBtn\"{0}>Build {1}{2}<\/button>",S.credits<T.c?' disabled':'',COINI,T.c):done?'<em>✓</em>':''}</div>`;
+    h+=`<div class="task${done?' done':''}"><div><b>${T.n}</b><span>${done?Tx("Done"):now?S.packing!=null?packText():Tf("Costs {0}{1}",COINI,T.c):Tx("Locked")}</span></div>${now&&S.packing!=null?'':now?Tf("<button class=\"go\" id=\"taskBtn\"{0}>Build {1}{2}<\/button>",S.credits<T.c?' disabled':'',COINI,T.c):done?'<em>✓</em>':''}</div>`;
   });
   openModal(h+(S.task>=TASKS.length?Tx("<p class=\"mute\" style=\"margin-top:14px\">Everything is built. More chapters coming.<\/p>"):''));guideBio();
 }
@@ -3526,14 +3533,15 @@ function energySheet(){openModal(Tf("<h2>Energy<\/h2><p>Energy refills by 1 ever
 const PT_API='https://adfrldqvhhejicwkracd.supabase.co/rest/v1/rpc/',PT_KEY='sb_publishable_n0D-2lRcSixLTLZfdntCCg_3CIGxb0j',PT_TOK='biomerge.pt.token',PT_HI='biomerge.pt.hi';   // a publishable key: made to sit in public pages
 const PT_SIGNUP='https://tidewire.ai/games/bio-merge/';
 let ptTok='';
-// The playtest stops when Act 1's last Clinic build is done, or on reaching PT_STOP.lv without it (v0.471: skipping that build used to
+// The playtest stops when the alley's last Clinic build is done (the sign, just before the move to the storeroom), or on reaching PT_STOP.lv without it (v0.471: skipping that build used to
 // let a tester play on for good). Buying builds as they come finishes Act 1 around level 4 to 5.
 const PT_STOP={lv:6,remind:3};       // remind: patients treated with the last build affordable but not built before a card points to it, and again as many later
-const ptOver=()=>S.task>ACT_END[0].after()||S.level>=PT_STOP.lv;
+const ptLast=()=>TASKS.findIndex(t=>t.net)-1;
+const ptOver=()=>S.task>ptLast()||S.level>=PT_STOP.lv;
 function ptLastBuild(){              // after each patient: the end of the playtest, or a card pointing to the build that ends it
-  if(!PT||S.task>ACT_END[0].after())return;
+  if(!PT||S.task>ptLast())return;
   if(S.level>=PT_STOP.lv){levelMsg='';setTimeout(()=>whenFree(ptEnd),1700);return}
-  const T=TASKS[S.task];if(S.task!==ACT_END[0].after()||S.credits<T.c)return;
+  const T=TASKS[S.task];if(S.task!==ptLast()||S.credits<T.c)return;
   S.ptLate=(S.ptLate||0)+1;if(S.ptLate%PT_STOP.remind)return;
   setTimeout(()=>whenFree(()=>{if(ptOver()||S.credits<T.c)return;
     openModal(Tf("<h2>One build left<\/h2><p>“{0}” is the last Clinic build in this playtest, and you can afford it now. Build it to see how Act 1 ends.<\/p><button class=\"go\" id=\"ptGo\">Go to the Clinic<\/button><button class=\"go quiet\" data-close style=\"margin-top:8px\">Not yet<\/button>",T.n));
@@ -3793,7 +3801,7 @@ $('reset').addEventListener('click',e=>{
   // Erase and save first, so the old game is gone even if anything after this goes wrong; then clear what the screen was holding.
   try{localStorage.removeItem(KEY)}catch(err){}
   S=fresh();save();sel=-1;undo=null;wipeArmed=false;sceneTask=-1;e.currentTarget.textContent=Tx("New game");
-  shownE=null;shownS=null;dispCred=null;genQ=[];newsQ=[];levelMsg='';crateWas=-1;crateAt=0;
+  shownE=null;shownS=null;dispCred=null;genQ=[];newsQ=[];actDue=false;levelMsg='';crateWas=-1;crateAt=0;
   offerTick();fillOrders();save();render();$('playT').textContent=$('playT').dataset.t=Tx("Play");
 });
 // ---------- opening cards (from the Tidewire game) ----------
