@@ -743,7 +743,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.515';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.516';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -1376,7 +1376,7 @@ function syncWant(){
   const B=BIO[S.bio&&S.bio.k];if(B&&S.gB)B.need.forEach(([n])=>add(n));
   if(S.bench)BENCH.forEach(r=>{if(S.level>=r.lv)r.in.forEach(n=>asked.add(n[0]))});
   Object.keys(GEN).forEach(g=>{const G=GEN[g];if(!hasGen(g))return;
-    const open=(c,how)=>{if(S.want[c]||!asked.has(c))return;S.want[c]=1;if(!Object.keys(S.seen).some(k=>k[0]===c))toast(Tf("New supply: {0}. {1}{2} makes it now{3}.",nameOf(c+'1'),G.name.includes('\u2019s ')?'':Tx("The "),G.name,how))};
+    const open=(c,how)=>{if(S.want[c]||!asked.has(c))return;S.want[c]=1;if(!Object.keys(S.seen).some(k=>k[0]===c))news(Tf("New supply: {0}. {1}{2} makes it now{3}.",nameOf(c+'1'),G.name.includes('\u2019s ')?'':Tx("The "),G.name,how))};
     if(G.alt&&altOn(G))open(G.alt.ch,'');
     raresOf(G).forEach(R=>{if(S.level>=R.lv&&!CH[R.ch].junk)open(R.ch,Tx(", as a rare drop"))})});
 }
@@ -2569,9 +2569,9 @@ function treat(k){
   if(o.bonus)give(o.bonus);
   offerTick();
   if(PEOPLE[o.p].dig)S.fix[o.p]=(S.fix[o.p]||0)+1;
-  toast(PEOPLE[o.p].n+(PEOPLE[o.p].dig?Tx(" is holding together."):Tx(" patched up!")));
   const ups=[];S.xp+=o.xp;levelMsg='';
   while(S.xp>=needXP(S.level)){S.xp-=needXP(S.level);S.level++;ups.push(S.level)}
+  if(!ups.length)toast(PEOPLE[o.p].n+(PEOPLE[o.p].dig?Tx(" is holding together."):Tx(" patched up!")));   // the level-up card would cover it
   if(PT&&ups.length){ptPing();ptNudge()}
   if(ups.length){
     S.shards+=5*ups.length;S.energy+=eGift(10)*ups.length;
@@ -2579,7 +2579,7 @@ function treat(k){
     let extra='';
     if(ups.includes(SHOP.lv))S.shopNew=1;   // v0.465: the drone button flashes until it's first opened
     if(ups.includes(SHOP.lv))extra+=Tx(" New: the drone courier. Tap the drone above the patients to order tools and supplies.");
-    if(benchDue()){S.bench=true;placeGen('gS');S.hint.A5=1;tutOrder();extra+=Tx(" New station: the Synth Bench. It builds augments from three or four parts. A patient needs a Field Kit: follow the pointer to make it.")}
+    if(benchDue()){S.bench=true;placeGen('gS');S.hint.A5=1;tutOrder()}   // its own card, straight after this one, explains it
     if(!S.stall&&S.level>=STALL_LV){unlockStall();extra+=Tx(" New source: Mama’s Outlet. Mama Okoye cooked for a rich family until they bought a newer model. Now she runs a noodle shop across the alley, and the netrunners come down from uptown for a bowl of something real. When every seat is taken, she sends the extra food here for you to sell to whoever couldn’t get one. People will ask for her food, and now and then it turns up a treat for a dog or a cat.")}
     if(!S.hot&&S.level>=HOT_LV){unlockHot();extra+=Tx(" New station: the Induction Burner. Stir medicine into Mama’s food and cook it into a dish. Netrunners and pets will start asking for them.")}
     Object.keys(COOKS).forEach(g=>{const C=COOKS[g];if(!C.on())return;const nd=C.list.filter(r=>ups.includes(r.lv)&&!(g==='gH'&&r.lv<=HOT_LV));nd.forEach(r=>{S.hint[r.out]=1});if(nd.length)extra+=Tf(" New {0}: {1}.",C.kind,nd.map(r=>nameOf(r.out)).join(', '))});
@@ -2665,7 +2665,7 @@ function unlockHot(){S.hot=true;placeGen('gH');COOKS.gH.list.forEach(r=>{if(S.le
 function unlockBurn(){S.burn=true;placeGen('gZ');COOKS.gZ.list.forEach(r=>{if(S.level>=r.lv)S.hint[r.out]=1})}
 function unlockRig(){S.rig=true;placeGen('gT');placeGen('gD');S.seen.D1=1;S.hint.M1=1}
 // Every new source or station gets its own card: the icon on a cyan burst, what it is and what it does.
-const GEN_NEW={gZ:Tx("Under the collector’s desk: a breadboard thick with jumper wires, a few spare chips and a scope that still draws a line. Wire in a patch, bandwidth and memory, and it builds them into one fix the feed can carry to a screen patient."),gH:Tx("Bio warms Mama’s food with medicine stirred in. Drag the supplies onto it, then tap the bubble to cook. Netrunners and pets ask for the dishes."),gB:Tx("Tap it to grow bio parts and synth fluid. 1 energy per tap."),gN:Tx("The pirated feed, split off the old line. Tap it for bandwidth: screen patients need it. 1 energy per tap."),gX:Tx("Tap it for code patches. Screen patients need them the way androids need parts. 1 energy per tap."),gY:Tx("Tap it for memory. Now and then a file comes out corrupted. 1 energy per tap."),gQ:Tx("Drop a corrupted file on it and wait. It comes out as clean memory, a tier higher."),gS:Tx("Load it with parts and it builds augments."),gF:Tx("Tap it for food. The netrunners will come asking."),gD:Tx("It clips onto a dead line and only listens, so there’s nothing for Tenderwoven to follow. Tap it for raw data. 1 energy per tap."),gT:Tx("Feed it data and it trains a mind."),gV:Tx("Tap it for vials. 1 energy per tap."),gC:Tx("Tap it for chrome. 1 energy per tap.")};
+const GEN_NEW={gZ:Tx("Under the collector’s desk: a breadboard thick with jumper wires, a few spare chips and a scope that still draws a line. Wire in a patch, bandwidth and memory, and it builds them into one fix the feed can carry to a screen patient."),gH:Tx("Bio warms Mama’s food with medicine stirred in. Drag the supplies onto it, then tap the bubble to cook. Netrunners and pets ask for the dishes."),gB:Tx("Tap it to grow bio parts and synth fluid. 1 energy per tap."),gN:Tx("The pirated feed, split off the old line. Tap it for bandwidth: screen patients need it. 1 energy per tap."),gX:Tx("Tap it for code patches. Screen patients need them the way androids need parts. 1 energy per tap."),gY:Tx("Tap it for memory. Now and then a file comes out corrupted. 1 energy per tap."),gQ:Tx("Drop a corrupted file on it and wait. It comes out as clean memory, a tier higher."),gS:Tx("It builds augments from three or four parts. A patient needs a Field Kit: follow the pointer to make it."),gF:Tx("Tap it for food. The netrunners will come asking."),gD:Tx("It clips onto a dead line and only listens, so there’s nothing for Tenderwoven to follow. Tap it for raw data. 1 energy per tap."),gT:Tx("Feed it data and it trains a mind."),gV:Tx("Tap it for vials. 1 energy per tap."),gC:Tx("Tap it for chrome. 1 energy per tap.")};
 let genQ=[];
 function genSnd(){                   // a bright two-note rise with a soft shimmer
   if(!AC)return;
@@ -2797,7 +2797,7 @@ function doTask(go){
   if(!packed)S.credits-=T.c;S.task++;
   let more='';if(move){dealBoard(chapterOf(S.task-1));more=Tx(" The board is new: fresh supplies, frozen and waiting.")}
   if(T.net&&!S.net)S.lateDue=1;if(T.net){S.net=1;digiCheck()}if(T.gen&&!hasGen(T.gen))placeGen(T.gen);if(burnDue())unlockBurn();   // Act 2: the pirated feed, and the screen-work sources that follow it
-  if(T.fx==='gB'){S.gB=true;S.seen.B1=1;placeGen('gB');restockB();if(benchDue()){S.bench=true;placeGen('gS');S.hint.A5=1;more=Tx(" New station: the Synth Bench. It builds augments from three or four parts. A patient needs a Field Kit: follow the pointer to make it.")}}
+  if(T.fx==='gB'){S.gB=true;S.seen.B1=1;placeGen('gB');restockB();if(benchDue()){S.bench=true;placeGen('gS');S.hint.A5=1}}
   tutOrder();
   if(T.fx==='chair'){capUp(S.maxE,S.maxE+20);S.maxE+=20;S.energy+=20}
   if(T.fx==='scan')S.scan=true;
@@ -3585,7 +3585,7 @@ function ptNudge(){
   if(!PT||!ptTok||ptOver())return;
   const t=S.treats||0;if(t-(S.ptNudge??-99)<PT_NUDGE.gap||t-(S.ptFb??-99)<PT_NUDGE.gap)return;
   S.ptNudge=t;save();
-  whenFree(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast(Tx("Anything to tell us? Tap Feedback in the top right."),PT_NUDGE.ms);setTimeout(renderOffers,PT_NUDGE.ms+50)});
+  whenQuiet(()=>{if(ptOver())return;fbNudgeTo=Date.now()+PT_NUDGE.ms;renderOffers();toast(Tx("Anything to tell us? Tap Feedback in the top right."),PT_NUDGE.ms);setTimeout(renderOffers,PT_NUDGE.ms+50)});
 }
 function fbForm(){return Tf("<h2>Feedback<\/h2><p>What confused you, bored you, or made you want to keep going? Anything helps, and you can send as many as you like.<\/p>\n    <div class=\"fbr\" role=\"group\" aria-label=\"How fun is it so far? 1 to 5\">{0}<\/div><p class=\"mute fbl\">How fun is it so far? (optional)<\/p>{1}\n    <label class=\"sr\" for=\"fbText\">Your feedback<\/label><textarea id=\"fbText\" rows=\"5\" maxlength=\"4000\" placeholder=\"Type here\"><\/textarea>\n    <p class=\"err\" id=\"fbErr\" role=\"alert\" hidden><\/p><button class=\"go\" id=\"fbSend\">Send<\/button>",[1,2,3,4,5].map(n=>Tf("<button class=\"fbn\" data-rate=\"{0}\" aria-pressed=\"false\" aria-label=\"{1} out of 5\">{2}<\/button>",n,n,n)).join(''),$('ptDone')?fbQs():'')}
 function feedbackSheet(){
@@ -3624,7 +3624,20 @@ if(PT){
     const t=[...$m.querySelectorAll('.chh')].find(e=>e.textContent.startsWith(Tx("Testing")));
     for(let n=t;n;){const nx=n.nextElementSibling;if(n.matches('.x,[data-close]'))break;n.remove();n=nx}};
 }
-function toast(msg,ms=2300){const d=document.createElement('div');d.className='toast';d.textContent=msg;$('toasts').appendChild(d);setTimeout(()=>d.remove(),ms)}   // ms: how long it stays
+// How long a note stays: long enough to read it, at least TOAST.min. At most TOAST.max show at once, and a repeat restarts the one that is up.
+const TOAST={min:2800,base:1500,perChar:60,cap:9000,max:3};
+const readMs=msg=>Math.min(TOAST.cap,Math.max(TOAST.min,TOAST.base+TOAST.perChar*msg.length));
+function toast(msg,ms=readMs(msg)){   // ms: how long it stays
+  const box=$('toasts');[...box.children].forEach(d=>{if(d.textContent===msg)d.remove()});
+  while(box.children.length>=TOAST.max)box.firstChild.remove();
+  const d=document.createElement('div');d.className='toast';d.textContent=msg;box.appendChild(d);setTimeout(()=>d.remove(),ms);
+}
+// Notes nobody tapped for wait their turn: after any card, a new source's card and its flash, any tip that is up and the Synth Bench lesson, one at a time.
+const quietMoment=()=>!genQ.length&&performance.now()>=flashUntil&&!benchLesson()&&$('coach').hidden&&!$('toasts').children.length;
+function whenQuiet(fn){whenFree(()=>quietMoment()?fn():setTimeout(()=>whenQuiet(fn),400))}
+let newsQ=[];
+function news(msg){newsQ.push(msg);if(newsQ.length===1)whenQuiet(newsNext)}
+function newsNext(){const m=newsQ.shift();if(!m)return;toast(m);if(newsQ.length)whenQuiet(newsNext)}
 
 $b.addEventListener('pointerdown',e=>{initAudio();
   const c=e.target.closest('.cell');if(!c)return;
@@ -3780,7 +3793,7 @@ $('reset').addEventListener('click',e=>{
   // Erase and save first, so the old game is gone even if anything after this goes wrong; then clear what the screen was holding.
   try{localStorage.removeItem(KEY)}catch(err){}
   S=fresh();save();sel=-1;undo=null;wipeArmed=false;sceneTask=-1;e.currentTarget.textContent=Tx("New game");
-  shownE=null;shownS=null;dispCred=null;genQ=[];levelMsg='';crateWas=-1;crateAt=0;
+  shownE=null;shownS=null;dispCred=null;genQ=[];newsQ=[];levelMsg='';crateWas=-1;crateAt=0;
   offerTick();fillOrders();save();render();$('playT').textContent=$('playT').dataset.t=Tx("Play");
 });
 // ---------- opening cards (from the Tidewire game) ----------
