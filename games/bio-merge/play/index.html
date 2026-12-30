@@ -94,6 +94,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .cpor img.cut{-webkit-mask-image:none;mask-image:none;object-fit:cover;object-position:center top}   /* every cut-out fills the box top to bottom, so heads start on one line whatever the source framing; extra width is trimmed at the sides */
 .cpor:has(>img.wide){width:110px}   /* a four-legged patient shown side-on needs a wider box */
 .cpor img.up{translate:-14px -14px;-webkit-mask-image:linear-gradient(to top,transparent 0,#000 15%);mask-image:linear-gradient(to top,transparent 0,#000 15%)}   /* Da-Da holds her head low and to the right: moved clear of the first item, legs fading into the footer */
+.cpor img.up.hi{translate:-17px -25px}   /* Jakey's muzzle reaches further, so he sits higher still (up:2) */
 .cpor svg{width:100%;height:100%;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
 .cpor:has(>svg){left:0;width:86px;height:132px}
 .cside{position:relative;z-index:2;grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;padding:0 22px 0 0}
@@ -427,6 +428,14 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .storyimg.cutout{border:0;border-radius:0;box-shadow:none;max-width:300px;filter:drop-shadow(0 0 14px rgba(91,232,255,.28))}
 .digintro p{text-align:left;color:#DCD6F5;line-height:1.5}
 .digintro p.say{text-align:center;color:var(--cy);font-style:italic;font-size:17px}
+/* the picture gives up its height first, so the words and the button always fit without scrolling */
+.sheet.big:has(.digintro){padding:20px 20px 18px}
+.sheet.big .digintro{display:flex;flex-direction:column;min-height:0;max-height:100%}.digintro>*{flex:none}
+.sheet.big .digintro h2{font-size:26px;padding:0;margin:2px 0 10px}.sheet.big .digintro p{font-size:15.5px;line-height:1.42;margin:0 0 11px}
+.digintro img{flex:0 1 230px;min-height:60px;width:auto;max-width:100%;object-fit:cover}
+@media (max-height:860px),(max-width:370px){.sheet.big:has(.digintro){padding:14px 16px}.sheet.big .digintro h2{font-size:22px;margin:0 0 7px}.sheet.big .digintro p{font-size:14px;line-height:1.36;margin:0 0 8px}.digintro img{margin-bottom:9px}.sheet.big .digintro .go{min-height:46px}}
+@media (max-height:700px){.sheet.big:has(.digintro){padding:10px 14px}.sheet.big .digintro p{font-size:13px;line-height:1.3;margin:0 0 6px}}
+@media (max-height:600px){.sheet.big .digintro p{font-size:12.5px;line-height:1.25;margin:0 0 5px}.sheet.big .digintro .go{min-height:44px}}
 .genk{font:700 12px 'Chakra Petch',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#5BE8FF}
 .genart{position:relative;width:170px;height:170px;margin:0 auto 8px;display:grid;place-items:center}
 .genglow,.genburst{position:absolute;inset:0;border-radius:50%;pointer-events:none}
@@ -745,7 +754,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.517';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.519';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -872,7 +881,7 @@ const PEOPLE=[
   {n:'Hearth',dig:1,face:4,img:'hearth-anim2.webp',cut:1,c:'#FFB36B',l:[Tx("They moved out in March. I still dim the lights at nine."),Tx("The thermostat is set for four people. There is no one to tell.")]},   // was Sir Aldric until v0.294
   {n:'Tomas',dig:1,face:3,img:'tomas-anim2.webp',cut:1,c:'#9FF3E6',l:[Tx("I’m a backup. Whoever I was never came back for me."),Tx("There’s a gap where a summer should be.")]}
   // Dogs: only ever want dog treats. Jakey is the first, and he stays. (d: what each one is, for the portraits still to come)
-  ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1},{n:'Maple',dog:1,c:'#FF9E6B',d:Tx("large mountain cur"),img:'maple-anim.webp',cut:1,wide:1,up:1},{n:'Charlie',dog:1,c:'#7FD1FF',d:Tx("larger Jack Russell")},
+  ,{n:'Jakey',dog:1,c:'#FFC861',d:'jackabee',img:'jakey-anim.webp',cut:1,wide:1,up:2},{n:'Maple',dog:1,c:'#FF9E6B',d:Tx("large mountain cur"),img:'maple-anim.webp',cut:1,wide:1,up:1},{n:'Charlie',dog:1,c:'#7FD1FF',d:Tx("larger Jack Russell")},
   {n:'Maddie',dog:1,c:'#FFB36B',d:Tx("orange short-nosed mutt")},{n:'Ella',dog:1,c:'#C9B8FF',d:Tx("treeing walker hound")},
   // Alley cats: only ever want cat treats. Meewa is a cat too, but she keeps her own schedule
   {n:'Da-Da',cat:1,c:'#D8DCE8',d:Tx("white and grey mix"),img:'dada-anim.webp',cut:1,wide:1,up:1},{n:'Ley-a',cat:1,c:'#B9C2D6',d:Tx("white and grey mix"),img:'leya-anim.webp',cut:1,wide:1},{n:'Arrietty',cat:1,c:'#9AA3B5',d:'grey'},
@@ -923,7 +932,7 @@ const TASKS=[
   {n:Tx("Drag in a broken salon chair"),c:120,fx:'chair',t:Tx("It reclines, mostly. Patients stop perching on crates, and your own chrome stops aching by midnight. Max energy +20.")},
   {n:Tx("Rig a scanner from scrap"),c:200,fx:'scan',t:Tx("A cracked projector and a lens off a dead drone. It throws a blue ghost of every patient into the rain. Now you can see what they need before they say it. Every augment recipe is now in the Book.")},
   {n:Tx("Paint the sign"),c:350,t:Tx("You paint it on a sheet of scrap and hang it from the tarp: CLINIC 404. It’s the first thing you have ever named. That night Mama Okoye crosses the alley with a key. The storeroom behind her noodle shop has been dead for years. “You fix people in the rain,” she says. “Fix them indoors.” It has to be cleared out before you can move in.")},
-  {n:Tx("Clear out the storeroom"),move:1,net:1,gen:'gN',c:500,t:Tx("Twenty years of broken stools and rusted woks go out the back. Underneath: four walls, a floor and a door. Yours. Along one wall sit crates that aren’t Mama’s: old tapes, floppies and burned discs, each labelled in the same careful hand. The last tenant collected them, she says, until one winter they stopped coming back. Meewa is waiting on the bare floor with a cable in her teeth: a Tenderwoven jack, tag chewed off. Spliced into the old line, it pirates a signal onto a cracked monitor. You never plug yourself in. The ones who live on screens start finding you anyway. That’s the end of Chapter 1.")},
+  {n:Tx("Clear out the storeroom"),move:1,net:1,gen:'gN',c:500,t:Tx("Twenty years of broken stools and rusted woks go out the back. Underneath: four walls, a floor and a door. Yours. Along one wall sit crates that aren’t Mama’s: old tapes, floppies and burned discs, each labelled in the same careful hand. The last tenant collected them, she says, until one winter they stopped coming back. That’s the end of Chapter 1.")},
   {ch:Tx("Chapter 2 · The empty room"),n:Tx("Rewire the fuse box"),c:700,fx:'e10',t:Tx("The lights stop dimming every time the incubator kicks in. There’s power to spare now. Max energy +10.")},
   {n:Tx("Hang a cryo rack"),c:900,fx:'lock',t:Tx("Cold storage, bolted to the wall where the mould used to be. Cryo locker +1 slot.")},
   {n:Tx("Fix the alley door"),gen:'gX',c:1200,t:Tx("It locks. It actually locks. Mama Okoye tests it twice with her shoulder and nods. Behind the fuse panel by the door, the collector’s old terminal still compiles if you feed it power. It writes what it makes onto their crates of media: tape, floppies, burned discs. Nothing goes online, so there is nothing for Tenderwoven to follow. You carry each fix to the old deck under the screen, and it plays into the monitor down a short coax cable, like a VCR on channel three. A Code Mill, for patches.")},
@@ -2687,7 +2696,7 @@ function lateNews(){                // the act's new top tiers, shown once, afte
   bigSheet();
 }
 function genShow(){
-  if(!genQ.length||actDue||levelMsg||!$m.hidden||!$('title').hidden||!$('intro').hidden)return;
+  if(!genQ.length||(digiPending&&genQ[0]==='gN')||actDue||levelMsg||!$m.hidden||!$('title').hidden||!$('intro').hidden)return;
   const g=genQ.shift(),G=GEN[g];if(!G)return;
   const stored=S.locker.includes(g);
   openModal(Tf("<div class=\"gencard\"><div class=\"genart\"><i class=\"genburst\"><\/i><i class=\"genglow\"><\/i><span class=\"genic\">{0}<\/span><\/div>\n    <div class=\"genk\">{1}<\/div><h2>{2}<\/h2>\n    <p>{3}{4}<\/p>\n    <button class=\"go\" data-close>Got it<\/button><\/div>",icon(g),G.bench||G.rig||G.cook?Tx("New station"):Tx("New source"),G.name,GEN_NEW[g]||'',stored?Tx(" The board was full, so it is in your cryo locker."):''));
@@ -2959,7 +2968,7 @@ function renderScene(){const w=placeNow();if(sceneTask<0||w!==scenePlace){$('sce
 // the street behind the cards is a still frame: a looping video cost too much on phones
 // v0.489: how far in each item's art starts beside its dots, as % of the icon, so the dots sit against the art. Measure again when an item's art changes.
 const PIPX={Z5:7,V1:21,V2:34,V3:22,V4:13,V5:16,V6:19,V7:17,C1:36,C2:3,C4:2,C5:18,C6:6,C7:16,K1:19,K2:2,K3:3,K4:24,K5:14,F1:10,F2:2,U2:5,U4:14,U5:14,U6:1,J1:33,Z1:12,Z2:12,Z3:12,Z4:14,W1:3,W2:2,W3:2,W4:2,W5:2,P1:2,P2:2,P3:2,P4:14,P5:8,R1:10,R2:17,R3:16,R4:1,B1:9,B3:3,B4:2,B5:12,B6:6,O1:16,L1:22,L2:28,L3:22,L4:25,L5:10,L6:12,H1:16,H2:12,H4:4,A1:12,A2:3,A3:6,A7:8,A8:18,A9:33,D1:10,D2:14,D3:5,D4:7,D5:2,D6:3,M1:2,M2:14,M3:14,M4:6,N1:9,N2:5,N3:4,N4:4,N5:4,X1:19,X2:6,X3:5,X4:5,X5:5,Y1:3,Y2:21,Y3:3,Y4:3,Y5:16,Q1:3,Q2:22,Q3:3,N6:2,Y6:4};
-function portrait(p,idx){return p.dig&&p.img?`<div class="monw" style="--c:${p.c}"><div class="mon"><img src="${p.img}" alt=""></div></div>`:p.dig?screenFace(p,S.fix[idx]):p.img?`<img${p.cut?` class="cut${p.wide?' wide':''}${p.up?' up':''}"`:''}${p.pos?` style="object-position:${p.pos}"`:''} src="${p.img}" alt="">`:avatar(p).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}
+function portrait(p,idx){return p.dig&&p.img?`<div class="monw" style="--c:${p.c}"><div class="mon"><img src="${p.img}" alt=""></div></div>`:p.dig?screenFace(p,S.fix[idx]):p.img?`<img${p.cut?` class="cut${p.wide?' wide':''}${p.up?' up':''}${p.up>1?' hi':''}"`:''}${p.pos?` style="object-position:${p.pos}"`:''} src="${p.img}" alt="">`:avatar(p).replace('<svg ','<svg preserveAspectRatio="xMidYMax meet" ')}
 function placeRays(){               // centre the shine on the card and size it to the card's width (layout offsets ignore the arrive animation)
   const r=$('rays'),c=$o.querySelector('.cust.ok');
   if(!c){r.classList.remove('on');return}
@@ -3409,13 +3418,13 @@ function bigMoment(o){
 }
 function surgeEnd(){const $s=$('surge');if($s.hidden)return;clearTimeout(surgeT);$s.classList.add('out');surgeT=setTimeout(()=>{$s.hidden=true;$s.className=''},460)}
 // The screen patients' introduction (v0.342): a placeholder for a cutscene, shown once when the storeroom's pirated feed comes on
-// (S.net), which is when they start arriving: around level 5. It plays after the build's story and the Signal Splitter's card.
+// (S.net), which is when they start arriving: around level 5. It plays after the build's story and before the Signal Splitter's card.
 let digiPending=false;
 function digiCheck(){if(S.net&&!S.f.digi){S.f.digi=1;digiPending=true;setTimeout(digiIntro,1800)}}
 function digiIntro(){
-  if(!$m.hidden||actDue||levelMsg||genQ.length||performance.now()<flashUntil||!$('surge').hidden||!$('intro').hidden||!$('title').hidden){setTimeout(digiIntro,700);return}   // wait for the build's story, the new-source card and its landing flash
+  if(!$m.hidden||actDue||levelMsg||(genQ.length&&genQ[0]!=='gN')||performance.now()<flashUntil||!$('surge').hidden||!$('intro').hidden||!$('title').hidden){setTimeout(digiIntro,700);return}   // wait for the build's story and any other new-source card; the Signal Splitter's card comes after this one, which explains its feed
   digiPending=false;
-  openModal(Tx("<div class=\"gencard digintro\"><div class=\"genk\">Cutscene · placeholder<\/div><h2>Someone on the screen<\/h2>\n    <img src=\"screenface.webp\" alt=\"A blurred face forming out of coloured static on an old monitor\" draggable=\"false\">\n    <p>Meewa’s jack bites into the old line and the cracked monitor wakes up. A face tries to form in the static, loses its shape, and tries again.<\/p>\n    <p class=\"say\">“Is anyone there? They are switching us off.”<\/p>\n    <p>They are minds with no bodies: assistants, mascots and voices whose owners stopped paying for them. You never plug yourself in. If you went online, Tenderwoven would find you. So the feed runs to the screen, and you treat them through it.<\/p>\n    <p>They don’t need chrome or bandages. They need bandwidth, patches and memory. The Signal Splitter makes the first of those.<\/p>\n    <button class=\"go\" data-close>Continue<\/button><\/div>"));
+  openModal(Tx("<div class=\"gencard digintro\"><div class=\"genk\">Cutscene · placeholder<\/div><h2>Someone on the screen<\/h2>\n    <img src=\"screenface.webp\" alt=\"A blurred face forming out of coloured static on an old monitor\" draggable=\"false\">\n    <p>Meewa is waiting on the bare floor with a cable in her teeth: a Tenderwoven jack, tag chewed off. Spliced into the old line, it wakes a cracked monitor. A face tries to form in the static, loses its shape, and tries again.<\/p>\n    <p class=\"say\">“Is anyone there? They are switching us off.”<\/p>\n    <p>They are minds with no bodies: assistants, mascots and voices whose owners stopped paying for them. You never plug yourself in. If you went online, Tenderwoven would find you. So the feed runs to the screen, and you treat them through it.<\/p>\n    <p>They don’t need chrome or bandages. They need bandwidth, patches and memory. The Signal Splitter makes the first of those.<\/p>\n    <button class=\"go\" data-close>Continue<\/button><\/div>"));
   bigSheet();
 }
 function story(h,t){openModal(Tf("<h2>{0}<\/h2><p>{1}<\/p><button class=\"go\" data-close>Continue<\/button>",h,t))}
