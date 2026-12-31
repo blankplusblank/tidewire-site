@@ -141,6 +141,7 @@ html.framed .ver{left:calc(var(--fl) + 10px);bottom:calc(var(--fb) + 8px)}
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;touch-action:none}
 .cell{position:relative;padding:8%;border-radius:9px;background:#1A1440;border:1px solid #2A2160;display:grid;place-items:center}
 
+.board .cell{padding:calc(var(--cell,48px)*.08) calc(var(--cell,48px)*.08 + var(--wx,0px))}   /* a widened square keeps its picture in a true square, centred (--wx is the extra width on each side) */
 .cell .ic{width:100%;height:100%;filter:drop-shadow(0 0 1.2px currentColor)}
 .cell.fog{border:0;background:radial-gradient(circle at 30% 32%,rgba(150,120,230,.1),transparent 58%),#0D0A20;cursor:default}   /* locked squares sit darker than open ones, so the playable part of the board stands out (they were the brightest squares) */
 .cell.fog .ic,.cell.fog .ic.img,.cell.fog .ic.img.flat,.cell.fog .ic.img.soft{opacity:.75;filter:saturate(.6) brightness(.7)}   /* items under the smog are clearly dimmer than live ones, but keep enough colour to recognise */
@@ -386,6 +387,44 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .cneed .tfing{bottom:calc(100% - 14px)}
 @media (prefers-reduced-motion:reduce){.coachf{animation:none}}
 .modal{position:fixed;inset:0;z-index:40;background:rgba(5,3,15,.74);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+/* a build's full-screen scene (see SCENES): the picture spans the width, the title sits above it and the reward below */
+.modal.scnm{padding:0;background:#05030F;align-items:stretch}
+.scn{position:relative;flex:1;overflow:hidden;container-type:size;outline:0;cursor:pointer}
+.scv{position:absolute;left:50%;width:min(100cqw,75cqh);aspect-ratio:9/16;top:clamp(0px,(100cqh - 177.78cqw)*.42,84px);transform:translateX(-50%);overflow:hidden}
+.scv::after{content:'';position:absolute;inset:0;background:linear-gradient(#05030F,transparent 7%,transparent 80%,#05030F)}
+.scc{position:absolute;inset:0;opacity:0;transition:opacity .5s,transform 1.5s cubic-bezier(.45,.05,.25,1)}.scc.on{opacity:1}.scc.in{transform:scale(1.32)}
+.scc img{position:absolute;left:0;top:0;width:100%;height:auto;display:block}.scc .cut{clip-path:inset(0 100% 0 0)}.scc .lit{opacity:0}
+.scc i{position:absolute;width:4px;height:4px;margin:-2px;border-radius:50%;background:#FFE2A0;box-shadow:0 0 6px 2px #FF9E3D;pointer-events:none}
+.scn h2{position:absolute;left:16px;right:16px;top:calc(16px + env(safe-area-inset-top,0px));margin:0;text-align:center;font:700 24px/1.15 'Chakra Petch',sans-serif;text-shadow:0 0 10px #05030F,0 0 4px #05030F}
+.scb{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.sct{display:grid}   /* the bubbles share one spot: one shows at a time. Same look as the tip boxes, edged in the speaker's colour (--w) */
+.scs{--w:#C77DFF;--wg:rgba(199,125,255,.3);grid-area:1/1;visibility:hidden;position:relative;align-self:end;justify-self:start;margin-left:62px;max-width:300px;padding:9px 14px 10px;border:1px solid var(--w);border-radius:14px 14px 14px 4px;background:linear-gradient(180deg,#2A1C55,#1C1640);color:var(--ink);font-size:16px;line-height:1.4;box-shadow:0 0 18px var(--wg),0 10px 30px rgba(0,0,0,.55);opacity:0;transform:translateY(10px) scale(.94);transform-origin:0 100%;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1)}
+.scs b{display:block;margin-bottom:3px;font:700 12px/1.3 'Chakra Petch',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--w)}
+.scs.r{--w:#FF9E6B;--wg:rgba(255,158,107,.3);justify-self:end;margin:0 62px 0 0;border-radius:14px 14px 4px 14px;transform-origin:100% 100%}
+.scs.on{opacity:1;transform:none;visibility:visible}.scs.off{transition:none}
+.scs.more{padding-right:34px}.scs.more::after{content:'';position:absolute;right:14px;bottom:13px;border:6px solid transparent;border-top:8px solid var(--w);border-bottom:0;animation:scmore 1s ease-in-out infinite}@keyframes scmore{50%{transform:translateY(4px)}}@media (prefers-reduced-motion:reduce){.scs.more::after{animation:none}}   /* the arrow: tap for the next line */
+.scs img{position:absolute;left:-62px;bottom:0;width:54px;height:54px;border-radius:50%;border:2px solid var(--w);background:#171038;box-shadow:0 0 12px var(--wg),0 4px 14px rgba(0,0,0,.5)}.scs.r img{left:auto;right:-62px}   /* who is talking */
+.sce{display:flex;flex-direction:column;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s}.sce.on{opacity:1;pointer-events:auto}
+.scg{text-align:center;font:600 16px/1.35 'Chakra Petch',sans-serif;color:var(--ink);text-shadow:0 0 8px #05030F,0 0 3px #05030F}
+.sce .sene{display:flex;align-items:center;justify-content:center;gap:6px;font:700 17px 'Chakra Petch',sans-serif;color:#4BFF6B;text-shadow:0 0 6px #05030F}.sce .sene img{width:28px;height:28px}
+/* the Clinic sheet: a small picture of the place beside the next build */
+.nextb{display:flex;gap:14px;align-items:stretch}.nextb>img{flex:none;width:128px;aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.nextb>div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}.nextb b{font:700 20px/1.2 'Chakra Petch',sans-serif}.nextb span{color:var(--mute);font-size:14px}.nextb .go{margin-top:6px}
+/* Bio's body scan (see SCAN): one picture, dim; the parts she has upgraded are bright, the next one pulses pink */
+.bfig{position:relative;aspect-ratio:620/1265}.bfig img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bfig .dim{filter:brightness(.4) saturate(.6)}.bfig .nxt{filter:grayscale(1) sepia(1) saturate(9) hue-rotate(262deg) brightness(.95);animation:bnxt 1.8s ease-in-out infinite}@keyframes bnxt{50%{opacity:.35}}
+.bioc{display:flex;gap:16px;align-items:center;margin-top:12px}.bioc .bfig{flex:none;width:112px}.bioc>div:last-child{flex:1;min-width:0}.bioc .bioh{margin-top:4px;font-size:20px}.bioc span{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){.bfig .nxt{animation:none}}
+/* an upgrade going in, full screen */
+.scn.bsn{background:radial-gradient(90% 55% at 50% 42%,#12235C,#0B0A2A 60%,#05030F)}
+.bsv{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top,0px));width:min(84cqw,calc((100cqh - 110px)*.49));margin-left:calc(min(84cqw,calc((100cqh - 110px)*.49))/-2);opacity:0;transition:opacity .5s,transform 1.1s cubic-bezier(.45,.05,.25,1)}.bsv.on{opacity:1}
+.bsv .nxt{animation:none;opacity:0}.bsv .new,.bsv .all{opacity:0}
+.bsv i{position:absolute;width:4px;height:4px;margin:-2px;border-radius:50%;background:#DDF6FF;box-shadow:0 0 6px 2px #38B6FF;pointer-events:none}
+.bsv i.ring{width:60px;height:60px;margin:-30px;background:none;border:2px solid #BFEFFF;box-shadow:0 0 18px #38B6FF,inset 0 0 18px #38B6FF}
+.bsf{position:absolute;inset:0;background:#CFF1FF;opacity:0;pointer-events:none}
+.bsn h2 small{display:block;margin-bottom:4px;font:700 13px/1.3 'Chakra Petch',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#FF5FD2}
+.bsn .scb::before{content:'';position:absolute;inset:-70px -40px -40px;background:linear-gradient(transparent,rgba(5,3,15,.94) 70px);opacity:0;transition:opacity .4s}.bsn .scb.on::before{opacity:1}
+.bsn .sce{position:relative;gap:12px}.bsn .sce p{margin:0;text-align:center;font-size:17px;line-height:1.45;color:var(--ink);text-wrap:pretty}
 /* the big moment: the whole screen floods with neon, flashes white, and a glowing sheet says what just happened */
 .svid{display:block;height:min(42vh,330px);aspect-ratio:2/3;margin:-4px auto 6px;background:radial-gradient(ellipse at 50% 62%,rgba(124,255,138,.16),rgba(199,125,255,.08) 45%,transparent 70%)}   /* a short cut-out film at the top of a story sheet: plays once and rests on its last frame */
 #intro{position:fixed;inset:0;z-index:60;background:#000;overflow:hidden;opacity:0;transition:opacity .7s;-webkit-user-select:none;user-select:none;cursor:pointer}#intro[hidden]{display:none}#intro.on{opacity:1}
@@ -580,7 +619,7 @@ button.tc{box-shadow:0 2px 0 #3A2F70}
 .sq.bio::before{content:'';position:absolute;top:5px;right:5px;width:9px;height:9px;border-radius:50%;background:#FF5FD2;box-shadow:0 0 6px #FF5FD2}
 .task{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .task div{display:flex;flex-direction:column}.task span{color:var(--mute);font-size:13px}
-.task .go{width:auto;padding:0 14px;min-height:44px;font-size:14px}
+.task .go{width:auto;padding:0 14px;min-height:44px;font-size:14px;white-space:nowrap;flex:none}
 .task.done b{color:var(--mute);text-decoration:line-through}
 .task em{font-style:normal;color:var(--b);font-weight:700}
 .lock{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -591,6 +630,7 @@ button.slot{border-style:solid}
 .meter i{display:block;height:100%;background:var(--cy)}
 .toasts{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;width:90%;max-width:400px}
 .toast{background:#1C1640;border:1px solid var(--a);padding:8px 14px;border-radius:12px;font:600 14px 'Chakra Petch',sans-serif;text-align:center;box-shadow:0 0 6px rgba(255,95,210,.2);animation:cin .25s}
+.toast.loud{border-width:2px;padding:12px 18px;border-radius:14px;font:700 18px/1.3 'Chakra Petch',sans-serif;text-wrap:balance;box-shadow:0 0 16px rgba(255,95,210,.4),0 8px 24px rgba(0,0,0,.5)}   /* see shout() */
 .title{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center}
 .ver{position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:61;font:600 12px/1 'Chakra Petch',sans-serif;letter-spacing:.06em;color:rgba(238,233,255,.55);pointer-events:none}
 .tbox{position:relative;width:min(100%,calc(100dvh * 2 / 3));height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;overflow:hidden}
@@ -741,7 +781,7 @@ button.slot{border-style:solid}
     <div class="ver" id="ver" aria-label="Version"></div><div class="tb"><button class="big" id="play"><span class="fr" id="playT" data-t="Play">Play</span></button><button class="link" id="reset">New game</button></div>
   </div>
 </div>
-<script id="lang">/* Languages: loads lang/<code>.js when the phone's language (or ?lang=code) is one we ship. See lang/README.md */(function(){var have=[];var q=new URLSearchParams(location.search).get('lang'),l=(q||navigator.language||'en').slice(0,2).toLowerCase();if(have.indexOf(l)>=0)document.write('<script src="lang/'+l+'.js"><\/script>')})()</script>
+<script id="lang">/* Languages: loads lang/<code>.js when the phone's language (or ?lang=code) is one we ship. See lang/README.md */(function(){var have=['id'];var q=new URLSearchParams(location.search).get('lang'),l=(q||navigator.language||'en').slice(0,2).toLowerCase();if(have.indexOf(l)>=0){document.documentElement.lang=l;document.write('<script src="lang/'+l+'.js"><\/script>')}})()</script>
 <script>window.BM_PLAYTEST=1</script>
 <script>
 // ---------- Languages (v0.499) ----------
@@ -754,7 +794,7 @@ if(BM_T)document.querySelectorAll('body *:not(script):not(style)').forEach(el=>{
   ['aria-label','alt','title','placeholder'].forEach(a=>{const v=el.getAttribute(a);if(v&&BM_T[v])el.setAttribute(a,BM_T[v])})});
 
 {
-const VERSION='0.519';                // bump on every publish; shown bottom left of the title screen
+const VERSION='0.520';                // bump on every publish; shown bottom left of the title screen
 // Playtest build (v0.292): the same file, switched on by the page that hosts it (window.BM_PLAYTEST, set by build-playtest.sh).
 // It needs a playtester's personal link, has its own save, hides the testing buttons and the Starter Pack, ends after Act 1,
 // and has a Feedback button. None of it runs in the normal build, and it falls back cleanly with no network.
@@ -833,7 +873,7 @@ const rigOf=id=>RIG.find(r=>r.out===id);
 // Stations that cook supplies from several lines into one dish or fix: load the parts, Run, wait, collect. One job at a time.
 // The Induction Burner: Bio warms Mama's food with medicine stirred in. Netrunners ask for the people dishes, dogs and cats for the pet ones.
 const HOT_LV=7;                       // the Induction Burner arrives at this level
-const COOKS={gH:{name:Tx("Induction Burner"),verb:Tx("Cooking"),head:Tx("Dishes"),book:Tx("Induction Burner dishes"),kind:'dish',on:()=>!!S.hot,opens:Tf("The Induction Burner opens at level {0}.",HOT_LV),hint:Tx("Drag food and medicine in. Tap for dishes."),
+const COOKS={gH:{name:Tx("Induction Burner"),verb:Tx("Cooking"),head:Tx("Dishes"),book:Tx("Induction Burner dishes"),kind:Tx("dish"),on:()=>!!S.hot,opens:Tf("The Induction Burner opens at level {0}.",HOT_LV),hint:Tx("Drag food and medicine in. Tap for dishes."),
   intro:Tx("Drag two or three supplies onto the Induction Burner. When they match a dish, a bubble pops up over it: tap it to cook."),
   list:[
   {out:'U1',lv:7,t:30,in:['F1','V3','L1'],who:'aug'},   // Recovery Broth: broth, nano serum and synth drop, after a bad run (every dish takes a higher-tier vial since v0.395)
@@ -845,7 +885,7 @@ const COOKS={gH:{name:Tx("Induction Burner"),verb:Tx("Cooking"),head:Tx("Dishes"
 ]},
 // The Breadboard (was the Burner until v0.420, renamed so it no longer clashes with the Induction Burner): the collector's breadboard rig.
 // A patch, bandwidth and memory are wired in; one fix the feed can carry to a screen patient comes out.
-gZ:{name:Tx("Breadboard"),verb:Tx("Wiring"),head:Tx("Fixes"),book:Tx("Breadboard fixes"),kind:'fix',on:()=>!!S.burn,opens:Tx("The Breadboard turns up once the Code Mill and the Server Stack are both in."),hint:Tx("Drag patches, bandwidth and memory in. Tap for fixes."),
+gZ:{name:Tx("Breadboard"),verb:Tx("Wiring"),head:Tx("Fixes"),book:Tx("Breadboard fixes"),kind:Tx("fix"),on:()=>!!S.burn,opens:Tx("The Breadboard turns up once the Code Mill and the Server Stack are both in."),hint:Tx("Drag patches, bandwidth and memory in. Tap for fixes."),
   intro:Tx("Drag a patch, bandwidth and memory onto the Breadboard. When they match a fix, a bubble pops up over it: tap it to wire it up."),
   list:[
   {out:'Z1',lv:5,t:40,in:['X2','N2','Y1'],who:'dig'},     // Voice Restore: for a mind whose speech keeps glitching
@@ -867,7 +907,7 @@ const spec=id=>id[0]==='A'||id[0]==='M'||id[0]==='R'||id[0]==='J'||!!benchOf(id)
 // Patients. The first ones are discarded androids from the slum: like Bio they were replaced and thrown out, and unlike Bio they remember nothing from before.
 // aug: augmented humans, netrunners who come down to Mama Okoye's noodle shop for real food. They only start coming once the Outlet opens and Mama sends the ones she can't seat.
 const PEOPLE=[
-  {n:'Ryo',aug:1,io:2,intro:Tx("Ate pavement on a wet ramp. Mama said ask for the doc in the alley."),s:'#C68642',h:'#1B1030',st:0,c:'#FFC861',imp:'visor',img:'ryo-anim.webp',cut:1},
+  {n:'Ryo',aug:1,io:2,intro:Tx("Ate pavement on a wet ramp. Mama said ask for the doc in the alley."),s:'#C68642',h:'#1B1030',st:0,c:'#FFC861',imp:'visor',img:'ryo-anim2.webp',cut:1},
   {n:'Dex',aug:1,io:1,intro:Tx("Mama says you fix what nobody else will. My jack’s sparking mid-run."),s:'#8D5524',h:'#5BC8FF',st:1,c:'#5BC8FF',imp:'jack',img:'dex-anim.webp',cut:1},
   {n:'Old Sato',s:'#E0AC69',h:'#CFCFE0',st:2,c:'#A9B4FF',imp:'eye',img:'sato-anim.webp',cut:1},
   {n:'Mina',s:'#F1C27D',h:'#FF5FD2',st:3,c:'#FF5FD2',imp:'',img:'mina-anim.webp',cut:1},
@@ -946,6 +986,29 @@ const TASKS=[
   {n:Tx("Reinforce the front shutter"),c:7500,fx:'e10',t:Tx("Steel, new rollers, your sign painted across it. Whoever comes looking has to knock now. Max energy +10. That’s the end of Chapter 3.")}
 ];
 TASKS[0].ch=Tx("Chapter 1 · The alley");
+['tarp','incubator','chair','scanner','sign'].forEach((k,i)=>{TASKS[i].sc=k});
+// Full-screen build scenes. pics: the place before, the new thing cut out and unlit, the place after. say: [who, line], 'r' comes from the right.
+// at: where the camera moves in. sparks: [ms, x%, y%]. go: how the new thing arrives (k: steps, d: ms, o: the point it swings about). strike: its light flickers on; without it the finished picture fades in. note: what the build gives, by the reward.
+// A build with no scene of its own shows its story card (T.t), and so does one whose pictures can't load.
+const SCENES={
+  tarp:{pics:['alley-0.jpg','alley-1-tarp.webp','alley-1.jpg'],at:'62% 15%',sparks:[[2300,4.8,8.2],[3000,87,3.6]],strike:1,
+    go:{d:1000,k:[{clipPath:'inset(0 100% 0 0)',transform:'translateY(-2.5%)'},{clipPath:'inset(0 0% 0 0)',transform:'translateY(1.2%)',offset:.8},{clipPath:'inset(0 0% 0 0)',transform:'none'}]},
+    say:[['',Tx("A tarp, two cables and a hook in the wall.")],['',Tx("It keeps the rain off whoever is lying down.")],['r',Tx("Word travels fast down here.")]]},
+  incubator:{pics:['alley-1.jpg','alley-2-incubator.webp','alley-2.jpg'],at:'20% 46%',sparks:[[3150,10.4,55],[3400,35.5,54.5],[3750,16.8,26]],strike:1,
+    go:{d:1000,o:'20% 86%',k:[{transform:'translateX(-60%) rotate(-3deg)'},{transform:'translateX(2%) rotate(1.5deg)',offset:.72},{transform:'translateX(-.6%) rotate(-.5deg)',offset:.88},{transform:'none'}]},
+    say:[['',Tx("An incubator out of the waste, spliced into the streetlight.")],['',Tx("Grown tissue means real patching, not tape and prayers.")]],note:Tx("New source unlocked: the Incubator")},
+  chair:{pics:['alley-2.jpg','alley-3-chair.webp','alley-3.jpg'],at:'58% 74%',sparks:[[2450,92,82],[3050,72,82.5],[3650,52,83]],
+    go:{d:1700,o:'63% 97%',k:[{transform:'translateX(76%)',easing:'ease-out'},{transform:'translateX(48%) rotate(2.5deg)',offset:.2},{transform:'translateX(47%)',offset:.34,easing:'ease-out'},{transform:'translateX(23%) rotate(2.5deg)',offset:.54},{transform:'translateX(22%)',offset:.68,easing:'ease-out'},{transform:'translateX(-.5%) rotate(2deg)',offset:.88},{transform:'none'}]},
+    say:[['',Tx("It reclines, mostly.")],['',Tx("No more patients perched on crates. My own chrome will stop aching by midnight.")]],note:Tx("Max energy +20")},
+  scanner:{pics:['alley-3.jpg','alley-4-scanner.webp','alley-4.jpg'],at:'86% 38%',sparks:[[2750,92,41.5],[3050,95,46.5]],strike:1,
+    go:{d:1300,o:'93% 92%',k:[{transform:'translateX(42%)',easing:'ease-out'},{transform:'none',offset:.34},{transform:'rotate(-9deg)',offset:.55},{transform:'rotate(2.5deg)',offset:.8},{transform:'none'}]},
+    say:[['',Tx("A cracked projector and a lens off a dead drone.")],['',Tx("Now I can see what they need before they say it.")]],note:Tx("Every augment recipe is now in the Book")},
+  sign:{pics:['alley-4.jpg','alley-5-sign.webp','alley-5.jpg'],at:'50% 14%',sparks:[[2800,29,10.2],[2950,69.4,7.3]],
+    go:{d:2100,o:'49% 32%',k:[{transform:'translateY(-105%) rotate(4deg)',easing:'ease-in'},{transform:'translateY(0) rotate(4deg)',offset:.22},{transform:'translateY(0) rotate(-3.2deg)',offset:.42},{transform:'translateY(0) rotate(2.2deg)',offset:.6},{transform:'translateY(0) rotate(-1.3deg)',offset:.76},{transform:'translateY(0) rotate(.6deg)',offset:.9},{transform:'translateY(0) rotate(0deg)'}]},
+    say:[['',Tx("CLINIC 404. It’s the first thing I have ever named.")],['r',Tx("The storeroom behind my noodle shop has been dead for years.")],['r',Tx("You fix people in the rain. Fix them indoors.")]],note:Tx("The storeroom has to be cleared out before you can move in")}};
+const SAYS={'':['Bio','face-bio.webp'],r:['Mama Okoye','face-okoye2.webp']};   // who talks from each side, and their face (made by art/scene-faces.py)
+// The small picture in the Clinic sheet: the place as it stands now
+const placePic=()=>S.net?'storeroom2.jpg':'alley-'+Math.min(S.task,5)+'.jpg';
 // Bio's own treatment plan: give her supplies from the board; a finished set is an upgrade to her, for good.
 // Each upgrade asks for more of the game than the last (v0.313): the first is two plain chains; then the second lines,
 // coolant, a Synth Bench build, an augment recipe and Act 2's screen work; the last needs a new top tier and a Bio-Heart.
@@ -958,6 +1021,17 @@ const BIO=[
   {n:Tx("Quiet Nerves"),need:[['X4',1],['N3',2],['A2',1],['B5',1]],fx:'regen',t:Tx("The old command loops go quiet. Nobody’s voice in there but yours. Energy recharges 2 seconds faster.")},
   {n:Tx("Your Own Heart"),need:[['O1',1],['V7',1],['L6',1],['Y4',1]],fx:'e25',t:Tx("You built it yourself, from parts you chose. It runs warm. Max energy +25.")}
 ];
+// Where each upgrade sits on Bio's body scan (bio-scan.webp), in % of the picture. at: the soft ovals that light up [x, y, half-width, half-height]; cam: what the upgrade scene moves in on [x, y, zoom].
+const SCAN=[
+  {at:[[56.1,34.2,10.2,4.7]],cam:[56,34,1.8]},
+  {at:[[17.9,31.8,8.2,5.9],[87.6,52.5,7.3,5.9]],cam:[52,42,1.2]},
+  {at:[[81.3,42.5,8,5.6],[23.9,37.7,8.2,3.8]],cam:[52,40,1.3]},
+  {at:[[55.2,11.4,3.6,1.8]],cam:[55,12,2.3]},
+  {at:[[51.3,19.9,5.8,3.3],[55.2,41.3,5.8,6.9]],cam:[54,31,1.7]},
+  {at:[[62.7,29.4,5.8,2.9]],cam:[60,29,2]}];
+const scanMask=ps=>{const m=ps.flatMap(p=>p.at).map(([x,y,w,h])=>`radial-gradient(${w}% ${h}% at ${x}% ${y}%,#000 70%,transparent 125%)`).join(',');return m?`-webkit-mask-image:${m};mask-image:${m}`:'display:none'};
+const scanImg=(cls,css)=>`<img class="${cls}" src="bio-scan.webp" alt="" draggable="false" style="${css||''}">`;
+const bioFig=k=>`<div class="bfig" aria-hidden="true">${k>=SCAN.length?scanImg('lit'):scanImg('dim')+scanImg('lit',scanMask(SCAN.slice(0,k)))+scanImg('nxt',scanMask([SCAN[k]]))}</div>`;   // k: how many upgrades she has
 // Energy pacing (v0.332). web: the fast demo. slow: the planned Android pacing, switched on from the Testing section to feel the real curve.
 // regen: ms per point of energy; treat: energy per patient treated; gift: multiplier on level-up, clinic-build and Bio-upgrade energy.
 // times (v0.338): station timers in seconds under Android pacing, by what is being made (bench and rig) or loaded (defrag). Anything not listed keeps its web time.
@@ -965,7 +1039,7 @@ const PACE={web:{regen:REGEN,rest:300000,treat:2,gift:1,times:{}},slow:{regen:12
 const SLOW_KEY='biomerge.test.slow';
 let slowPace=false;try{slowPace=localStorage.getItem(SLOW_KEY)==='1'}catch(e){}
 const pace=()=>slowPace?PACE.slow:PACE.web,eGift=n=>Math.max(1,Math.round(n*pace().gift));
-const everyTxt=()=>{const sec=regenMs()/1000;return sec>=60?(sec%60?(sec/60).toFixed(1):sec/60)+(sec===60?' minute':' minutes'):Tf("{0} seconds",sec)};
+const everyTxt=()=>{const sec=regenMs()/1000;return sec>=60?(sec===60?Tf("{0} minute",1):Tf("{0} minutes",sec%60?(sec/60).toFixed(1):sec/60)):Tf("{0} seconds",sec)};
 const lockCap=()=>LOCKER+(S.lockX||0)+(S.lockBuy||0),regenMs=()=>{const R=pace().regen;return Math.max(R*.4,R-R*.1*(S.regenX||0))};
 // A bigger battery gets its own moment (v0.337): once the card is closed, the gauge swells and a "Max 60 > 70" chip rises from it.
 // It is not the fill animation: capacity grew, the charge is a separate thing.
@@ -1159,9 +1233,9 @@ function gauge(){                   // round battery meter in the top bar: green
   return `<svg class="egauge" viewBox="0 0 36 36" aria-hidden="true" style="color:${col}"><circle cx="18" cy="18" r="14" fill="#120E2A" stroke="#2E2558" stroke-width="4"/><circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="${(C*p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 18 18)"/><rect x="10.5" y="14" width="13" height="8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="24.2" y="16.2" width="1.8" height="3.6" rx=".6" fill="currentColor"/><rect x="11.6" y="15.1" width="${w}" height="5.8" rx=".8" fill="currentColor"/></svg>`;
 }
 const CHIP='<img class="coin" src="coin.webp" alt="" draggable="false">';
-const COINI='<img class="coin sm" src="coin.webp" alt="tokens">';
+const COINI='<img class="coin sm" src="coin.webp" alt="'+Tx("tokens")+'">';
 const SHARD='<img class="shard" src="shard.webp" alt="" draggable="false">';
-const GEAR='<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" fill="#1C1640" stroke="#2E2558" stroke-width="2.5"/><circle cx="23" cy="23" r="14.5" fill="none" stroke="#5BC8FF" stroke-width="4.5" stroke-dasharray="64 100" transform="rotate(-90 23 23)" stroke-linecap="round"/><text x="23" y="29.5" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="17" fill="#EEE9FF">XP</text></svg>';
+const GEAR='<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" fill="#1C1640" stroke="#2E2558" stroke-width="2.5"/><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" pathLength="100" fill="none" stroke="#5BC8FF" stroke-width="4" stroke-dasharray="70 200" stroke-linecap="round" stroke-linejoin="round"/><text x="23" y="29.5" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="17" fill="#EEE9FF">XP</text></svg>';
 const XPI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="#5BC8FF" fill-opacity=".25" stroke="#5BC8FF" stroke-width="1.6"/><path d="M8.5 9l7 6M15.5 9l-7 6" stroke="#EAF8FF" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3" fill="none" stroke="#FFC861" stroke-width="2.6" stroke-linecap="round"/><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#FFC861"/><circle cx="12" cy="16" r="1.8" fill="#3A2460"/></svg>';
 const HEX='<svg viewBox="0 0 42 46" aria-hidden="true"><path d="M21 2l18 10v22L21 44 3 34V12z" fill="#0F2240" stroke="#5BC8FF" stroke-width="2.4" style="filter:drop-shadow(0 0 1.5px #5BC8FF)"/></svg>';
@@ -1181,7 +1255,7 @@ const value=id=>{if(id[0]==='J')return SHOP.sell;if(id[0]==='M')return Math.roun
 const xpOf=id=>{if(id[0]==='J')return 0;if(id[0]==='M')return 4*rigOf(id).in.length+6;if(id[0]!=='A'&&!benchOf(id)&&!cookOf(id))return tier(id);const b=benchOf(id)||cookOf(id);return b?4*b.in.length+4:6};
 const sellVal=id=>Math.max(1,Math.floor(value(id)/3));
 const recipeFor=(a,b)=>RECIPES.find(r=>(r[0]===a&&r[1]===b)||(r[0]===b&&r[1]===a));
-const IMGI={Z5:'cleanboot.webp',U6:'nightshiftbox.webp',U3:'tonictin.webp',U1:'recoverybroth.webp',C7:'exoframe.webp',R1:'whiskerrelay.webp',Z3:'memorygraft2.webp',Z2:'facerebuild.webp',Z1:'voicerestore3.webp',gZ:'breadboard.webp',gD:'datatap.webp',Q3:'corruptimage.webp',Q1:'corruptfrag.webp',Q2:'corruptblock2.webp',Y6:'gpucluster.webp',Y5:'vault.webp',Y4:'array.webp',Y3:'drive.webp',Y1:'cache.webp',Y2:'sector.webp',gY:'serverstack.webp',R4:'ninelife.webp',R3:'tailgyro.webp',R2:'pawact2.webp',U2:'pillpocket2.webp',gH:'induction.webp',J1:'nanolaser.webp',P3:'creamdish.webp',P2:'fishtin.webp',P1:'fishflake.webp',X1:'snippet.webp',X2:'floppy2.webp',X3:'dvd.webp',X4:'usb.webp',X5:'firmware.webp',gX:'codemill.webp',W1:'kibble.webp',W2:'chewbone.webp',W3:'jerky.webp',W4:'marrow.webp',W5:'stew.webp',gF:'outlet.webp',F1:'broth.webp',F2:'noodle.webp',F3:'hotmeal.webp',F4:'mealbox.webp',F5:'feast.webp',B6:'neuralcluster.webp',N1:'staticburst.webp',N2:'carrierwave.webp',N3:'cleanchannel.webp',N4:'wideband.webp',N6:'darkfiber.webp',N5:'backbone2.webp',H1:'frayedwire3.webp',H2:'coppercoil4.webp',H3:'cableloom2.webp',H4:'powerbus2.webp',H5:'fusioncoupling.webp',L1:'blooddrop3.webp',L2:'plasmapack3.webp',L3:'clotgel3.webp',L4:'steminfusion3.webp',L5:'livingblood3.webp',L6:'ichor2.webp',K1:'coolant1.webp',K2:'coolant3.webp',K3:'coolant2.webp',K4:'coolant4.webp',K5:'coolant5.webp',V1:'saline.webp',V2:'stim2.webp',V3:'nano.webp',V4:'glow.webp',V5:'elixir2.webp',V6:'phoenix2.webp',B1:'cell.webp',B2:'petri3.webp',B3:'skinpatch.webp',B4:'muscle.webp',B5:'nerve.webp',O1:'bioheart.webp',C1:'screw2.webp',C2:'chip.webp',C3:'servo2.webp',C4:'lens.webp',C5:'jack.webp',C6:'spine.webp',gB:'incubator2.webp',gC:'scrapbin2.webp',gV:'chemrack.webp',A2:'reflex.webp',A3:'hand.webp',A1:'smartbandage.webp',A5:'fieldkit.webp',A6:'lungs.webp',A4:'nighteye.webp',A8:'chromeheart.webp',A9:'rebuild.webp',A7:'graft.webp',gS:'synthbench.webp',gT:'rig.webp',gN:'splitter2.webp',D1:'rawlog.webp',D2:'cleanrecord.webp',D3:'labeledset.webp',D4:'archivecore.webp',D5:'lattice.webp',D6:'corpus.webp',M1:'reflexmodel.webp'};
+const IMGI={Z5:'cleanboot.webp',U6:'nightshiftbox.webp',U3:'tonictin.webp',U1:'recoverybroth.webp',C7:'exoframe.webp',R1:'whiskerrelay.webp',Z3:'memorygraft2.webp',Z2:'facerebuild.webp',Z1:'voicerestore3.webp',gZ:'breadboard.webp',gD:'datatap.webp',Q3:'corruptimage.webp',Q1:'corruptfrag.webp',Q2:'corruptblock2.webp',Y6:'gpucluster.webp',Y5:'vault.webp',Y4:'array.webp',Y3:'drive.webp',Y1:'cache.webp',Y2:'sector.webp',gY:'serverstack.webp',R4:'ninelife.webp',R3:'tailgyro.webp',R2:'pawact2.webp',U2:'pillpocket2.webp',gH:'induction.webp',J1:'nanolaser.webp',P3:'creamdish.webp',P2:'fishtin.webp',P1:'fishflake.webp',X1:'snippet.webp',X2:'floppy2.webp',X3:'dvd.webp',X4:'usb.webp',X5:'firmware.webp',gX:'codemill.webp',W1:'kibble.webp',W2:'chewbone.webp',W3:'jerky.webp',W4:'marrow.webp',W5:'stew.webp',gF:'outlet.webp',F1:'broth.webp',F2:'noodle.webp',F3:'hotmeal.webp',F4:'mealbox.webp',F5:'feast.webp',B6:'neuralcluster.webp',N1:'staticburst.webp',N2:'carrierwave.webp',N3:'cleanchannel.webp',N4:'wideband.webp',N6:'darkfiber.webp',N5:'backbone2.webp',H1:'frayedwire3.webp',H2:'coppercoil4.webp',H3:'cableloom2.webp',H4:'powerbus2.webp',H5:'fusioncoupling.webp',L1:'blooddrop3.webp',L2:'plasmapack3.webp',L3:'clotgel3.webp',L4:'steminfusion3.webp',L5:'livingblood3.webp',L6:'ichor2.webp',K1:'coolant1.webp',K2:'coolant3.webp',K3:'coolant2.webp',K4:'coolant4.webp',K5:'coolant5.webp',V1:'saline.webp',V2:'stim2.webp',V3:'nano.webp',V4:'glow.webp',V5:'elixir2.webp',V6:'phoenix2.webp',B1:'cell.webp',B2:'petri3.webp',B3:'skinpatch.webp',B4:'muscle.webp',B5:'nerve.webp',O1:'bioheart.webp',C1:'screw2.webp',C2:'chip.webp',C3:'servo2.webp',C4:'lens.webp',C5:'jack.webp',C6:'spine.webp',gB:'incubator3.webp',gC:'scrapbin2.webp',gV:'chemrack.webp',A2:'reflex.webp',A3:'hand.webp',A1:'smartbandage.webp',A5:'fieldkit.webp',A6:'lungs.webp',A4:'nighteye.webp',A8:'chromeheart.webp',A9:'rebuild.webp',A7:'graft.webp',gS:'synthbench.webp',gT:'rig.webp',gN:'splitter2.webp',D1:'rawlog.webp',D2:'cleanrecord.webp',D3:'labeledset.webp',D4:'archivecore.webp',D5:'lattice.webp',D6:'corpus.webp',M1:'reflexmodel.webp'};
 const SOFT={L6:1,V6:1,D1:1,B6:1,A7:1,B5:1,X1:1,V3:1,D2:1,R1:1,A2:1,V4:1};   // art that is mostly see-through (glow, glass, loose threads)
 const FLAT={D1:1,D2:1,D3:1,D4:1,D5:1,D6:1,M1:1,C1:1,C3:1,gC:1,gN:1};
 const BAKED={};
@@ -1957,7 +2031,7 @@ function benchDoneSound(){
   try{const src=AC.createBufferSource(),g=AC.createGain();src.buffer=BDONE;g.gain.value=.38;src.connect(g);g.connect(sfx());src.start(AC.currentTime+.15)}catch(e){}
 }
 const mergeNote=id=>popNote(id[0]==='A'?7:tier(id)-2);
-function discover(id){if(!S.seen[id]){S.seen[id]=1;toast(Tf("New supply: {0}",nameOf(id)))}}
+function discover(id){if(!S.seen[id]){S.seen[id]=1;shout(Tf("New supply: {0}",nameOf(id)))}}
 const capOn=()=>S.level>=GENCAP.from&&(!S.walk||S.walk==='done')&&!(S.bench&&S.gB&&!S.btut&&!S.seen.A5);   // off during the walkthrough and until the guided Field Kit is made
 const genCap=x=>GENCAP.cap[Math.min(GENUP.max,x.lv||1)-1];
 function genNow(x,now=Date.now()){    // charge left in a source, brought up to date. x.q: charge, x.qt: when it was last counted, x.rs: resting. A source with none of these is full
@@ -1998,9 +2072,9 @@ setInterval(()=>{                    // keeps the rings and the countdown of res
 function spawn(i){
   regen();
   if(genRest(S.board[i])){if(!coach('drained'))toast(Tf("{0} is recharging. Full in {1}.",nameOf(S.board[i].id),fmt(genLeft(S.board[i]))));render();return}
-  if(S.energy<1){if(!S.freeE){mamaGift();return}if(!coach('energy'))toast(Tx("Out of energy. Tap the energy bar to refill."));return}
+  if(S.energy<1){if(!S.freeE){mamaGift();return}if(!coach('energy'))shout(Tx("Out of energy. Tap the energy bar to refill."));return}
   const t=nearestFree(i);
-  if(t<0){if(!coach('full'))toast(Tx("Board full. Merge, store or recycle something."));return}
+  if(t<0){if(!coach('full'))shout(Tx("Board full. Merge, store or recycle something."));return}
   S.energy--;
   if(GEN[S.board[i].id].bench)return;
   useCharge(S.board[i]);
@@ -2013,7 +2087,7 @@ function spawn(i){
   if(U.bonus&&Math.random()<U.bonus){const t2=nearestFree(i);     // an upgraded source sometimes makes a second one, vacuum sealed for a minute
     if(t2>=0){S.board[t2]={id:G.ch+'1',seal:Date.now()+GENUP.seal*1000};if(!S.f.vac){S.f.vac=1;toast(Tf("Bonus {0}, vacuum sealed. It opens in a minute.",nameOf(G.ch+'1')))}}}
   if(first&&R.ch==='Q')setTimeout(()=>whenFree(corruptCard),500);
-  else if(first)toast(Tf("Rare drop: {0}.{1}",nameOf(id),CH[R.ch].pet?Tf(" A {0} will come asking.",CH[R.ch].pet):R.ch==='K'?Tx(" Keep some back: Meewa’s repairs are built from it."):R.ch==='Q'?(hasGen('gQ')?Tx(" Drop it on the Defrag Station to mend it into memory."):Tx(" If you don’t need it, recycle it for tokens.")):''));
+  else if(first)shout(Tf("Rare drop: {0}.{1}",nameOf(id),CH[R.ch].pet?Tf(" A {0} will come asking.",CH[R.ch].pet==='dog'?Tx("dog"):Tx("cat")):R.ch==='K'?Tx(" Keep some back: Meewa’s repairs are built from it."):R.ch==='Q'?(hasGen('gQ')?Tx(" Drop it on the Defrag Station to mend it into memory."):Tx(" If you don’t need it, recycle it for tokens.")):''));
   render();save();
 }
 function corruptCard(){              // v0.335: what Corrupted Files are, shown the first time one drops (and again from the Supply Book)
@@ -2034,7 +2108,7 @@ function drop(from,to){
   if(b&&b.seal){toast(Tx("Vacuum sealed. It opens when the timer runs out."));render();return}
   if(b&&a.id===b.id&&genUp(a.id)&&!b.cryo){const la=a.lv||1,lb=b.lv||1;
     if(la===lb&&la<GENUP.max){S.board[to]={id:a.id,lv:la+1};S.board[from]=null;pop=to;sel=to;undo=null;genSnd();
-      toast(Tf("{0} is now level {1}. {2}",nameOf(a.id),la+1,GENUP.lv[la+1].bonus&&!GENUP.lv[la].bonus?Tx("It sometimes makes a bonus item now, vacuum sealed."):GENUP.lv[la+1].bonus?Tx("Bonus items come more often."):Tx("More taps give tier 2.")));render();save();return}
+      shout(Tf("{0} is now level {1}. {2}",nameOf(a.id),la+1,GENUP.lv[la+1].bonus&&!GENUP.lv[la].bonus?Tx("It sometimes makes a bonus item now, vacuum sealed."):GENUP.lv[la+1].bonus?Tx("Bonus items come more often."):Tx("More taps give tier 2.")));render();save();return}
     toast(la!==lb?Tx("Only sources of the same level merge."):Tf("{0} is at its top level.",nameOf(a.id)))}
   if(!b){S.board[to]=a;S.board[from]=null}
   else if(b.cryo){
@@ -2046,12 +2120,12 @@ function drop(from,to){
   else if(a.id===b.id&&!isGen(a.id)&&isLate(a.id[0]+(tier(a.id)+1))){toast(Tx("These can’t go any higher yet."));render();return}
   else{
     const r=!isGen(a.id)&&!isGen(b.id)&&recipeFor(a.id,b.id);
-    if(r){S.board[to]={id:r[2]};S.board[from]=null;pop=to;S.seen[r[2]]=1;crack(to);mergeNote(r[2]);if(!S.rec[r[2]]){S.rec[r[2]]=1;toast((r[2][0]==='R'?Tx("New cat repair: "):Tx("New augment: "))+nameOf(r[2])+'!')}}
+    if(r){S.board[to]={id:r[2]};S.board[from]=null;pop=to;S.seen[r[2]]=1;crack(to);mergeNote(r[2]);if(!S.rec[r[2]]){S.rec[r[2]]=1;shout((r[2][0]==='R'?Tx("New cat repair: "):Tx("New augment: "))+nameOf(r[2])+'!')}}
     else{S.board[to]=a;S.board[from]=b}
   }
   sel=to;undo=null;render();save();
 }
-const PKIND={e:'energy',s:'shards',c:'tokens'};
+const PKIND={e:Tx("energy"),s:Tx("shards"),c:Tx("tokens")};
 // ---------- Drone courier: shop, drone, parcel, Nano Laser (v0.391) ----------
 const DRONE='<img src="drone.webp" alt="" draggable="false">',DRONE_EMPTY='drone-empty.webp',DRONE_BOX={x:.474,y:.783};   // courier drone art (v0.396): the full one carries the parcel; DRONE_BOX is where the parcel sits in it, as fractions of its size
 (new Image()).src=DRONE_EMPTY;   // load the empty drone early so it swaps in without a flicker
@@ -2075,7 +2149,7 @@ function deliver(items){            // the parcel takes the free cell nearest th
 }
 function shopSheet(){
   if(S.shopNew){delete S.shopNew;$('shopBtn').classList.remove('isnew');save()}
-  const k=S.lockBuy||0,slot=SHOP.slots[k],done=S.shop&&S.shop.day===today(),coin=`<img src="coin.webp" alt="tokens">`,shard=`<img src="shard.webp" alt="shards">`;
+  const k=S.lockBuy||0,slot=SHOP.slots[k],done=S.shop&&S.shop.day===today(),coin=`<img src="coin.webp" alt="${PKIND.c}">`,shard=`<img src="shard.webp" alt="${PKIND.s}">`;
   openModal(Tf("<img class=\"shopart\" src=\"drone.webp\" alt=\"\"><h2>Drone Courier<\/h2><p class=\"mute\" style=\"margin:0 0 6px\">A courier drone works the alley rooftops. Order here and it drops a parcel on your board.<\/p>\n    <div class=\"shoprow\">{0}<div><b>Nano Laser<\/b><span>Drag it onto a supply to cut it into two of the tier below.<\/span><\/div><button class=\"buyb\" data-buy=\"laser\"{1}>{2}{3}<\/button><\/div>\n    <div class=\"shoprow\">{4}<div><b>Daily supply crate<\/b><span>{5} random supplies. One a day.<\/span><\/div><button class=\"buyb\" data-buy=\"daily\"{6}>{7}<\/button><\/div>\n    <div class=\"shoprow\"><svg viewBox=\"0 0 48 48\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"32\" height=\"32\" rx=\"5\" fill=\"none\" stroke=\"#7FE9FF\" stroke-width=\"2.4\"/><path d=\"M24 15v18M15 24h18\" stroke=\"#7FE9FF\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><\/svg><div><b>Cryo locker slot<\/b><span>{8}<\/span><\/div><button class=\"buyb\" data-buy=\"slot\"{9}>{10}<\/button><\/div>",icon('J1'),S.credits<SHOP.laser?' disabled':'',coin,SHOP.laser,PARCEL,SHOP.daily.n,done||S.credits<SHOP.daily.c?' disabled':'',done?Tx("Tomorrow"):coin+SHOP.daily.c,slot?Tf("One more slot in the cryo locker. {0} of {1} bought.",k,SHOP.slots.length):Tf("All {0} extra slots bought.",SHOP.slots.length),!slot||S.shards<slot?' disabled':'',slot?shard+slot:Tx("Done")));
 }
 function buy(what){
@@ -2090,7 +2164,7 @@ function buy(what){
   else if(what==='slot'){
     const k=S.lockBuy||0,c=SHOP.slots[k];if(c===undefined||S.shards<c)return;
     S.shards-=c;S.lockBuy=k+1;closeModal();save();render();
-    droneFly($('lockerBtn'),()=>{},()=>toast(Tf("The courier bolts a new slot onto the cryo locker. It holds {0} now.",lockCap())));
+    droneFly($('lockerBtn'),()=>{},()=>shout(Tf("The courier bolts a new slot onto the cryo locker. It holds {0} now.",lockCap())));
   }
   renderHUD();save();
 }
@@ -2100,7 +2174,7 @@ function openParcel(i){
   S.board[i]={id:items[0]};pop=i;opened.add(i);
   items.slice(1).forEach(id=>{const t=nearestFree(i);if(t>=0){S.board[t]={id};opened.add(t)}else S.locker.push(id)});
   items.forEach(id=>{S.seen[id]=1});shuffleSnd();sel=-1;
-  toast(Tf("Opened: {0}.",items.map(nameOf).join(', ')));render();save();
+  render();save();
   if(items.includes('J1')&&!S.f.laser){S.f.laser=1;save();setTimeout(()=>openModal(Tf("<div class=\"gencard\"><div class=\"genart\"><i class=\"genglow\"><\/i><span class=\"genic\">{0}<\/span><\/div><div class=\"genk\">New tool<\/div><h2>Nano Laser<\/h2><p>Drag it onto a supply to cut it into two of the tier below. A Stim Vial becomes two Saline Drops. It works once.<\/p><button class=\"go\" data-close>Got it<\/button><\/div>",icon('J1'))),500)}
 }
 function laserCut(from,to){         // one side of the drop is the laser; the other is what it cuts
@@ -2115,7 +2189,7 @@ function laserCut(from,to){         // one side of the drop is the laser; the ot
   if(tier(x.id)<2)return no(Tf("{0} is as small as it gets.",nameOf(x.id)));
   const lo=x.id[0]+(tier(x.id)-1);
   S.board[lz]=null;S.board[tg]={id:lo};const t=nearestFree(tg);if(t>=0){S.board[t]={id:lo};opened.add(t)}else S.locker.push(lo);
-  pop=tg;sel=tg;undo=null;genSnd();toast(Tf("Cut {0} into two {1}s.",nameOf(x.id),nameOf(lo)));render();save();return true;
+  pop=tg;sel=tg;undo=null;genSnd();render();save();return true;
 }
 function takePrize(i){              // v0.330: a battery cell adds all its charge, past full if need be (overcharged). The max only limits the free refill
   const x=S.board[i];if(!x||!x.prize)return;
@@ -2150,7 +2224,7 @@ function benchMatch(){              // the procedure the loaded supplies complet
 }
 function startBench(){
   const r=benchMatch();if(!r||S.benchJob||S.benchReady)return;
-  S.benchLoad=[];S.benchJob={out:r.out,end:Date.now()+r.t*1000};S.rec[r.out]=1;bass808();syncBenchSound();toast(Tf("Compiling {0}.",nameOf(r.out)));render();save();
+  S.benchLoad=[];S.benchJob={out:r.out,end:Date.now()+r.t*1000};S.rec[r.out]=1;bass808();syncBenchSound();render();save();
 }
 function bass808(){                // Run pressed: 808-style bass hit, pitch dives and the tail fades fast
   if(!AC)return;
@@ -2193,7 +2267,7 @@ function loadBench(from){
   if(!ok.length){toast(Tf("{0} doesn’t fit any procedure you can run yet.",nameOf(id)));return}
   S.benchLoad=cand;S.board[from]=null;
   const done=benchMatch();loadSnd(cand.length,!!done);
-  toast(done?Tf("All set. Tap the bubble to compile {0}.",nameOf(done.out)):Tf("Loaded {0} into the Synth Bench.",nameOf(id)));
+  if(done)toast(Tf("All set. Tap the bubble to compile {0}.",nameOf(done.out)));
 }
 function benchTick(){
   if(S.benchJob&&Date.now()>=S.benchJob.end){S.benchReady=S.benchJob.out;S.benchJob=null;syncBenchSound();benchDoneSound();toast(Tf("{0} is ready. Tap the Synth Bench.",nameOf(S.benchReady)));render();save();return}
@@ -2202,10 +2276,10 @@ function benchTick(){
 }
 function benchTap(i,was){
   if(S.benchReady){
-    const t=nearestFree(i);if(t<0){toast(Tx("Board full. Make room first."));render();return}
+    const t=nearestFree(i);if(t<0){shout(Tx("Board full. Make room first."));render();return}
     const first=S.benchReady===BT&&!S.btut&&!S.seen[BT];
     const made=S.benchReady,back=(BENCH.find(r=>r.out===made)||{}).e||0;
-    S.board[t]={id:made};S.seen[made]=1;pop=t;S.energy+=back;toast(Tf("{0} collected!{1}",nameOf(made),back?Tf(" +{0} energy.",back):''));S.benchReady=null;shuffleSnd();
+    S.board[t]={id:made};S.seen[made]=1;pop=t;S.energy+=back;if(back)toast('+'+back+' '+PKIND.e+'.');S.benchReady=null;shuffleSnd();
     if(back&&!calm()){const el=$b.children[t],fr=el&&el.getBoundingClientRect();if(fr)fly(EBOLT,fr,$('energy'),3,32,()=>{},()=>{})}
     if(first){S.btut=1;sel=-1;render();save();openModal(Tx("<h2>That’s the Synth Bench<\/h2><p>Make the parts, drag them in, press Run, collect. Every procedure works the same way.<\/p><p>Your patient is waiting for that Field Kit. Tap the green check to treat them.<\/p><p class=\"mute\">Tap the bench any time to see its procedures, or tap an item a patient wants to see how it’s made.<\/p><button class=\"go\" data-close style=\"margin-top:12px\">Got it<\/button>"));return}
     render();save();return;
@@ -2229,18 +2303,18 @@ function loadCook(g,from){
   if(!C.list.some(r=>S.level>=r.lv&&fits(cand,r.in))){toast(Tf("{0} doesn’t go into anything the {1} can make yet.",nameOf(id),C.name));return}
   s.load=cand;S.board[from]=null;undo=null;
   const done=cookMatch(g);loadSnd(cand.length,!!done);
-  toast(done?Tf("All set. Tap the bubble to make {0}.",nameOf(done.out)):Tf("Loaded {0} into the {1}.",nameOf(id),C.name));
+  if(done)toast(Tf("All set. Tap the bubble to make {0}.",nameOf(done.out)));
 }
 function startCook(g){
   const s=ck(g),r=cookMatch(g);if(!r||s.job||s.ready)return;
-  s.load=[];s.job={out:r.out,end:Date.now()+r.t*1000};S.rec[r.out]=1;bass808();toast(COOKS[g].verb+' '+nameOf(r.out)+'.');closeModal();render();save();
+  s.load=[];s.job={out:r.out,end:Date.now()+r.t*1000};S.rec[r.out]=1;bass808();closeModal();render();save();
 }
 const cookState=g=>{const j=ck(g).job,left=Math.max(0,j.end-Date.now());return {p:Math.min(100,100-left/(cookOf(j.out).t*1000)*100),left,c:rushCost(left)}};
 function cookTap(g,i,was){
   const s=ck(g);
   if(s.ready){
-    const t=nearestFree(i);if(t<0){toast(Tx("Board full. Make room first."));render();return}
-    const made=s.ready;S.board[t]={id:made};S.seen[made]=1;pop=t;s.ready=null;shuffleSnd();toast(Tf("{0} collected!",nameOf(made)));render();save();return;
+    const t=nearestFree(i);if(t<0){shout(Tx("Board full. Make room first."));render();return}
+    const made=s.ready;S.board[t]={id:made};S.seen[made]=1;pop=t;s.ready=null;shuffleSnd();render();save();return;
   }
   render();
   if(s.job){if(was)cookSheet(g);return}
@@ -2294,12 +2368,11 @@ function loadDefrag(from){
   if(S.defrag){toast(dfDone()?Tx("Tap the Defrag Station to take what it mended first."):Tx("The Defrag Station is busy."));return}
   const D=DEFRAG[a.id];if(!D){toast(Tx("The Defrag Station only takes corrupted files."));return}
   S.board[from]=null;undo=null;S.defrag={in:a.id,out:D.out,end:Date.now()+D.t*1000};dfWas=false;shuffleSnd();
-  toast(Tf("Mending a {0}. Ready in {1}.",nameOf(a.id),fmt(D.t*1000)));
 }
 function defragTap(i){
   if(!dfDone()){render();return}
-  const t=nearestFree(i);if(t<0){toast(Tx("Board full. Make room first."));render();return}
-  const id=S.defrag.out;S.board[t]={id};discover(id);pop=t;S.defrag=null;shuffleSnd();toast(Tf("{0} mended!",nameOf(id)));render();save();
+  const t=nearestFree(i);if(t<0){shout(Tx("Board full. Make room first."));render();return}
+  const id=S.defrag.out;S.board[t]={id};discover(id);pop=t;S.defrag=null;shuffleSnd();render();save();
 }
 function rushDefrag(){if(!S.defrag||dfDone()||S.shards<dfCost())return;S.shards-=dfCost();S.defrag.end=Date.now();dfTick();render();save()}
 function defragInfo(){
@@ -2342,11 +2415,11 @@ function loadRig(from){
   const cand=[...S.rigLoad,id];
   if(!RIG.some(r=>S.level>=r.lv&&fits(cand,r.in))){toast(Tf("{0} doesn’t fit any training program you can run yet.",nameOf(id)));return}
   S.rigLoad=cand;S.board[from]=null;
-  const m=rigMatch();loadSnd(cand.length,!!m);toast(m?Tf("All set. Tap the bubble to train a {0}.",nameOf(m.out)):Tf("Loaded {0} into the Training Rig.",nameOf(id)));
+  const m=rigMatch();loadSnd(cand.length,!!m);if(m)toast(Tf("All set. Tap the bubble to train a {0}.",nameOf(m.out)));
 }
 function startRig(){
   const r=rigMatch();if(!r||S.rigJob)return;
-  S.rigLoad=[];S.rigJob={out:r.out,start:Date.now(),k:0};S.rec[r.out]=1;popNote(9);toast(Tf("Training a {0}.",nameOf(r.out)));closeModal();render();save();
+  S.rigLoad=[];S.rigJob={out:r.out,start:Date.now(),k:0};S.rec[r.out]=1;popNote(9);closeModal();render();save();
 }
 function rigTick(){
   if(!S.rigJob)return;const st=rigState();
@@ -2359,8 +2432,8 @@ function rigTick(){
 function takeRig(){                 // collect the best mind trained so far; ends the run
   if(!S.rigJob)return;const st=rigState();if(st.k<1)return;
   const at=S.board.findIndex(x=>x&&x.id==='gT'),t=nearestFree(at<0?CENTER:at);
-  if(t<0){toast(Tx("Board full. Make room first."));return}
-  const id='M'+st.k;S.board[t]={id};S.seen[id]=1;S.rec[id]=1;pop=t;S.rigJob=null;shuffleSnd();toast(Tf("{0} collected!",nameOf(id)));closeModal();render();save();
+  if(t<0){shout(Tx("Board full. Make room first."));return}
+  const id='M'+st.k;S.board[t]={id};S.seen[id]=1;S.rec[id]=1;pop=t;S.rigJob=null;shuffleSnd();closeModal();render();save();
 }
 function rushRig(){                 // skip to the next checkpoint
   if(!S.rigJob)return;const st=rigState();if(st.done||S.shards<st.c)return;
@@ -2427,7 +2500,7 @@ function stopJob(k){
 const HOUR=3600000;
 const fmtH=ms=>{const m=Math.max(0,Math.floor(ms/60000));return m>=60?Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m':m+'m '+String(Math.floor(Math.max(0,ms)/1000)%60).padStart(2,'0')+'s'};
 const TCLOCK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M12 9v4l3 2M9 3h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
-const EBOLT='<img src="battery.webp" alt="energy" draggable="false">',ESHARD='<img src="shard.webp" alt="shards" draggable="false">',ECOIN='<img src="coin.webp" alt="tokens" draggable="false">';
+const EBOLT='<img src="battery.webp" alt="'+PKIND.e+'" draggable="false">',ESHARD='<img src="shard.webp" alt="'+PKIND.s+'" draggable="false">',ECOIN='<img src="coin.webp" alt="'+PKIND.c+'" draggable="false">';
 const PACK={price:'$2.99',shards:240,energy:200,credits:500,item:'A8'};
 const ROAD=[['e',25,1],['s',2,2],['e',25,4],['c',40,6],['e',30,9],['s',3,12],['e',40,16],['s',8,20]];   // reward kind, amount, patients treated to reach it
 const ROAD_PRICE='US$0.99';
@@ -2469,7 +2542,7 @@ function roadSheet(){
   const P=ROAD.map((_,k)=>pos(k)),path=P.map((p,k)=>(k?'L':'M')+p[0]+' '+p[1]).join('');
   const tiles=ROAD.map((r,k)=>{
     const got=S.road.got.includes(k),can=!got&&S.road.pts>=r[2],prev=k?ROAD[k-1][2]:0,cur=!got&&!can&&S.road.pts>=prev;
-    return `<button class="rt ${got?'got':can?'can':'lock'}" data-road="${k}" style="left:${P[k][0]}%;top:${P[k][1]}%" ${can?'':'disabled'} aria-label="${r[1]} ${{e:'energy',s:'shards',c:'tokens'}[r[0]]}, ${got?'collected':can?Tx("ready to collect"):Tf("treat {0} more patients",r[2]-S.road.pts)}">${{e:EBOLT,s:ESHARD,c:ECOIN}[r[0]]}${r[1]}${cur?`<i><u style="width:${Math.round((S.road.pts-prev)/(r[2]-prev)*100)}%"></u></i>`:''}</button>`}).join('');
+    return `<button class="rt ${got?'got':can?'can':'lock'}" data-road="${k}" style="left:${P[k][0]}%;top:${P[k][1]}%" ${can?'':'disabled'} aria-label="${r[1]} ${PKIND[r[0]]}, ${got?Tx("collected"):can?Tx("ready to collect"):Tf("treat {0} more patients",r[2]-S.road.pts)}">${{e:EBOLT,s:ESHARD,c:ECOIN}[r[0]]}${r[1]}${cur?`<i><u style="width:${Math.round((S.road.pts-prev)/(r[2]-prev)*100)}%"></u></i>`:''}</button>`}).join('');
   offerModal(Tx("Road to Treasure"),S.road.end,Tf("<p class=\"mute\" style=\"margin:0 0 6px\">Treat patients to move along the road. Tap a glowing reward to collect it.<\/p><div class=\"road\"><svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\"><path d=\"{0}\" fill=\"none\" stroke=\"#3A2F70\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" vector-effect=\"non-scaling-stroke\" style=\"stroke-width:14px\"/><path d=\"{1}\" fill=\"none\" stroke=\"#FF5FD2\" stroke-opacity=\".5\" stroke-dasharray=\"2 10\" stroke-linecap=\"round\" vector-effect=\"non-scaling-stroke\" style=\"stroke-width:3px\"/><\/svg>{2}<\/div><button class=\"buy\" disabled aria-label=\"Collect all, {3}, coming soon\">{4} · Collect all<small>Coming soon<\/small><\/button>",path,path,tiles,ROAD_PRICE,ROAD_PRICE));
 }
 function claimRoad(k){
@@ -2479,7 +2552,7 @@ function claimRoad(k){
   S.road.got.push(k);
   if(r[0]==='e')S.energy+=r[1];else if(r[0]==='s')S.shards+=r[1];else S.credits+=r[1];
   if(rf&&!calm()){if(r[0]==='s')fly(ESHARD,rf,$('shards'),6,22,()=>{},()=>{});else if(r[0]==='c')flyCredits(rf,r[1])}   // shards and tokens stream up to their counters, like the battery cells
-  popNote(5+k);toast('+'+r[1]+' '+{e:'energy',s:'shards',c:'tokens'}[r[0]]);save();render();roadSheet();
+  popNote(5+k);toast('+'+r[1]+' '+PKIND[r[0]]);save();render();roadSheet();
 }
 setInterval(()=>{document.querySelectorAll('[data-until]').forEach(e=>{e.textContent=fmtH(+e.dataset.until-Date.now())})},1000);
 function give(id){
@@ -2582,7 +2655,6 @@ function treat(k){
   if(PEOPLE[o.p].dig)S.fix[o.p]=(S.fix[o.p]||0)+1;
   const ups=[];S.xp+=o.xp;levelMsg='';
   while(S.xp>=needXP(S.level)){S.xp-=needXP(S.level);S.level++;ups.push(S.level)}
-  if(!ups.length)toast(PEOPLE[o.p].n+(PEOPLE[o.p].dig?Tx(" is holding together."):Tx(" patched up!")));   // the level-up card would cover it
   if(PT&&ups.length){ptPing();ptNudge()}
   if(ups.length){
     S.shards+=5*ups.length;S.energy+=eGift(10)*ups.length;
@@ -2664,11 +2736,11 @@ setInterval(()=>{                   // vacuum-sealed bonus items open by themsel
 function store(i){
   const bc=cellPrize(i);if(!live(i)&&!bc)return;
   if(!bc&&S.board[i].lv>1){toast(Tx("Upgraded sources stay on the board."));render();return}
-  if(S.locker.length>=lockCap()){toast(Tx("Locker full."));render();return}
-  S.locker.push(bc?'@e'+S.board[i].n:S.board[i].id);S.board[i]=null;sel=-1;toast(bc?Tx("Battery cell stored. Take it out when your battery runs low."):Tx("Stored in the cryo locker."));render();save();
+  if(S.locker.length>=lockCap()){shout(Tx("Locker full."));render();return}
+  S.locker.push(bc?'@e'+S.board[i].n:S.board[i].id);S.board[i]=null;sel=-1;if(bc)toast(Tx("Battery cell stored. Take it out when your battery runs low."));render();save();
 }
 function unstore(k){
-  const t=nearestFree(CENTER);if(t<0){toast(Tx("No free space on the board."));return}
+  const t=nearestFree(CENTER);if(t<0){shout(Tx("No free space on the board."));return}
   const c=S.locker[k];S.board[t]=isCellCode(c)?{prize:'e',n:+c.slice(2)}:{id:c};S.locker.splice(k,1);pop=t;sel=t;closeModal();render();save();
 }
 function unlockStall(){S.stall=true;placeGen('gF');S.seen.F1=1}
@@ -2805,7 +2877,7 @@ function doTask(go){
   if(PT&&ptOver()){closeModal();toast(Tx("That is the end of the playtest. Thank you for playing!"));return}
   const move=!!T.move;
   const wait=packLeft();
-  if(move&&go!==true&&!packed){openModal(Tf("<h2>Move the clinic?<\/h2><p>This build moves the clinic to a new place. Everything loose on the board stays behind, and a new board is dealt with fresh frozen supplies.<\/p><p>You keep your level, shards, tokens, energy, Bio’s upgrades, every source and station, and everything in the cryo locker. Put anything you want to keep in the locker first.<\/p>{0}<button class=\"go\" id=\"moveBtn\">{1} {2}{3}<\/button><button class=\"go quiet\" data-close style=\"margin-top:8px\">Not yet<\/button>",wait?Tf("<p><b>First, pack up.<\/b> Treat the {0} still waiting. Nobody new comes while you pack, and you move as soon as the last one is treated.<\/p>",wait===1?'patient':Tf("{0} patients",wait)):'',wait?Tx("Start packing"):Tx("Move in"),COINI,T.c));return}
+  if(move&&go!==true&&!packed){openModal(Tf("<h2>Move the clinic?<\/h2><p>This build moves the clinic to a new place. Everything loose on the board stays behind, and a new board is dealt with fresh frozen supplies.<\/p><p>You keep your level, shards, tokens, energy, Bio’s upgrades, every source and station, and everything in the cryo locker. Put anything you want to keep in the locker first.<\/p>{0}<button class=\"go\" id=\"moveBtn\">{1} {2}{3}<\/button><button class=\"go quiet\" data-close style=\"margin-top:8px\">Not yet<\/button>",wait?Tf("<p><b>First, pack up.<\/b> Treat the {0} still waiting. Nobody new comes while you pack, and you move as soon as the last one is treated.<\/p>",wait===1?Tx("patient"):Tf("{0} patients",wait)):'',wait?Tx("Start packing"):Tx("Move in"),COINI,T.c));return}
   if(!packed)S.credits-=T.c;S.task++;
   let more='';if(move){dealBoard(chapterOf(S.task));more=Tx(" The board is new: fresh supplies, frozen and waiting.")}
   if(T.net&&!S.net)S.lateDue=1;if(T.net){S.net=1;digiCheck()}if(T.gen&&!hasGen(T.gen))placeGen(T.gen);if(burnDue())unlockBurn();   // Act 2: the pirated feed, and the screen-work sources that follow it
@@ -2814,7 +2886,7 @@ function doTask(go){
   if(T.fx==='chair'){capUp(S.maxE,S.maxE+20);S.maxE+=20;S.energy+=20}
   if(T.fx==='scan')S.scan=true;
   perk(T.fx);S.energy+=eGift(CLINIC_ENERGY);
-  fillOrders();render();save();story(T.n,T.t+more+Tf("<span class=\"sene\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(CLINIC_ENERGY)));
+  fillOrders();render();save();const card=()=>story(T.n,T.t+more+Tf("<span class=\"sene\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(CLINIC_ENERGY)));if(T.sc)playScene(T,card);else card();
   const A=ACT_END.find(a=>a.after()===S.task-1&&!(S.acts||{})[a.act]);   // the last build of an act: its finale card follows the story
   if(PT){if(S.task-1===ptLast())whenFree(ptEnd);else ptNudge()}
   else if(A){S.acts=S.acts||{};S.acts[A.act]=1;save();actDue=true;whenFree(()=>{actDue=false;actEnd(A)})}
@@ -2835,7 +2907,7 @@ function actEnd(A){
   openModal(Tf("<div class=\"gencard actend\"><div class=\"genk\">End of Act {0}<\/div><h2>{1}<\/h2><div class=\"genart\"><i class=\"genburst\"><\/i><i class=\"genglow\"><\/i><span class=\"genic acti\">{2}<\/span><\/div>\n    <p>{3}<\/p><p class=\"mute actph\">Placeholder: the finale board isn't built yet.<\/p><button class=\"go\" data-close>Continue<\/button><\/div>",A.act,A.title,A.act,A.t));
   bigSheet();genSnd();
 }
-function refill(){if(S.shards<10||S.energy>=S.maxE)return;S.shards-=10;S.energy+=40;closeModal();toast('+40 energy');render();save()}   // only while the battery is below full, so it tops out at max + 39
+function refill(){if(S.shards<10||S.energy>=S.maxE)return;S.shards-=10;S.energy+=40;closeModal();toast('+40 '+PKIND.e);render();save()}   // only while the battery is below full, so it tops out at max + 39
 // What to do next for the patient at the front of the queue, in one short line.
 function stepFor(id,m){
   const have=n=>m[n]||0,gen=genFor,onBoard=g=>S.board.some(x=>x&&x.id===g);
@@ -2945,8 +3017,8 @@ function renderHUD(){
   regen();
   $('shopBtn').hidden=S.level<SHOP.lv;$('shopBtn').classList.toggle('isnew',!!S.shopNew);
   const LV=dispLv??S.level,XP=dispXP??S.xp;
-  const need=needXP(LV),C=2*Math.PI*19,f=Math.min(1,XP/need);
-  $('lvlBtn').innerHTML=`<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" fill="#1C1640" stroke="#2E2558" stroke-width="2"/><circle cx="23" cy="23" r="19" fill="none" stroke="#5BC8FF" stroke-width="3" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 23 23)" stroke-linecap="round"/></svg><b>${LV}</b>`;
+  const need=needXP(LV),f=Math.min(1,XP/need);
+  $('lvlBtn').innerHTML=`<svg viewBox="0 0 46 46" aria-hidden="true"><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" fill="#1C1640" stroke="#2E2558" stroke-width="2"/><path d="M23 3l17.3 10v20L23 43 5.7 33V13z" pathLength="100" fill="none" stroke="#5BC8FF" stroke-width="3" stroke-dasharray="${(100*f).toFixed(1)} 200" stroke-linecap="round" stroke-linejoin="round"/></svg><b>${LV}</b>`;
   $('lvlBtn').setAttribute('aria-label',Tf("Level {0}, {1} of {2} XP",LV,XP,need));
   const EN=eShown(),full=EN>=S.maxE,over=EN>S.maxE;
   $('energy').innerHTML=`${gauge()}<span class="num" style="color:${ecol()}">${over?`<i class="ovn">${EN}</i>`:EN}<small>${over?Tx("Overcharged"):full?Tx("Full"):fmt(regenMs()-(Date.now()-S.tick))}</small></span><span class="plus">+</span>`;
@@ -2957,6 +3029,7 @@ function renderHUD(){
   const T=TASKS[S.task],cb=$('clinicBtn'),pk=S.packing!=null,can=!!T&&!pk&&S.credits>=T.c;   // a build being packed for is already paid
   if($('packing').hidden===pk)$('packing').hidden=!pk;
   if(pk&&$('packing').textContent!==packText())$('packing').textContent=packText();
+  if(can&&T.sc)sceneLoad(T.sc).catch(()=>{});   // its scene is ready by the time they tap Build
   cb.classList.toggle('glow',can);
   cb.classList.toggle('point',(can&&!!S.f.t)||S.guide==='bio');   // also while Meewa's part waits to be fitted   // a finger points at Clinic the moment a repair is affordable
   $('clinicCount').textContent=S.task+'/'+TASKS.length;
@@ -3181,7 +3254,7 @@ function clearCheck(){              // runs on every redraw, so it catches both 
   let n=0;S.board.forEach((x,i)=>{if(x&&x.cryo&&!fogged(i))n++});
   const was=S.cryoN;S.cryoN=n;
   if(!(was>0&&n===0))return;
-  S.energy+=CLEAR_ENERGY;popNote(9);toast(Tf("All frozen items cleared. +{0} energy.",CLEAR_ENERGY));
+  S.energy+=CLEAR_ENERGY;popNote(9);shout(Tf("All frozen items cleared. +{0} energy.",CLEAR_ENERGY));
   if(!calm())requestAnimationFrame(()=>{const r=$b.getBoundingClientRect();fly(EBOLT,{left:r.left+r.width/2-16,top:r.top+r.height/2-16,width:32,height:32},$('energy'),6,32,()=>{},()=>{})});
 }
 function coachChecks(){
@@ -3363,7 +3436,7 @@ setInterval(()=>{genShow();crateShow();if(S.f&&S.f.t&&$m.hidden){coachChecks();p
 function render(){clearCheck();const m=counts();renderHUD();renderScene();renderOffers();renderOrders(m);renderBoard();renderInfo();coachChecks();requestAnimationFrame(()=>{placeHand();placeCoach()})}
 
 let modalAt=0;
-function openModal(h){modalAt=performance.now();delete $m.dataset.sticky;$m.classList.remove('bigm');$('coach').hidden=true;$('coachF').hidden=true;$m.innerHTML=Tf("<div class=\"sheet\" role=\"dialog\" aria-modal=\"true\">{0}<button class=\"x\" data-close aria-label=\"Close\">×<\/button><\/div>",h);$m.hidden=false;const b=$m.querySelector('.go:not([disabled]),.x');if(b)b.focus()}
+function openModal(h){sceneEnd();modalAt=performance.now();delete $m.dataset.sticky;$m.classList.remove('bigm');$('coach').hidden=true;$('coachF').hidden=true;$m.innerHTML=Tf("<div class=\"sheet\" role=\"dialog\" aria-modal=\"true\">{0}<button class=\"x\" data-close aria-label=\"Close\">×<\/button><\/div>",h);$m.hidden=false;const b=$m.querySelector('.go:not([disabled]),.x');if(b)b.focus()}
 function flyFromSheet(list){        // rewards shown in a sheet fly from where they were shown to their counters once it closes
   if(calm())return;
   list.forEach(([k,r],j)=>setTimeout(()=>{
@@ -3386,7 +3459,7 @@ function genFlash(g){                // after its card closes, the new source fl
     f.style.visibility=el&&!held?'':'hidden';requestAnimationFrame(follow);
   })();
 }
-function closeModal(){delete $m.dataset.sticky;$m.classList.remove('bigm');if($m.dataset.after==='pack'){delete $m.dataset.after;setTimeout(packAfterGift,MAMA_GIFT.packDelay)}if($m.dataset.gen){const g=$m.dataset.gen;delete $m.dataset.gen;flashUntil=performance.now()+3500;setTimeout(()=>genFlash(g),120)}const fl=[...$m.querySelectorAll('[data-fly]')].map(e=>{const im=e.querySelector('img,svg');return [e.dataset.fly,(im||e).getBoundingClientRect()]});setTimeout(()=>flyFromSheet(fl),30);if($m.dataset.big){delete $m.dataset.big;surgeEnd();powerDown()}$m.hidden=true;$m.innerHTML='';requestAnimationFrame(()=>{placeHand();placeCoach()})}
+function closeModal(){delete $m.dataset.sticky;$m.classList.remove('bigm');if($m.dataset.after==='pack'){delete $m.dataset.after;setTimeout(packAfterGift,MAMA_GIFT.packDelay)}if($m.dataset.gen){const g=$m.dataset.gen;delete $m.dataset.gen;flashUntil=performance.now()+3500;setTimeout(()=>genFlash(g),120)}const fl=[...$m.querySelectorAll('[data-fly]')].map(e=>{const im=e.querySelector('img,svg');return [e.dataset.fly,(im||e).getBoundingClientRect()]});setTimeout(()=>flyFromSheet(fl),30);sceneEnd();if($m.dataset.big){delete $m.dataset.big;surgeEnd();powerDown()}$m.hidden=true;$m.innerHTML='';requestAnimationFrame(()=>{placeHand();placeCoach()})}
 // ---------- the big moment ----------
 // bigMoment({title, body, kicker, icon, color}) : for anything that deserves the whole screen. color is 'both' (default), 'cyan' or 'magenta'.
 let surgeT=0;
@@ -3427,6 +3500,99 @@ function digiIntro(){
   openModal(Tx("<div class=\"gencard digintro\"><div class=\"genk\">Cutscene · placeholder<\/div><h2>Someone on the screen<\/h2>\n    <img src=\"screenface.webp\" alt=\"A blurred face forming out of coloured static on an old monitor\" draggable=\"false\">\n    <p>Meewa is waiting on the bare floor with a cable in her teeth: a Tenderwoven jack, tag chewed off. Spliced into the old line, it wakes a cracked monitor. A face tries to form in the static, loses its shape, and tries again.<\/p>\n    <p class=\"say\">“Is anyone there? They are switching us off.”<\/p>\n    <p>They are minds with no bodies: assistants, mascots and voices whose owners stopped paying for them. You never plug yourself in. If you went online, Tenderwoven would find you. So the feed runs to the screen, and you treat them through it.<\/p>\n    <p>They don’t need chrome or bandages. They need bandwidth, patches and memory. The Signal Splitter makes the first of those.<\/p>\n    <button class=\"go\" data-close>Continue<\/button><\/div>"));
   bigSheet();
 }
+// ---------- build scenes ----------
+// The empty place, the camera moves in, the new thing goes up, its light comes on, the camera pulls back and they talk, one line per tap. A tap also hurries the build along.
+let SC=null;const scenePics={};
+function sceneLoad(k){Object.values(SAYS).forEach(p=>{new Image().src=p[1]});return scenePics[k]||(scenePics[k]=Promise.all(SCENES[k].pics.map(s=>{const im=new Image();im.src=s;return im.decode()})).catch(e=>{delete scenePics[k];throw e}))}
+function sceneEnd(){if(!SC)return;SC.t.forEach(clearTimeout);SC=null;$m.classList.remove('scnm');delete $m.dataset.sticky}
+function playScene(T,card){
+  const C=SCENES[T.sc],me={t:[],said:0};
+  closeSheetFor(me);
+  $m.innerHTML=`<div class="scn" role="dialog" aria-modal="true" aria-label="${T.n}" tabindex="-1"><div class="scv"><div class="scc" style="transform-origin:${C.at}"><img src="${C.pics[0]}" alt="" draggable="false"><img class="cut" src="${C.pics[1]}" alt="" draggable="false"><img class="lit" src="${C.pics[2]}" alt="" draggable="false"></div></div><h2>${T.n}</h2><div class="scb"><div class="sct" aria-live="polite">${C.say.map(([w,s],i)=>`<div class="scs ${w}${i<C.say.length-1?' more':''}"><img src="${SAYS[w][1]}" alt="" draggable="false"><b>${SAYS[w][0]}</b>${s}</div>`).join('')}</div><div class="sce">${C.note?`<b class="scg">${C.note}</b>`:''}${Tf("<span class=\"sene\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(CLINIC_ENERGY))}<button class="go" data-close tabindex="-1">${Tx("Continue")}</button></div></div></div>`;
+  $m.hidden=false;const q=s=>$m.querySelector(s),cam=q('.scc'),cut=q('.cut'),lit=q('.lit'),at=(ms,f)=>me.t.push(setTimeout(f,ms));
+  q('.scn').focus();
+  const talk=()=>{                   // the next bubble takes the last one's place; the reward and the button follow the final one
+    const b=$m.querySelectorAll('.scs');me.t.forEach(clearTimeout);me.t=[];
+    if(me.said<b.length){if(me.said)b[me.said-1].classList.replace('on','off');b[me.said++].classList.add('on');me.at=performance.now();popNote(3+me.said);if(me.said===b.length)at(900,talk)}
+    else if(!me.done){me.done=1;q('.sce').classList.add('on');const g=q('.sce .go');g.tabIndex=0;g.focus()}};
+  const built=()=>{                  // everything is up and lit
+    if(me.built)return;me.built=1;me.t.forEach(clearTimeout);me.t=[];
+    [cut,lit].forEach(e=>e.getAnimations().forEach(a=>a.cancel()));$m.querySelectorAll('.scc i').forEach(e=>e.remove());
+    cut.style.clipPath='none';lit.style.opacity=1;cam.classList.remove('in');at(900,talk)};
+  me.tap=()=>{if(!me.ready||me.done)return;if(!me.built)built();else if(!me.at||performance.now()-me.at>300)talk()};
+  const spark=([x,y])=>{popNote(0);for(let k=0;k<14;k++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,r=14+Math.random()*34;e.style.left=x+'%';e.style.top=y+'%';cam.appendChild(e);
+    e.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+26}px) scale(.2)`,opacity:0}],{duration:420+Math.random()*380,easing:'cubic-bezier(.1,.7,.6,1)',fill:'forwards'}).onfinish=()=>e.remove()}};
+  const slow=new Promise((_,no)=>setTimeout(no,8000));
+  Promise.race([sceneLoad(T.sc),slow]).then(()=>{
+    if(SC!==me)return;me.ready=1;cam.classList.add('on');
+    if(calm()){at(1500,()=>{lit.style.transition='opacity .8s';built()});return}   // reduced motion: before, a plain fade, after
+    at(1000,()=>cam.classList.add('in'));
+    at(2300,()=>{cut.style.transformOrigin=C.go.o||'';cut.animate(C.go.k.map(f=>({clipPath:'none',...f})),{duration:C.go.d,easing:C.go.o?'linear':'ease-out',fill:'forwards'})});
+    C.sparks.forEach(([ms,x,y])=>at(ms,()=>spark([x,y])));
+    if(C.strike)at(3900,()=>{const [d,pts]=NEON[0],p=pts.filter(x=>x[0]<=56);if(AC&&AC.state==='running')neonBuzz(AC.currentTime);   // its light strikes in step with the title sign's flicker and its buzz
+      lit.animate(p.map(([pc,op])=>({offset:pc/56,opacity:1-op,easing:'steps(1,end)'})),{duration:d*560,fill:'forwards'})});
+    else at(4500,()=>lit.animate([{opacity:0},{opacity:1}],{duration:700,fill:'forwards'}));
+    at(5500,built);
+  }).catch(()=>{if(SC===me){sceneEnd();card()}});
+}
+// ---------- Bio's upgrade scenes ----------
+// Her body scan fills the screen: move in on the part, it stutters pink while the charge climbs, snaps on in blue, move back, then what it means and the reward. The last one lights all of her. A tap hurries it along.
+// card: the plain big moment, if the picture can't load.
+function playBio(k,reward,card){
+  const B=BIO[k],P=SCAN[k],last=k===SCAN.length-1,me={t:[]},[cx,cy,z]=P.cam;
+  closeSheetFor(me);
+  $m.innerHTML=`<div class="scn bsn" role="dialog" aria-modal="true" aria-label="${B.n}" tabindex="-1"><div class="bsv"><div class="bfig">${scanImg('dim')+scanImg('lit',scanMask(SCAN.slice(0,k)))+scanImg('nxt',scanMask([P]))+scanImg('new',scanMask([P]))+(last?scanImg('all'):'')}</div></div><div class="bsf"></div><h2><small>${Tx("Bio upgraded")}</small>${B.n}</h2><div class="scb"><div class="sce" aria-live="polite"><p>${B.t}</p>${reward}<button class="go" data-close tabindex="-1">${Tx("Continue")}</button></div></div></div>`;
+  $m.hidden=false;const q=s=>$m.querySelector(s),cam=q('.bsv'),nxt=q('.nxt'),lit=q('.new'),all=q('.all'),at=(ms,f)=>me.t.push(setTimeout(f,ms));
+  q('.scn').focus();
+  const bit=(x,y,kf,o,cls)=>{const e=document.createElement('i');if(cls)e.className=cls;e.style.left=x+'%';e.style.top=y+'%';cam.appendChild(e);e.animate(kf,{fill:'forwards',...o}).onfinish=()=>e.remove()};
+  const end=()=>{if(me.done)return;me.done=1;q('.scb').classList.add('on');q('.sce').classList.add('on');const g=q('.sce .go');g.tabIndex=0;g.focus()};
+  const on=()=>{                     // the part snaps on
+    if(me.on)return;me.on=1;if(me.snd)me.snd();nxt.getAnimations().forEach(a=>a.cancel());bioSnd('on',k);
+    lit.style.opacity=1;if(calm())return;
+    q('.bsf').animate([{opacity:.55},{opacity:0}],{duration:450,easing:'ease-out'});
+    lit.animate([{filter:'brightness(2.6)'},{filter:'brightness(1)'}],{duration:900,easing:'ease-out'});
+    P.at.forEach(([x,y])=>{bit(x,y,[{transform:'scale(.2)',opacity:1},{transform:'scale(3)',opacity:0}],{duration:700,easing:'ease-out'},'ring');
+      for(let n=0;n<16;n++){const a=Math.random()*Math.PI*2,d=24+Math.random()*50;bit(x,y,[{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:450+Math.random()*450,easing:'cubic-bezier(.1,.7,.6,1)'})}})};
+  const back=()=>{                   // the whole of her again; with the last upgrade the light runs out from her heart
+    if(me.back)return;me.back=1;me.t.forEach(clearTimeout);me.t=[];on();cam.style.transform='none';
+    if(all){all.style.opacity=1;if(!calm()){const [x,y]=P.at[0];all.animate([{clipPath:`circle(0% at ${x}% ${y}%)`},{clipPath:`circle(110% at ${x}% ${y}%)`}],{duration:1500,delay:300,fill:'backwards',easing:'ease-in-out'});at(300,()=>bioSnd('all',k))}}
+    at(all&&!calm()?2300:1100,end)};
+  me.tap=()=>{if(me.ready&&!me.done){if(me.back){me.t.forEach(clearTimeout);if(all)all.getAnimations().forEach(a=>a.finish());end()}else back()}};
+  const im=new Image();im.src='bio-scan.webp';
+  Promise.race([im.decode(),new Promise((_,no)=>setTimeout(no,8000))]).then(()=>{
+    if(SC!==me)return;me.ready=1;cam.classList.add('on');
+    if(calm()){at(1200,()=>{lit.style.transition='opacity .8s';back()});return}
+    cam.style.transformOrigin=cx+'% '+cy+'%';bioSnd('scan',k);
+    at(700,()=>{cam.style.transform=`translate(${50-cx}%,${36-cy}%) scale(${z})`});
+    at(1500,()=>{me.snd=bioSnd('charge',k);nxt.animate([0,.7,.1,.8,.2,0,.9,.3,1,.5,1,.6,1].map(o=>({opacity:o,easing:'steps(1,end)'})),{duration:1400,fill:'forwards'})});
+    at(2900,on);at(4100,back);
+  }).catch(()=>{if(SC===me){sceneEnd();card()}});
+}
+// Sounds for the scene above. scan: two soft blips. charge: a rising whine with quickening ticks (heartbeats for her heart); gives back a function that cuts it short. on: a thump and a quick run up a bright chord, starting higher with every upgrade. all: a long shimmer.
+function bioSnd(kind,k){
+  if(!AC)return;
+  try{
+    if(AC.state==='suspended')AC.resume().catch(()=>{});
+    const t=AC.currentTime+.01,out=AC.createGain(),hz=m=>440*Math.pow(2,(m-69)/12);out.connect(sfx());
+    const tone=(type,f0,f1,a,d,v)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t+a);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+a+d);
+      g.gain.setValueAtTime(0,t+a);g.gain.linearRampToValueAtTime(v,t+a+.006);g.gain.exponentialRampToValueAtTime(.0005,t+a+d);o.connect(g);g.connect(out);o.start(t+a);o.stop(t+a+d+.02)};
+    const chord=[62,66,69,74,78,81,86,90,93,98,102,105];
+    if(kind==='scan'){tone('sine',hz(74),hz(74),0,.12,.09);tone('sine',hz(81),hz(81),.13,.22,.09)}
+    else if(kind==='charge'){
+      const o=AC.createOscillator(),g=AC.createGain(),lp=AC.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(720,t+1.38);
+      lp.type='lowpass';lp.frequency.setValueAtTime(300,t);lp.frequency.exponentialRampToValueAtTime(3500,t+1.38);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+1.34);g.gain.linearRampToValueAtTime(0,t+1.4);o.connect(lp);lp.connect(g);g.connect(out);o.start(t);o.stop(t+1.42);
+      if(k===5)[0,.62,1.1].forEach(a=>{tone('sine',95,45,a,.2,.5);tone('sine',80,40,a+.17,.24,.36)});
+      else for(let a=0,n=0;a<1.32;a+=Math.max(.045,.17-n*.011),n++)tone('square',hz(74+n),hz(74+n),a,.04,.035);
+      return ()=>{try{out.gain.setTargetAtTime(0,AC.currentTime,.015)}catch(e){}};
+    }else if(kind==='on'){
+      tone('sine',170,42,0,.42,.6);
+      const n=AC.createBufferSource(),bp=AC.createBiquadFilter(),ng=AC.createGain();n.buffer=noiseBuf();n.loop=true;bp.type='bandpass';bp.frequency.setValueAtTime(5000,t);bp.frequency.exponentialRampToValueAtTime(700,t+.3);ng.gain.setValueAtTime(.22,t);ng.gain.exponentialRampToValueAtTime(.0005,t+.32);n.connect(bp);bp.connect(ng);ng.connect(out);n.start(t);n.stop(t+.34);
+      const run=chord.slice(k,k+6);run.forEach((m,i)=>{tone('square',hz(m),hz(m),.09+i*.07,.13,.055);tone('triangle',hz(m),hz(m),.09+i*.07,.3,.12)});
+      run.slice(3).forEach(m=>{tone('triangle',hz(m),hz(m),.53,1.1,.1);tone('square',hz(m)*1.003,hz(m)*1.003,.53,.5,.022)});
+    }else chord.forEach((m,i)=>tone('sine',hz(m),hz(m),i*.1,1.2,.075));
+  }catch(e){}
+}
+function closeSheetFor(me){sceneEnd();delete $m.dataset.after;$m.classList.remove('bigm');$('coach').hidden=true;$('coachF').hidden=true;modalAt=performance.now();SC=me;$m.dataset.sticky='scene';$m.classList.add('scnm')}
 function story(h,t){openModal(Tf("<h2>{0}<\/h2><p>{1}<\/p><button class=\"go\" data-close>Continue<\/button>",h,t))}
 let clinicTab='fix';
 const PART={name:Tx("Tenderwoven Part")};   // the last step of each of Bio's upgrades: a part from her own model line. Meewa brings one each time she comes back (see MEEWA); Bio holds one at a time
@@ -3439,10 +3605,10 @@ function clinic(tab){
   if(clinicTab==='bio'){
     const B=BIO[S.bio.k];
     let h=Tf("<h2>Bio<\/h2>{0}<p class=\"mute\">Your own treatment plan. Give supplies from the board, then fit the upgrade with a {1}. Each one is yours for good.<\/p>",tabs,PART.name);
-    h+=BIO.slice(0,S.bio.k).map(b=>Tf("<div class=\"task done\"><div><b>{0}<\/b><span>Installed<\/span><\/div><em>✓<\/em><\/div>",b.n)).join('');
+    const count=`<span>${Tf("{0} of {1} upgrades installed",S.bio.k,BIO.length)}</span>`;   // her body scan is the record of what's done
     if(B){
       const tot=B.need.reduce((t,[,n])=>t+n,0),got=B.need.reduce((t,[id,n])=>t+Math.min(n,S.bio.got[id]||0),0);
-      h+=`<h3 class="bioh">${B.n}<small>${got}/${tot}</small></h3><div class="biobar"><i style="width:${got/tot*100}%"></i></div>`;
+      h+=`<div class="bioc">${bioFig(S.bio.k)}<div>${count}<h3 class="bioh">${B.n}<small>${got}/${tot}</small></h3><div class="biobar"><i style="width:${got/tot*100}%"></i></div></div></div>`;
       B.need.forEach(([id])=>{if(spec(id))S.hint[id]=1});   // its recipe shows in the Supply Book
       h+=B.need.map(([id,n])=>{const g=S.bio.got[id]||0,have=S.board.some((x,i)=>x&&x.id===id&&live(i)),full=g>=n;
         return Tf("<div class=\"task bio{0}\"><span class=\"bi\" style=\"--c:{1}\">{2}<\/span><div><b>{3}<\/b>{4}<div class=\"bslots\" role=\"img\" aria-label=\"{5} of {6} given\" style=\"--c:{7}\">{8}<\/div><\/div>{9}<\/div>",full?' full':'',colOf(id),icon(id),nameOf(id),full?'':`<span>${bioSrc(id)}</span>`,g,n,colOf(id),Array.from({length:n},(_,j)=>`<i class="bs${j<g?' on':''}${bioPop&&bioPop.id===id&&bioPop.j===j?' pop':''}">${j<g?icon(id):''}</i>`).join(''),full?'<em>✓</em>':`<button class="go" data-give="${id}"${have?'':' disabled'}>${have?Tx("Give"):Tx("None on board")}</button>`)}).join('');
@@ -3450,17 +3616,13 @@ function clinic(tab){
       h+=`<div class="task bio part${hp?' has':''}"><span class="bi">${PARTI}</span><div><b>${PART.name}</b><span>${hp?Tx("You have one"):S.orders.some(o=>o&&o.mw!=null)?Tx("Meewa is here with it. Treat her"):Tx("Meewa brings one when she gets back from the city")}</span></div>${hp?'<em>✓</em>':'<em class="no">0/1</em>'}</div>`;
       h+=`<button class="go" id="installBtn" style="margin-top:12px"${full&&hp?'':' disabled'}>${full&&hp?Tf("Install {0}",B.n):!full?Tx("Give every supply first"):Tf("Needs a {0}",PART.name)}</button>`;
       if(BIO[S.bio.k+1])h+=Tf("<p class=\"mute\" style=\"margin-top:14px\">Next: {0}.<\/p>",BIO[S.bio.k+1].n);
-    }else h+=Tx("<p class=\"mute\" style=\"margin-top:14px\">Every treatment on the plan is done. More to come.<\/p>");
+    }else h+=`<div class="bioc">${bioFig(S.bio.k)}<div>${count}${Tx("<p class=\"mute\" style=\"margin-top:14px\">Every treatment on the plan is done. More to come.<\/p>")}</div></div>`;
     openModal(h);guideBio();return;
   }
   let h=Tf("<h2>Clinic 404<\/h2>{0}<p class=\"mute\">Spend tokens to build. Each step changes the clinic and moves the story along.<\/p>",tabs),ch=-1;
-  const starts=TASKS.map((T,k)=>T.ch?k:-1).filter(k=>k>=0),chOfTask=k=>starts.filter(x=>x<=k).length-1,cur=Math.min(S.task,TASKS.length-1),curCh=chOfTask(cur);
-  TASKS.forEach((T,k)=>{
-    const c=chOfTask(k),done=k<S.task,now=k===S.task;
-    if(c!==ch){ch=c;const end=(starts[c+1]||TASKS.length),all=S.task>=end;h+=`<h3 class="chh">${TASKS[starts[c]].ch}${all?' <em>✓</em>':c>curCh?Tx(' · locked'):''}</h3>`}
-    if(c!==curCh)return;                        // finished and future chapters fold down to their heading
-    h+=`<div class="task${done?' done':''}"><div><b>${T.n}</b><span>${done?Tx("Done"):now?S.packing!=null?packText():Tf("Costs {0}{1}",COINI,T.c):Tx("Locked")}</span></div>${now&&S.packing!=null?'':now?Tf("<button class=\"go\" id=\"taskBtn\"{0}>Build {1}{2}<\/button>",S.credits<T.c?' disabled':'',COINI,T.c):done?'<em>✓</em>':''}</div>`;
-  });
+  const N=TASKS[S.task],img=`<img src="${placePic()}" alt="" draggable="false">`;   // only the next build shows; the picture is the record of what's done
+  if(N){const ch=TASKS.slice(0,S.task+1).reverse().find(T=>T.ch);
+    h+=`<h3 class="chh">${ch.ch}</h3><div class="nextb">${img}<div><b>${N.n}</b><span>${S.packing!=null?packText():Tf("Costs {0}{1}",COINI,N.c)}</span>${S.packing!=null?'':Tf("<button class=\"go\" id=\"taskBtn\"{0}>Build {1}{2}<\/button>",S.credits<N.c?' disabled':'',COINI,N.c)}</div></div>`}
   openModal(h+(S.task>=TASKS.length?Tx("<p class=\"mute\" style=\"margin-top:14px\">Everything is built. More chapters coming.<\/p>"):''));guideBio();
 }
 function bioSrc(id){                 // one line on where a supply on Bio's plan comes from
@@ -3488,7 +3650,9 @@ function guideBio(){                // after Meewa brings a part: point at the B
 }
 function installBio(){              // supplies are in: the Tenderwoven Part is what lets her fit the upgrade
   const B=BIO[S.bio.k];if(!B||!bioFull()||!S.bio.part)return;
-  S.bio.k++;S.bio.got={};S.bio.part=0;delete S.guide;perk(B.fx);S.energy+=eGift(BIO_ENERGY);render();save();closeModal();bigMoment({kicker:Tx("Bio upgraded"),title:B.n,body:B.t+(/^e\d+$/.test(B.fx)?Tf("<span class=\"bige\">Max battery {0} → {1}<\/span>",S.maxE-+B.fx.slice(1),S.maxE):Tf("<span class=\"bige\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(BIO_ENERGY))),color:'magenta'});
+  S.bio.k++;S.bio.got={};S.bio.part=0;delete S.guide;perk(B.fx);S.energy+=eGift(BIO_ENERGY);render();save();closeModal();
+  const big=/^e\d+$/.test(B.fx)?Tf("<span class=\"bige\">Max battery {0} → {1}<\/span>",S.maxE-+B.fx.slice(1),S.maxE):Tf("<span class=\"bige\" data-fly=\"e\">{0}+{1} energy<\/span>",EBOLT,eGift(BIO_ENERGY));
+  playBio(S.bio.k-1,big.replace('"bige"','"sene"'),()=>bigMoment({kicker:Tx("Bio upgraded"),title:B.n,body:B.t+big,color:'magenta'}));
   setTimeout(()=>whenFree(benchArrive),5000);   // the bench held back for this upgrade can come now, after the big moment
 }
 const LOCKI='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -3647,14 +3811,15 @@ const readMs=msg=>Math.min(TOAST.cap,Math.max(TOAST.min,TOAST.base+TOAST.perChar
 function toast(msg,ms=readMs(msg)){   // ms: how long it stays
   const box=$('toasts');[...box.children].forEach(d=>{if(d.textContent===msg)d.remove()});
   while(box.children.length>=TOAST.max)box.firstChild.remove();
-  const d=document.createElement('div');d.className='toast';d.textContent=msg;box.appendChild(d);setTimeout(()=>d.remove(),ms);
+  const d=document.createElement('div');d.className='toast';d.textContent=msg;box.appendChild(d);setTimeout(()=>d.remove(),ms);return d;
 }
+function shout(msg){toast(msg).classList.add('loud')}   // the bigger note: something new, a milestone, or something in the player's way. No note just repeats what the player did and can see (a patient patched up, an item loaded or collected)
 // Notes nobody tapped for wait their turn: after any card, a new source's card and its flash, any tip that is up and the Synth Bench lesson, one at a time.
 const quietMoment=()=>!genQ.length&&performance.now()>=flashUntil&&!benchLesson()&&$('coach').hidden&&!$('toasts').children.length;
 function whenQuiet(fn){whenFree(()=>quietMoment()?fn():setTimeout(()=>whenQuiet(fn),400))}
 let newsQ=[];
 function news(msg){newsQ.push(msg);if(newsQ.length===1)whenQuiet(newsNext)}
-function newsNext(){const m=newsQ.shift();if(!m)return;toast(m);if(newsQ.length)whenQuiet(newsNext)}
+function newsNext(){const m=newsQ.shift();if(!m)return;shout(m);if(newsQ.length)whenQuiet(newsNext)}
 
 $b.addEventListener('pointerdown',e=>{initAudio();
   const c=e.target.closest('.cell');if(!c)return;
@@ -3698,6 +3863,7 @@ $i.addEventListener('click',e=>{
 $m.addEventListener('click',e=>{
   if($m.dataset.sticky==='supply'){if(performance.now()-modalAt>=SUPPLY.hold)openCrate();return}   // the rewards card: any tap collects, once it has been up a moment
   if(performance.now()-modalAt<400)return;   // the click that follows the tap which opened this sheet
+  if(SC&&!(SC.done&&e.target.closest('[data-close]'))){SC.tap();return}   // a build's scene: a tap hurries it along, and only Continue closes it
   if(S.guide==='bio'&&clinicTab!=='bio'&&$m.querySelector('[data-ctab="bio"]')&&!e.target.closest('[data-ctab="bio"]'))return;   // the guide wants the Bio tab: nothing else answers until it is tapped (v0.336)
   if(e.target===$m||e.target.closest('[data-close]'))closeModal();
   else if(e.target.closest('#castBtn'))castSheet();
@@ -3744,7 +3910,7 @@ $m.addEventListener('click',e=>{
   else if(e.target.closest('[data-road]'))claimRoad(+e.target.closest('[data-road]').dataset.road);
   else{const u=e.target.closest('[data-un]');if(u)unstore(+u.dataset.un)}
 });
-$m.addEventListener('keydown',e=>{if(e.key==='Escape'){if($m.dataset.sticky==='supply')openCrate();else closeModal()}});
+$m.addEventListener('keydown',e=>{if(e.key==='Escape'){if($m.dataset.sticky==='supply')openCrate();else if(SC&&!SC.done)SC.tap();else closeModal()}else if(SC&&!SC.done&&(e.key==='Enter'||e.key===' ')){e.preventDefault();SC.tap()}});
 $('musicBtn').addEventListener('click',musicToggle);
 $('crate').addEventListener('click',crateSheet);
 $('shopBtn').innerHTML='<img src="drone-icon.webp" alt="" draggable="false">';$('shopBtn').addEventListener('click',shopSheet);   // top-down drone for the button (v0.398); the side view flies and heads the shop. The click hook was swallowed by this comment in v0.398, fixed in v0.403
@@ -3907,7 +4073,7 @@ function layout(){
   if(land){
     const H=app.clientHeight-12-F;
     const cell=Math.max(24,Math.min(CELL_MAX,Math.floor((H-g*(ROWS-1))/ROWS)));
-    $b.style.width=(cell*COLS+g*(COLS-1))+'px';$b.style.gridAutoRows=cell+'px';$('frame').style.setProperty('--cell',cell+'px');
+    $b.style.width=(cell*COLS+g*(COLS-1))+'px';$b.style.gridAutoRows=cell+'px';$('frame').style.setProperty('--cell',cell+'px');$('frame').style.setProperty('--wx','0px');
     document.documentElement.classList.remove('framed');app.style.height='';app.style.marginTop='';
     scene.style.height='';scene.classList.toggle('compact',scene.clientHeight<186);
     requestAnimationFrame(()=>{placeHand();placeRays()});return;
@@ -3924,7 +4090,8 @@ function layout(){
   if(sh<SCENE_MIN){sh=SCENE_MIN;cell=Math.max(26,Math.floor((free-SCENE_MIN-F-P-g*(ROWS-1))/ROWS))}
   sh=Math.min(SCENE_MAX,sh);
   scene.style.height=sh+'px';scene.classList.toggle('compact',sh<186);
-  $b.style.width=(cell*COLS+g*(COLS-1))+'px';$b.style.gridAutoRows=cell+'px';$('frame').style.setProperty('--cell',cell+'px');
+  const cw=Math.max(cell,Math.min(CELL_MAX,Math.floor((W-g*(COLS-1))/COLS),Math.floor(cell*1.25)));   // short screens: squares widen (up to a quarter) so the board still reaches both sides
+  $b.style.width=(cw*COLS+g*(COLS-1))+'px';$b.style.gridAutoRows=cell+'px';$('frame').style.setProperty('--cell',cell+'px');$('frame').style.setProperty('--wx',(cw-cell)/2+'px');
   requestAnimationFrame(()=>{placeHand();placeRays()});
 }
 const fit=new ResizeObserver(layout);
